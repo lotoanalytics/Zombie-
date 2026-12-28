@@ -6,7 +6,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=PUB));threading.Thread(target=sv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    for nom,w,h in[('hor',800,360),('ver',390,844),('chi',667,375)]:
+    for nom,w,h in[('hor',800,360),('gra',915,412),('chi',667,375)]:
         cx=b.new_context(viewport={'width':w,'height':h},has_touch=True);g=cx.new_page()
         g.on('pageerror',lambda e:print('ERR',str(e)[:600]));g.route('**/*googleapis*',lambda r:r.abort());g.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
         g.goto(f'http://127.0.0.1:{sv.server_port}/index.html');g.wait_for_function("!!window.__f",timeout=90000,polling=200)

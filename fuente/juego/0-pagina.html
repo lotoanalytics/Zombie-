@@ -53,6 +53,7 @@ button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd08
 <div id="arriba">
  <div id="rec"><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-comida"></b></span><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-agua"></b></span><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-gente"></b></span><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-madera"></b></span><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-metal"></b></span><span><svg class="i" viewBox="0 0 24 24"></svg><b id="r-monedas"></b></span><div id="lv"></div></div>
  <div id="sal"><p><svg class="i" viewBox="0 0 24 24" data-i="mochila"></svg>Mochila <span id="car"></span></p><div class="ba"><i id="carB"></i></div><div id="bot"></div></div>
+ <nav id="abajo"><button data-n="persona"><svg class="i" viewBox="0 0 24 24" data-i="persona"></svg>Personaje</button><button data-n="equipo"><svg class="i" viewBox="0 0 24 24" data-i="arma"></svg>Equipo</button><button data-n="mapa"><svg class="i" viewBox="0 0 24 24" data-i="mapa"></svg>Mapa</button><button data-n="horda"><svg class="i" viewBox="0 0 24 24" data-i="escudo"></svg>Defender</button><button data-n="obra" class="naranja"><svg class="i" viewBox="0 0 24 24" data-i="martillo"></svg>Construir</button></nav>
  <div id="der"><div id="bts"><button id="bCam" aria-label="Cambiar de cámara"><svg class="i" viewBox="0 0 24 24" data-i="camara"></svg></button><button id="bAju" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24" data-i="ajustes"></svg></button></div><canvas id="mini" width="184" height="184"></canvas></div>
 </div>
 <div id="aviso" role="status"></div><button id="mision"></button><div id="ho"><span id="hoT"></span><div class="ba"><i id="hoB"></i></div></div>
@@ -60,7 +61,6 @@ button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd08
 <div id="acc"><button id="bArm" aria-label="Cambiar de arma"><img id="aI" alt=""><b id="aN"></b><small id="aB"></small></button><button id="bBot" aria-label="Usar botiquín"><svg class="i" viewBox="0 0 24 24" data-i="botiquin"></svg><u id="nB"></u></button><button id="bGra" aria-label="Lanzar granada"><svg class="i" viewBox="0 0 24 24" data-i="granada"></svg><u id="nG"></u></button><button id="bRod" aria-label="Rodar"><svg class="i" viewBox="0 0 24 24" data-i="rodar"></svg></button></div>
 <div id="tir"><button id="bFue" aria-label="Disparar"><svg class="i" viewBox="0 0 24 24" data-i="bala"></svg></button><button id="bSal" aria-label="Saltar"><svg class="i" viewBox="0 0 24 24" data-i="salta"></svg></button><button id="bAga" aria-label="Agacharse"><svg class="i" viewBox="0 0 24 24" data-i="agacha"></svg></button><button id="bAco" aria-label="Acostarse"><svg class="i" viewBox="0 0 24 24" data-i="acuesta"></svg></button><button id="bApu" aria-label="Apuntar con la mira"><svg class="i" viewBox="0 0 24 24" data-i="mira"></svg></button><button id="bRec" aria-label="Recargar"><svg class="i" viewBox="0 0 24 24" data-i="recarga"></svg></button><button id="bCor" aria-label="Correr"><svg class="i" viewBox="0 0 24 24" data-i="corre"></svg></button></div><div id="vid"><svg class="i" viewBox="0 0 24 24" data-i="vida"></svg><div class="ba"><i id="viB"></i></div><b id="viT"></b></div>
 <button id="volver" hidden>Volver al campamento</button>
-<nav id="abajo"><button data-n="persona"><svg class="i" viewBox="0 0 24 24" data-i="persona"></svg>Personaje</button><button data-n="equipo"><svg class="i" viewBox="0 0 24 24" data-i="arma"></svg>Equipo</button><button data-n="mapa"><svg class="i" viewBox="0 0 24 24" data-i="mapa"></svg>Mapa</button><button data-n="horda"><svg class="i" viewBox="0 0 24 24" data-i="escudo"></svg>Defender</button><button data-n="obra" class="naranja"><svg class="i" viewBox="0 0 24 24" data-i="martillo"></svg>Construir</button></nav>
 <div id="poner" hidden><p><b id="pN"></b>: arrástralo a su lugar</p><div><button id="pNo">Cancelar</button><button id="pGi">Girar</button><button id="pOk">Colocar</button></div></div>
 <style>
 #panel{position:fixed;left:0;right:0;bottom:0;max-height:62vh;display:flex;flex-direction:column;background:#24251ff7;border-top:2px solid var(--n);padding-bottom:var(--sb)}
@@ -95,9 +95,34 @@ i{font-style:normal}.gran{width:100%;display:flex;align-items:center;justify-con
 .cer #joy{bottom:calc(var(--sb) + 40px)}.cer #volver{bottom:auto;top:calc(var(--sa) + 112px)}
 @media (orientation:portrait){.cer #acc #bArm{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 204px)}.cer #acc #bGra{right:calc(var(--sr) + 108px);bottom:calc(var(--sb) + 210px)}.cer #acc #bBot{right:calc(var(--sr) + 162px);bottom:calc(var(--sb) + 210px)}#tir #bCor{left:calc(var(--sl) + 146px);--y:34px}#tir #bRec{--x:154px;--y:116px}#vid{bottom:calc(var(--sb) + 176px);left:auto;right:calc(var(--sr) + 100px);transform:none;width:120px;display:none}.cer.zona #vid,.cer.horda #vid{bottom:calc(var(--sb) + 288px);right:calc(var(--sr) + 14px)}}
 @media (orientation:landscape){.cer #abajo{flex-direction:row;top:calc(var(--sa) + 62px)}.cer:not(.zona) #mision{max-width:190px}}
+
+/* ---------- PANTALLA ACOSTADA: medidas tomadas de la captura del usuario (800 x 360) ---------- */
+#gira{display:none}
+@media (orientation:portrait){#gira{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#1b1c18;padding:24px}#gira b{font-size:28px;font-weight:800}#gira p{margin:0 0 10px;color:var(--s);font-size:18px}#gira button{background:var(--v);border-color:#9be0b0;font-size:20px;font-weight:800;min-height:56px;padding:8px 26px}}
+@media (orientation:landscape){
+:root{--u:clamp(.9px,100vh/360,1.6px)}
+#arriba #abajo,.cer #abajo{position:static;margin:0 auto;padding:0;gap:4px;flex-direction:row;justify-content:center}
+#arriba #abajo button,.cer #abajo button{flex:none;width:44px;height:44px;min-height:0;font-size:0;padding:0;border-radius:6px}#arriba #abajo .i{width:26px;height:26px}
+#mision{max-width:200px!important}.cer #mision small{display:none}
+#tir button{--x:0px;--y:0px;right:calc(var(--sr) + var(--u)*var(--cx) - var(--k)/2);bottom:calc(var(--u)*var(--cy) - var(--k)/2);background:#15161399;border:2px solid #e9e4d42e;box-shadow:0 0 0 1px #0004}
+#tir .i{width:74%;height:74%}#tir button.on{background:#151613b8!important;border-color:#ffc93c66!important}#tir button.on .i{color:#ffc93c!important}
+.cer #tir #bFue{--k:calc(var(--u)*62);--cx:127;--cy:98;background:#0e0f0dbf;border:3px solid #cfcabb66}.cer #tir #bFue .i{width:60%;height:60%;transform:rotate(38deg)}#tir #bFue.ya{background:#c4521fd9!important;border-color:#ffc9a8!important}
+.cer #tir #bSal{--k:calc(var(--u)*44);--cx:52;--cy:111}.cer #tir #bAga{--k:calc(var(--u)*44);--cx:69;--cy:42}.cer #tir #bAco{--k:calc(var(--u)*44);--cx:142;--cy:29}.cer #tir #bRec{--k:calc(var(--u)*40);--cx:195;--cy:76}
+.cer #tir #bCor{right:auto;left:calc(var(--u)*142 - var(--k)/2);--k:calc(var(--u)*52);--cy:178}.cer #tir #bApu{right:auto;left:calc(var(--u)*218 - var(--k)/2);--k:calc(var(--u)*46);--cy:173}
+body:not(.cer) #tir #bFue{--k:80px;--cx:142;--cy:58;background:#b8401fd9;border-color:#ffc9a8}
+#joy,.cer #joy{left:calc(var(--u)*138);bottom:calc(var(--u)*90 - 39*var(--u));width:calc(var(--u)*78);height:calc(var(--u)*78);margin:0 0 0 calc(var(--u)*-39)}#joy i{inset:calc(var(--u)*24)}#joy.on,.cer #joy.on{bottom:auto;margin:calc(var(--u)*-39) 0 0 calc(var(--u)*-39)}
+.cer #acc #bBot,.cer #acc #bGra{right:auto;left:calc(var(--u)*61 - 19*var(--u));width:calc(var(--u)*38);height:calc(var(--u)*38);background:#15161399;border-color:#e9e4d42e}.cer #acc #bBot{bottom:calc(var(--u)*150)}.cer #acc #bGra{bottom:calc(var(--u)*106)}
+.cer #acc #bBot .i,.cer #acc #bGra .i{width:62%;height:62%}.cer #acc #bBot u,.cer #acc #bGra u{min-width:18px;font-size:13px;line-height:18px}
+.cer #acc #bArm{right:calc(var(--sr) + 6px);bottom:auto;top:calc(var(--sa) + 152px);width:116px;height:auto;padding:3px 6px;display:grid;grid-template-columns:44px 1fr;column-gap:6px;text-align:left;align-items:center;background:#151613a6;border-color:#e9e4d42e;min-height:40px}.cer #bArm img{grid-row:1/3;height:32px}.cer #bArm b,.cer #bArm small{line-height:1.05}
+#vid{left:51%;bottom:calc(var(--sb) + 10px);width:calc(var(--u)*150)}
+.cer #volver{top:calc(var(--sa) + 62px)}.cer #aviso{top:calc(var(--sa) + 62px)}
+}
+@media (orientation:landscape) and (max-width:790px){#rec{gap:2px 8px;font-size:14px;padding:5px 9px 5px 7px}#rec .i{width:1.05em;height:1.05em}#arriba #abajo button,.cer #abajo button{width:38px;height:42px}#arriba #abajo{gap:3px}#bAju,#bCam{width:38px}#mini{width:70px;height:70px}}
+@media (orientation:landscape) and (max-height:345px){#mision{top:calc(var(--sa) + 84px)}#mision small{display:none}.cer #acc #bArm{top:calc(var(--sa) + 130px)}}
 </style>
 <section id="panel" hidden><header><h2 id="pT"></h2><button id="pX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" data-i="cerrar"></svg></button></header><div id="pC"></div></section>
 <div id="vent" hidden><div role="dialog"><h2 id="vT"></h2><div id="vC"></div><button id="vX">Listo</button></div></div>
 <div id="telon"><b></b></div>
+<div id="gira"><svg viewBox="0 0 64 64" width="96" height="96"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M52 20a24 24 0 0 1-6 30m0 0l1-8m-1 8l8-1" fill="none" stroke="#e8942e" stroke-width="3" stroke-linecap="round"/></svg><b>Se juega en horizontal</b><p>Gira el teléfono o toca el botón.</p><button id="giB">Poner horizontal</button></div>
 <div id="cargando"><h1>Calle<br>Zombi RD</h1><div class="ba"><i id="cargaB"></i></div><p id="cargaT">Levantando el campamento</p></div>
 <script>

@@ -69,8 +69,10 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 
 - `mando` guarda los botones: `corre`, `ag` (rodilla en tierra), `ac` (acostado), `apunta` y `fuego`.
 - `puntoMira` calcula a qué apunta el centro de la pantalla y `tiroCerca` dispara hacia ahí. En la cabeza hace más daño.
-- Velocidades: trotar 4.5, correr 6.3, disparando 3.5, apuntando 2.35, agachado 2.1, acostado 0.9.
-- La cámara mira un poco por encima de la cabeza, así el personaje queda debajo y a la izquierda de la mira. Al correr se abre un poco.
+- Velocidades: trotar 4.5, correr 6.3, disparando 3.5, apuntando 2.35, agachado 2.5, acostado 1.0.
+- **Tamaño en pantalla, medido del video del usuario:** de pie ocupa casi la mitad del alto, con la cabeza a la altura de la mira y un poco a la izquierda. De rodillas y acostado la cámara se acerca (4.5, 4.0 y 3.15).
+- **El juego va siempre en horizontal.** El primer toque lo pone en pantalla completa y lo traba de lado. Si no se puede, sale el aviso `#gira`.
+- Los botones usan las medidas de la captura del usuario sobre 800 x 360, y crecen con la pantalla (`--u`). La barra Personaje, Equipo, Mapa, Defender y Construir va arriba, al lado de la cámara.
 
 ### Cómo camina
 
@@ -83,7 +85,9 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 ### Postura, recarga y cambio de arma
 
 - **Parado con el fusil:** culata arriba en el hombro derecho, boca abajo a la izquierda, atravesado delante del pecho. Es la figura del centro de la lámina del usuario.
-- **De cerca, el cuerpo mira siempre hacia donde mira la cámara.** De lado y hacia atrás se mueven las piernas. Solo al correr se voltea hacia donde va. Parado, los pies se quedan plantados y dan un pasito si gira mucho (`c.pry`).
+- **De cerca, el cuerpo se voltea hacia donde camina.** Al disparar o apuntar mira hacia la mira, y las piernas van hacia los lados o hacia atrás. Parado, los pies se quedan plantados y dan un pasito si gira mucho (`c.pry`).
+- **De rodillas:** en descanso, una rodilla abajo y el fusil hacia el piso. Al caminar agachado sube el fusil al hombro (`alza`) y da pasos largos.
+- **Acostado:** piernas abiertas y puntas hacia fuera. Al arrastrarse dobla una rodilla y luego la otra, y el fusil se ladea (`rep`). Para acostarse baja primero a las rodillas (`kA` mezcla las piernas).
 - **Recarga** (tabla `KF` en `posePer`): agarra el cargador, lo saca, cae al piso, busca otro en el chaleco, lo mete, monta el arma y vuelve. `CARGA` dice por dónde se agarra cada cargador.
 - El cargador se dibuja aparte del arma (`arma(B,t,'s')` sin cargador y `arma(B,t,'c')` solo el cargador). Los que caen están en `caidos`.
 - **Cambio de arma:** `camb` la pasa por encima del hombro. Las largas que no usa van en la espalda (`lleva` y `c.wb`).

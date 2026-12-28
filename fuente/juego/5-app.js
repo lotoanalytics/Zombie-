@@ -7,3 +7,8 @@ async function instala(){$('vX').textContent='Listo';$('vX').style.background=''
 addEventListener('click',e=>{if(e.target.closest?.('#insta')){e.stopPropagation();instala()}else if(e.target.id==='vX'){$('vX').textContent='Listo';$('vX').style.background=''}},true);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();oferta=e});addEventListener('appinstalled',()=>{oferta=null;aviso('Juego instalado')});setInterval(ofrece,1500);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active?.postMessage({guarda:window.ARCHIVOS_P}),6000)).catch(()=>{})}
+
+/* pantalla siempre acostada: con el primer toque se pone completa y se traba de lado */
+{const traba=()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}},pide=()=>{const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return traba();e.requestFullscreen({navigationUI:'hide'}).then(traba).catch(traba)};
+if(matchMedia('(pointer:coarse)').matches){traba();addEventListener('pointerup',pide,{once:true})}
+document.getElementById('giB').addEventListener('click',pide);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traba()})}
