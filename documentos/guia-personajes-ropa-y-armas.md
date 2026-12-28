@@ -77,7 +77,10 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 ### Cómo camina
 
 - En `posePer`, cada pie apoya el talón, se queda en el piso, empuja con la punta y pasa por delante. La rodilla se dobla sola.
-- El fusil se lleva siempre con las dos manos. Solo la pistola va en una mano al trotar (`c.uno`).
+- Al trotar, el arma va en la mano derecha y los dos brazos se mueven (`c.uno`). Parado, el fusil va con las dos manos.
+- El recorrido del pie en el aire está en `VUELO`, copiado cuadro por cuadro del video del usuario: un paso completo dura medio segundo, el talón sube atrás y los pies caen en una misma línea.
+- **Los movimientos se revisan en video, no en fotos sueltas.** `fuente/pruebas/graba_movimiento.py` graba el juego a 24 cuadros por segundo para ponerlo al lado de la referencia.
+- Los zombis que quedan entre la cámara y el personaje se dibujan transparentes (`c.tapa`).
 - `incl` lo ladea al doblar y `empu` lo inclina al arrancar o frenar.
 - Si dispara corriendo de lado, las caderas giran hacia donde corre (`c.lg`) y el pecho sigue apuntando. Hacia atrás, el paso se invierte (`c.sg`).
 - `paso(v)` da el largo de la zancada según la velocidad, para que los pies no patinen.

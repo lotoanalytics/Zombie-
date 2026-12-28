@@ -236,8 +236,10 @@ function drawItems(scn,u,sh,time){let n=0;
   for(const c of scn.chars){if(c.per||!c.bones||!vis(c.x,1,c.z,2.4))continue;gl.uniformMatrix4fv(u.uB,false,c.bones);
     if(!sh){if(c.sil&&!G.cielo){gl.uniform4f(u.uTint,.45,.95,1,1);gl.uniform1f(u.uAl,.38);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.GREATER);gl.depthMask(false);gl.bindVertexArray(c.m.va);gl.drawArrays(gl.TRIANGLES,0,c.m.n);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1)}
       gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT)}
-    gl.bindVertexArray(c.m.va);gl.drawArrays(gl.TRIANGLES,0,c.m.n);n++}
+    if(c.tapa&&!sh){luego.push(c);continue}gl.bindVertexArray(c.m.va);gl.drawArrays(gl.TRIANGLES,0,c.m.n);n++}
   return n}
+/* zombis que quedan entre la cámara y el personaje: se ven transparentes para que no lo tapen */
+const luego=[];function dibujaTapan(u){if(!luego.length)return;gl.uniform1i(u.uSk,1);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,.26);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(const c of luego){gl.uniformMatrix4fv(u.uB,false,c.bones);gl.bindVertexArray(c.m.va);gl.drawArrays(gl.TRIANGLES,0,c.m.n)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1);luego.length=0}
 function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);
   const pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n)};
   for(const c of scn.chars)if(c.per&&c.wm&&c.arma){const k=c.armaD||c.arma;pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
@@ -264,6 +266,7 @@ function render(scn,time){
   if(G.cielo){const u=PK.u;gl.useProgram(PK.p);commonU(u,scn);gl.uniform3fv(u.uR,CR);gl.uniform3fv(u.uU,CU);gl.uniform3fv(u.uF,G.fw);gl.uniform2fv(u.uTa,G.ta);gl.uniform1f(u.uT,time);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(G.nva);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
   planes(G.vp);gl.useProgram(P.p);commonU(P.u,scn);gl.uniform1f(P.u.uT,time);n+=drawItems(scn,P.u,0,time);pePasa(scn,0);gl.useProgram(P.p);dibujaArmas(scn,P.u,0);
   gl.useProgram(PG.p);commonU(PG.u,scn);gl.uniform1i(PG.u.uMk,3);gl.uniform1i(PG.u.uDc,4);gl.uniform1f(PG.u.uWs,scn.ws);gl.bindVertexArray(scn.ground.va);gl.drawArrays(gl.TRIANGLES,0,scn.ground.n);
+  gl.useProgram(P.p);dibujaTapan(P.u);
   // partículas
   sprN=0;for(const b of blood){const k=clamp(b.t*4,0,1);spr(b.x,.04,b.z,b.s*k,.13,.012,.008,.75*(1-sst(30,45,b.t)),2)}
   if(scn.extra)scn.extra(time);
