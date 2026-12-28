@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import json,time
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    g=b.new_page(viewport={'width':390,'height':844},has_touch=True)
+    g=b.new_page(viewport={'width':800,'height':360},has_touch=True)
     g.on('pageerror',lambda e:print('ERR',str(e)[:600]));g.route('**/*googleapis*',lambda r:r.abort())
     g.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
     import http.server,threading,functools;sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=PUB));threading.Thread(target=sv.serve_forever,daemon=True).start();g.goto(f'http://127.0.0.1:{sv.server_port}/index.html');g.wait_for_function("!!window.__f",timeout=90000,polling=200)

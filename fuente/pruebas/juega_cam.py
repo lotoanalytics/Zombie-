@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import json,time
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    g=b.new_page(viewport={'width':390,'height':844},has_touch=True)
+    g=b.new_page(viewport={'width':800,'height':360},has_touch=True)
     g.on('pageerror',lambda e:print('ERR',str(e)[:600]));g.route('**/*googleapis*',lambda r:r.abort())
     g.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
     import http.server,threading,functools;sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=PUB));threading.Thread(target=sv.serve_forever,daemon=True).start();g.goto(f'http://127.0.0.1:{sv.server_port}/index.html');g.wait_for_function("!!window.__f",timeout=90000,polling=200)
@@ -12,8 +12,8 @@ with sync_playwright() as p:
     g.click('#bCam');E("pasos(80);pinta()");c=g.context.new_cdp_session(g)
     def T(t,p):c.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in p]})
     print('cam',E("return [S.cam,cerca(),ter.a,P1.x,P1.z]"))
-    T('touchStart',[(0,90,650)]);T('touchMove',[(0,90,620)]);T('touchMove',[(0,90,590)]);E("pasos(20)");print('camina adelante',E("return [P1.x,P1.z,joy.on,P1.ry-ter.a]"))
-    T('touchStart',[(0,90,590),(1,300,400)]);T('touchMove',[(0,90,590),(1,240,380)]);T('touchMove',[(0,90,590),(1,180,370)]);E("pasos(20)");print('camina y mira',E("return [P1.x,P1.z,ter.a,ter.p,joy.on]"));T('touchEnd',[]);print('suelta',E("return [joy.on,toq.size]"))
+    T('touchStart',[(0,138,300)]);T('touchMove',[(0,138,270)]);T('touchMove',[(0,138,240)]);E("pasos(20)");print('camina adelante',E("return [P1.x,P1.z,joy.on,P1.ry-ter.a]"))
+    T('touchStart',[(0,138,240),(1,600,200)]);T('touchMove',[(0,138,240),(1,540,180)]);T('touchMove',[(0,138,240),(1,480,170)]);E("pasos(20)");print('camina y mira',E("return [P1.x,P1.z,ter.a,ter.p,joy.on]"));T('touchEnd',[]);print('suelta',E("return [joy.on,toq.size]"))
     print('pared',E("P1.x=-12;P1.z=-3.6;ter.a=PI;pasos(60);return [ter.col,G.eye.map(v=>+v.toFixed(2)),camp.col.some(c=>c.alto&&!c.r&&Math.abs(G.eye[0]-c.x)<c.hx&&Math.abs(G.eye[2]-c.z)<c.hz)]"))
     E("P1.x=-6;P1.z=-1;ter.a=.6;pasos(60);pinta()");q=E("return projR(-12,2,-7.5)");print('punto',q)
     E("ter.a=.9;pasos(40)");q=E("return proj(-12,1.5,-6.4)");g.mouse.click(q[0],q[1]);print('toca',E("return [$('panel').hidden,$('pT').textContent,cerca()]"));E("pasos(90);cerrarTodo();pasos(90)")
