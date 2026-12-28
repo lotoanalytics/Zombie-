@@ -157,3 +157,16 @@ En `claude/herramientas-ropa-y-armas.md` está el código para repetir todo esto
 - **Acostado (`tum` en `posePer`):** las piernas van con pies puestos en el piso, una estirada y la otra con la rodilla hacia afuera pegada al suelo. Nunca abrir el muslo girando la cadera de lado: deforma el pantalón.
 - **Gráficos fluidos (`FLU`)** es lo normal en el teléfono: menos texturas por punto, tres luces como máximo, sombras más livianas y 600 puntos de alto. Si baja de unos 50 cuadros por segundo, reduce la nitidez sola. En Ajustes se ve a cuántos cuadros por segundo corre.
 - Los videos del usuario mostraron 25 cuadros por segundo antes de este cambio, contra 41 de la referencia.
+
+
+## Sentir del movimiento y fluidez (28 de diciembre de 2026, tarde)
+
+- **La fluidez es parte del movimiento.** Los videos del usuario mostraron 50 cuadros por segundo antes de la gente y los vehículos nuevos y 26 a 28 después. Free Fire en su teléfono va de 40 a 45. Antes de publicar algo pesado hay que contar triángulos y llamadas de dibujo.
+- **Carrera (medida de lado contra el video 1001066851, segundo 29):** medio ciclo cada 0.24 s, tronco muy echado adelante, pasos cortos y poco sube y baja. Valores en `paso` y `lean` de `2b-persona.js`.
+- **Velocidad real:** `P1.ux` y `P1.uz`. El cuerpo acelera y frena de verdad y las piernas usan esa misma velocidad.
+- **Giro:** 90 grados en 1 o 2 cuadros, media vuelta en 3. El cuerpo casi no se acuesta de lado.
+- **Cámara:** pegada al personaje. Su atraso depende de la velocidad y nunca de cuánto duró el cuadro; si no, el personaje tiembla.
+- **Sol fijo:** la luz cambia de color, no de sitio. Las sombras de lo quieto se pintan una vez y las de la gente en un mapa chico aparte.
+- **Mallas:** puntos sin repetir de 32 bytes. Pintura, vidrio, agua y roca van en un programa aparte (`ESP`) para no encarecer el resto.
+- **Nitidez automática:** baja si el teléfono no llega y vuelve a subir si le sobra (`S.nit`).
+- **Prueba nueva:** `fuente/pruebas/parpadeo_vista.py` busca lo que parpadea en cada lugar.

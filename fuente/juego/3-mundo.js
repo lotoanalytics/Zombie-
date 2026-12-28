@@ -27,11 +27,14 @@ function sueloMalla(){const B=new MB(),n=24,s=640/n;for(let i=0;i<n;i++)for(let 
 const esc=()=>({casas:[],items:[],chars:[],lights:[],col:[],loot:[],lim:60});
 const caja=(E,x,z,w,d,o={})=>{const c=Object.assign({x,z,hx:w/2,hz:d/2,alto:1},o);E.col.push(c);return c};
 const redondo=(E,x,z,r,o={})=>{const c=Object.assign({x,z,r},o);E.col.push(c);return c};
+/* reparte los choques en cuadros de 6 m: cada quien revisa solo lo que tiene al lado y no todo el lugar */
+const rejilla=E=>{const R=E._re;if(R&&R.col===E.col&&R.n===E.col.length)return R;const N=60,g=Array.from({length:N*N},()=>null),V=[],q=E._re={col:E.col,n:E.col.length,N,g,muros:E.col.filter(c=>c.alto&&!c.r),nada:V},k=v=>clamp(Math.floor(v/6)+N/2,0,N-1);for(const c of E.col){const hx=(c.r||c.hx)+1.5,hz=(c.r||c.hz)+1.5;for(let j=k(c.z-hz);j<=k(c.z+hz);j++)for(let i=k(c.x-hx);i<=k(c.x+hx);i++)(g[j*N+i]||(g[j*N+i]=[])).push(c)}return q};
+const cercanos=(E,x,z)=>{const R=rejilla(E),N=R.N;return R.g[clamp(Math.floor(z/6)+N/2,0,N-1)*N+clamp(Math.floor(x/6)+N/2,0,N-1)]||R.nada};
 function choca(E,e,r){ // empuja al personaje fuera de las cosas sólidas
-  let gate=null;for(const c of E.col){if(c.off||c.bajo&&(e.y>.45||(e.y||0)+(e.base||0)-(c.y0||0)>.56)||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
+  let gate=null;for(const c of cercanos(E,e.x,e.z)){if(c.off||c.bajo&&(e.y>.45||(e.y||0)+(e.base||0)-(c.y0||0)>.56)||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
     else{const ax=Math.abs(dx),az=Math.abs(dz);if(ax<c.hx+r&&az<c.hz+r){const px=c.hx+r-ax,pz=c.hz+r-az;if(ax>c.hx&&az>c.hz){const qx=ax-c.hx,qz=az-c.hz,l=hyp(qx,qz);if(l<r&&l>1e-4){e.x+=Math.sign(dx)*qx/l*(r-l);e.z+=Math.sign(dz)*qz/l*(r-l)}}else if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;if(c.gate)gate=c}}}
   return gate}
-function libreTiro(E,x0,z0,x1,z1,ya=1.3,yb=ya){const dx=x1-x0,dz=z1-z0;for(const c of E.col){if(!c.alto||c.off||c.r)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz)){if(c.y1!=null){const y=ya+(yb-ya)*a;if(y<c.y0||y>=c.y1)continue}return false}}return true}
+function libreTiro(E,x0,z0,x1,z1,ya=1.3,yb=ya){const dx=x1-x0,dz=z1-z0;for(const c of rejilla(E).muros){if(c.off)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz)){if(c.y1!=null){const y=ya+(yb-ya)*a;if(y<c.y0||y>=c.y1)continue}return false}}return true}
 
 /* altura del piso en un punto. y = a qué altura está quien pregunta: solo sube escalones, no techos */
 const enAgua=(E,x,z)=>(E.agua||[]).some(q=>q.r?hyp(x-q.x,z-q.z)<q.r:Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz);
