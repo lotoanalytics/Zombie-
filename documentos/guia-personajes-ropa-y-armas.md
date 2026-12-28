@@ -1,0 +1,128 @@
+# Guía de personajes, ropa y armas — Calle Zombi RD
+
+El juego está en https://claude.ai/artifact/Efy8hRbMeSTyDFhJopC2XC
+
+**Regla:** el repositorio `lotoanalytics/Domino-del-barrio-` se usa solo para leer. Nunca se cambia, ni se sube nada ahí. Todo se copia y se trabaja en este proyecto.
+
+## 1. Qué hay hecho
+
+| Personaje | Ropa | Estado |
+|---|---|---|
+| Hombre | Ropa común: camuflaje, oliva, caqui, gris o negra | Hecho |
+| Hombre | Militar completo: uniforme, chaleco, cargadores, mochila, pistolera, rodilleras y botas | Hecho (27 dic 2026) |
+| Mujer | Ropa común, las mismas opciones | Hecho |
+| Mujer | Militar completo | Falta: necesita su propia imagen sobre el maniquí de mujer |
+
+La ropa nueva siempre se suma. No se borra la anterior.
+
+## 2. Cómo pedir ropa nueva
+
+1. Se usa el maniquí fucsia del dominó, que es el cuerpo exacto del personaje. Está en `fuente/ropa/moldes/`: `hombre-cuerpo-completo.png` y `hombre-pies.png`, o `mujer-cuerpo-completo.png` y `mujer-pies.png`.
+2. Se le da a la IA de imágenes con el texto de `instruccion-ropa-hombre.txt` o `instruccion-ropa-mujer.txt`, y para zapatos `instruccion-zapatos-….txt`.
+3. La imagen vuelve con el maniquí en el mismo sitio, fondo verde y lo destapado en fucsia. Si el maniquí se movió, no sirve.
+
+Medidas del maniquí de hombre en una lámina de 1536 x 1024 (si llega de 1248 x 832, se multiplica por 0.8125):
+
+| Vista | Centro en píxeles | Escala |
+|---|---|---|
+| Frente | 320, 512 | 505 píxeles por metro |
+| Espalda | 955, 512 | 505 |
+| Lado (sin brazo) | 1415, 512 | 505 |
+| Pie, cinco vistas | en `plantillas-hombre.json` | 1900 |
+
+## 3. Cómo se viste al personaje
+
+El principio es el del dominó: la silueta de la imagen da la forma, el borde se corta donde lo corta la imagen, y la pintura es la imagen misma, sin redibujarla.
+
+1. **Cuerpo.** `saca_cuerpo.py` abre una copia del dominó y saca el cuerpo completo, con sus huesos y las manos medio cerradas.
+2. **Comprobar.** Se dibuja el contorno del cuerpo encima de la imagen. Tiene que caer justo en la cabeza y las manos.
+3. **Tela.** Desde la orilla del cuerpo se camina hasta la orilla de la ropa en las tres vistas. Eso dice cuánto se separa la tela en cada parte.
+4. **Equipo.** Lo que tiene volumen se hace aparte. El contorno sale del frente o la espalda, y el grueso sale de la vista de lado.
+5. **Unir.** Tela y equipo se juntan en una sola malla y se aligeran: 36 mil triángulos de cerca y 6,500 de lejos.
+6. **Botas.** Se hacen con `botas.py` del dominó, copiado aquí. Se le marcan la línea de la suela, el piso, la boca y la tira de atrás.
+7. **Pintura.** Cada punto toma la vista que lo mira de frente y se mezcla con la de lado. En mangas y piernas el dibujo se reparte alrededor para que no salga estirado.
+8. **Huesos.** La tela copia los del cuerpo que tapa. El chaleco y la mochila van pegados al pecho, la pistolera al muslo y las rodilleras mitad al muslo y mitad a la pierna.
+9. **Piel.** Bajo un traje completo solo se dibujan cara, cuello y manos, para que el cuerpo no se asome.
+
+### Lo que aprendimos
+
+- La imagen del traje y la de las botas no traen la misma altura de bota. El pantalón se baja hasta tapar la boca de la bota.
+- La vista de lado no tiene brazo. Las mangas se pintan solo con frente y espalda.
+- La vista de lado enseña el lado izquierdo. El derecho usa la misma, volteada.
+- Con chaleco, los brazos se abren un poco más y el arma va más adelante (`ancho` y `lejos` en `TRAJES`).
+
+## 4. Dónde va cada cosa en el juego
+
+- `p/h.js` y `p/m.js`: los dos personajes. `p/h_comando.js`, `h_comando.webp` y `h_comando_botas.webp`: el traje militar.
+- En `index.html`, la lista `TRAJES` dice qué trajes hay por personaje. Para sumar uno se agrega una línea ahí y sus archivos en `p/`.
+- `S.look.traje` guarda cuál lleva puesto: 0 es ropa común y 1 es el militar.
+- `posePer` mueve el cuerpo. `AGARRE` dice dónde va cada mano en cada arma. `arma()` dibuja las armas.
+
+### Las dos cámaras
+
+- `S.cam`: 0 es desde arriba y 1 es de cerca, con horizonte. Se cambia con el botón de la cámara o en Ajustes.
+- De cerca, el dedo izquierdo camina y el derecho gira la mirada. `ter` guarda el giro, la altura y la distancia.
+- Al construir, tocar un edificio o cambiar el personaje, la cámara cambia sola y luego vuelve.
+- El personaje solo dispara mientras se aprieta el botón, en las dos cámaras.
+
+### Controles de la cámara de cerca
+
+- `mando` guarda los botones: `corre`, `ag` (rodilla en tierra), `ac` (acostado), `apunta` y `fuego`.
+- `puntoMira` calcula a qué apunta el centro de la pantalla y `tiroCerca` dispara hacia ahí. En la cabeza hace más daño.
+- Velocidades: caminar 3.0, correr 6.7, apuntando 2.35, agachado 1.75, acostado 0.9.
+
+### Cómo camina
+
+- En `posePer`, cada pie apoya el talón, se queda en el piso, empuja con la punta y pasa por delante. La rodilla se dobla sola.
+- `paso(v)` da el largo de la zancada según la velocidad, para que los pies no patinen.
+
+### Armas (fase de prueba)
+
+- Pistola, Fusil y Fusil mira, libres desde el principio. Están en `W`.
+- `armaFoto` las dibuja con el contorno medido sobre las fotos. `AGARRE` dice dónde van las manos, la culata y la boca.
+- El machete, la escopeta y la ametralladora están quitados por ahora. Su dibujo sigue en `arma()`.
+
+## 5. Plantillas de armas
+
+Hay cuatro láminas de 1536 x 1024: hombre con pistola, hombre con fusil, mujer con pistola y mujer con fusil. Salen de la postura real del juego, así que el arma dibujada ahí cae en las manos.
+
+| Vista | Centro en píxeles | Escala |
+|---|---|---|
+| Lado izquierdo | 384, 256 | 455 píxeles por metro |
+| Lado derecho | 1152, 256 | 455 |
+| De frente | 384, 768 | 455 |
+| Como se ve en el juego (41 grados desde arriba) | 1152, 768 | 455 |
+
+- Fucsia es el cuerpo, azul es el sitio exacto del arma y verde es el fondo.
+- Se hacen con `posturas.py` y luego `plantilla_armas.py`. Las medidas quedan en `plantillas-armas.json`.
+- Si se cambia `posePer`, `AGARRE` o el tamaño de un arma, hay que rehacer las plantillas. 
+- **Aviso:** las cuatro láminas son de antes del último cambio de posturas y armas. Hay que rehacerlas antes de usarlas.
+- El arma se modela con los dos lados y el frente. La vista del juego sirve para comprobar.
+
+### Texto para la IA de imágenes
+
+Te adjunto un maniquí fucsia sobre fondo verde, en cuatro vistas: lado izquierdo, lado derecho, de frente y desde arriba en diagonal. Sostiene una pieza azul que marca el lugar, el tamaño y el ángulo de un arma de utilería para un videojuego. Cambia la pieza azul por el arma que describo abajo.
+
+EL MANIQUÍ ES LA MEDIDA:
+- No lo muevas, no lo gires, no cambies su tamaño, su postura ni sus manos. Las cuatro vistas se quedan donde están.
+- El maniquí se queda fucsia, tal como está. No le pongas piel, cara, pelo, ropa ni guantes.
+
+LA PIEZA AZUL ES EL SITIO DEL ARMA:
+- El arma va exactamente donde está la pieza azul: misma punta, mismo final, misma inclinación y mismo largo.
+- La empuñadura queda dentro de la mano derecha. En el fusil, la mano izquierda aguanta el guardamano y la culata queda apoyada en el hombro.
+- Las manos quedan por delante del arma en los mismos lugares donde ahora tapan la pieza azul.
+- No debe quedar nada azul.
+
+LA IMAGEN:
+- Completa, horizontal, en proporción 3:2, en el tamaño más grande que puedas.
+- Fondo verde liso, igual al que te mandé. Sin piso, sin sombras en el fondo, sin texto y sin marcas de agua.
+- Las cuatro vistas son exactamente la misma arma: mismos colores, mismas piezas y mismo largo.
+- Metal, plástico y tela realistas y nítidos. Luz pareja y suave.
+- No uses verde brillante, azul brillante ni fucsia en el arma. Sin logos ni marcas.
+
+EL ARMA:
+(descríbela aquí: pistola o fusil, color, mira, linterna, cargador, correa y detalles)
+
+## 6. Programas guardados en este proyecto
+
+En `claude/herramientas-ropa-y-armas.md` está el código para repetir todo esto en otra conversación.
