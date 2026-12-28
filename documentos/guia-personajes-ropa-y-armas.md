@@ -69,11 +69,15 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 
 - `mando` guarda los botones: `corre`, `ag` (rodilla en tierra), `ac` (acostado), `apunta` y `fuego`.
 - `puntoMira` calcula a qué apunta el centro de la pantalla y `tiroCerca` dispara hacia ahí. En la cabeza hace más daño.
-- Velocidades: caminar 3.0, correr 6.7, apuntando 2.35, agachado 1.75, acostado 0.9.
+- Velocidades: trotar 4.5, correr 6.3, disparando 3.5, apuntando 2.35, agachado 2.1, acostado 0.9.
+- La cámara mira un poco por encima de la cabeza, así el personaje queda debajo y a la izquierda de la mira. Al correr se abre un poco.
 
 ### Cómo camina
 
 - En `posePer`, cada pie apoya el talón, se queda en el piso, empuja con la punta y pasa por delante. La rodilla se dobla sola.
+- Al trotar el cuerpo se inclina hacia delante, el fusil va en una mano y el otro brazo se mueve (`c.uno`).
+- `incl` lo ladea al doblar y `empu` lo inclina al arrancar o frenar.
+- Si dispara corriendo de lado, las caderas giran hacia donde corre (`c.lg`) y el pecho sigue apuntando. Hacia atrás, el paso se invierte (`c.sg`).
 - `paso(v)` da el largo de la zancada según la velocidad, para que los pies no patinen.
 
 ### Armas (fase de prueba)
