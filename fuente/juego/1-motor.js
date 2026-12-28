@@ -238,8 +238,10 @@ function drawItems(scn,u,sh,time){let n=0;
       gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT)}
     gl.bindVertexArray(c.m.va);gl.drawArrays(gl.TRIANGLES,0,c.m.n);n++}
   return n}
-function dibujaArmas(scn,u,sh){
-  gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);for(const c of scn.chars)if(c.per&&c.wm&&c.arma){const m=mallaArma(c.arma);gl.uniformMatrix4fv(u.uM,false,c.wm);gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n);}
+function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);
+  const pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(m.va);gl.drawArrays(gl.TRIANGLES,0,m.n)};
+  for(const c of scn.chars)if(c.per&&c.wm&&c.arma){const k=c.armaD||c.arma;pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
+  for(const q of scn.tirados||[])pon(q.k,'c',q.M)
 }
 const NT=[0,0,0,0];
 function commonU(u,scn){gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);

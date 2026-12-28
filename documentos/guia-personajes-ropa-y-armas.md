@@ -75,10 +75,19 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 ### Cómo camina
 
 - En `posePer`, cada pie apoya el talón, se queda en el piso, empuja con la punta y pasa por delante. La rodilla se dobla sola.
-- Al trotar el cuerpo se inclina hacia delante, el fusil va en una mano y el otro brazo se mueve (`c.uno`).
+- El fusil se lleva siempre con las dos manos. Solo la pistola va en una mano al trotar (`c.uno`).
 - `incl` lo ladea al doblar y `empu` lo inclina al arrancar o frenar.
 - Si dispara corriendo de lado, las caderas giran hacia donde corre (`c.lg`) y el pecho sigue apuntando. Hacia atrás, el paso se invierte (`c.sg`).
 - `paso(v)` da el largo de la zancada según la velocidad, para que los pies no patinen.
+
+### Postura, recarga y cambio de arma
+
+- **Parado con el fusil:** culata arriba en el hombro derecho, boca abajo a la izquierda, atravesado delante del pecho. Es la figura del centro de la lámina del usuario.
+- **De cerca, el cuerpo mira siempre hacia donde mira la cámara.** De lado y hacia atrás se mueven las piernas. Solo al correr se voltea hacia donde va. Parado, los pies se quedan plantados y dan un pasito si gira mucho (`c.pry`).
+- **Recarga** (tabla `KF` en `posePer`): agarra el cargador, lo saca, cae al piso, busca otro en el chaleco, lo mete, monta el arma y vuelve. `CARGA` dice por dónde se agarra cada cargador.
+- El cargador se dibuja aparte del arma (`arma(B,t,'s')` sin cargador y `arma(B,t,'c')` solo el cargador). Los que caen están en `caidos`.
+- **Cambio de arma:** `camb` la pasa por encima del hombro. Las largas que no usa van en la espalda (`lleva` y `c.wb`).
+- Al recoger algo se agacha (`toma`).
 
 ### Armas (fase de prueba)
 
