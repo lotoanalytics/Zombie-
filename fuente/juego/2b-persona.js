@@ -79,8 +79,8 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
   const ag=c.ag||0,ac=c.ac||0,aire=c.aire||0; // agachado, acostado, en el aire (de 0 a 1)
   let fall=0,sink=0;if(c.muerto!=null){fall=sst(0,.5,c.muerto);sink=sst(4,6,c.muerto)*.7}let rue=0,enc=0;if(c.rueda>0){const q=1-c.rueda/.42;rue=q*TAU;enc=Math.sin(q*PI)}
   let dt=t-(c.tp??t);c.tp=t;dt=dt>0?Math.min(dt,.05):1/60;const kt=r=>1-Math.exp(-dt*r);
-  const cam=c.camb>0?1-c.camb/c.cambT:1,sube=cam<1?Math.sin(PI*clamp(cam,0,1)):0,aD=cam<.5&&c.armaV?c.armaV:c.arma,ur=c.rec>0?1-c.rec/c.recT:-1,kr=ur>=0?sst(0,.10,ur)*sst(1,.90,ur):0,toma=c.toma>0?Math.sin(PI*c.toma/.55):0;
-  const ar=aD&&AGARRE[aD]?aD:null,largo=ar==='rifle'||ar==='mira',ap=c.apunta||c.alza||ac>.5&&ar&&ar!=='machete'?1:aire>.25&&ar&&ar!=='machete'?.88:0;c.armaD=ar;c.ap=lerp(c.ap??ap,ap,kt(ap?15:7));const q=c.ap,firme=Math.max(q,kr,sube*.6),quieto=1-mv,pit=clamp(c.pit||0,-.6,.6);
+  const cam=c.camb>0?1-c.camb/c.cambT:1,sube=cam<1?cam<.24?sst(0,.24,cam)*.75:1-sst(.34,1,cam):0,aD=cam<.24&&c.armaV?c.armaV:c.arma,ur=c.rec>0?1-c.rec/c.recT:-1,kr=ur>=0?sst(0,.10,ur)*sst(1,.90,ur):0,toma=c.toma>0?Math.sin(PI*c.toma/.55):0;
+  const ar=aD&&AGARRE[aD]?aD:null,largo=!!ar&&!!AGARRE[ar].cul,ap=c.apunta||c.alza||ac>.5&&ar&&ar!=='machete'?1:aire>.25&&ar&&ar!=='machete'?.88:0;c.armaD=ar;c.ap=lerp(c.ap??ap,ap,kt(ap?15:7));const q=c.ap,firme=Math.max(q,kr,sube*.6),quieto=1-mv,pit=clamp(c.pit||0,-.6,.6);
   const rep=ac*mv,hinca=ag*(1-q)*quieto; // arrastrándose; agachado en descanso
   const A=M4.trs(F16(),c.x,(c.y||0)+(c.bv??c.base??0)-sink,c.z,c.ry,0,0,S);
   // --- pies: en el piso van con el piso, en el aire pasan hacia delante ---
@@ -125,15 +125,17 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     if(largo){const Pk=mP(AT,H(hr[0]+.055,hr[1]+(mu?.03:.055),hr[2]+(mu?.066:.088)+lej*.4)),fa=[0,Math.sin(pit),Math.cos(pit)],O=v3.a(Pk,fa,g.cul*E-re*.022),a=mm4(iAT,marco(O,-pit-re*.012,0,E));
       const G0=H((-.062+.030*bal-.050*rb*mv)*(mu?.85:1),(.395-.055*hinca+brs+.014*gol*rb+.045*rb*mv)*esc,.235+.075*hinca+lz-(mu?.02:0)+.035*rb*mv),fr=v3.n(mezV(mezV([.69,-.61,.39],[.52,-.66,.62],hinca),[.56+.10*co,-.16+.05*gol,.80-.08*co],rb*mv)),b=enG(G0,fr,[.05,1,.05]);c.uno=0;/* con arma siempre va en las dos manos, también corriendo y saltando */const m=suelta(-1),gd=v3.n(H(-.06,-.52+.16*co*mv,1)),u2=H(0,1,0),o0=v3.a(v3.a(m.p,gd,.075),m.n,.03),b1=enG(o0,gd,u2);W=mezcla(mezcla(b,b1,c.uno*(1-firme)),a,q)}
     else{const pecho=mP(AT,H(-.02,mu?.665:.70,.02)),fa=[0,Math.sin(pit),Math.cos(pit)],O=v3.a([pecho[0],pecho[1]-.05*ac,pecho[2]],fa,lerp(.50,.30,ac)-re*.03),a=mm4(iAT,marco(O,-pit-re*.10,0,E));
-      const b0=enG(H(-.03,(.345+brs)*esc,.285+lz),[.10,-.62,.78],[0,1,.2]),m=suelta(-1),gd=v3.n(v3.a(m.d,H(0,0,1),.15)),b1=(()=>{const y=v3.n(v3.a(v3.x(m.n,gd),gd,0)),up=y[1]<0&&Math.abs(gd[1])<.7?v3.m(y,-1):y;const o=v3.a(v3.a(m.p,gd,.075),m.n,.03);return arma3(v3.a(v3.a(o,up,-der[1]*E),gd,-der[2]*E),gd,up,E)})();
+      /* descanso copiado del video: arriba, cerca de la barbilla, con las dos manos y la boca al cielo; corriendo la baja un poco */const co2=rb*mv*(1-ag*.5),b0=enG(H(-.035+.022*bal*co2,(lerp(.640,.500,co2)-.05*hinca+brs+.012*gol*rb)*esc,.330+lz-.02*co2),v3.n(mezV([.04,.88,.47],[.22,.42,.88],co2)),v3.n(mezV([0,.45,-.88],[0,.9,-.4],co2))),m=suelta(-1),gd=v3.n(v3.a(m.d,H(0,0,1),.15)),b1=(()=>{const y=v3.n(v3.a(v3.x(m.n,gd),gd,0)),up=y[1]<0&&Math.abs(gd[1])<.7?v3.m(y,-1):y;const o=v3.a(v3.a(m.p,gd,.075),m.n,.03);return arma3(v3.a(v3.a(o,up,-der[1]*E),gd,-der[2]*E),gd,up,E)})();
       c.uno=0;W=mezcla(mezcla(b0,b1,c.uno),a,q)}
     if(rep>.02&&largo){const kr2=rep*(c.apunta?0:1);W=mm4(W,M4.trs(F16(),.03*s*kr2,.02*kr2,(-.06-.10*co)*kr2,(.42+.34*s)*kr2,-(.24+.12*co)*kr2,.35*kr2))}
     // recargando: el arma sube cerca del hombro, con la boca hacia arriba y el cargador hacia la mano izquierda
     if(kr>0){const tp=(x,n)=>Math.exp(-((ur-x)*(ur-x))/n),go=tp(.635,.0005)*.030,mo=tp(.80,.0006),Wr=largo?enG(H(-.205,(.525+go)*esc,.250+lz-mo*.02),[.02,.86+mo*.12,.62],[-.45,.45,-.75]):enG(H(-.13,(.56+go)*esc,.32+lz),[.06,.62+mo*.2,.78],[-.45,.85,-.3]);W=mezcla(W,Wr,kr)}
-    // cambiando de arma: la pasa por encima del hombro derecho (la pistola, por la cadera)
-    if(sube>0){const Wh=largo?enG(H(hr[0]-.07,hr[1]+.02,.10),[.12,.98,-.12],[.1,.15,1]):enG(H(hr[0]-.09,.05,.06),[-.05,-.98,.15],[0,.2,1]);W=mezcla(W,Wh,sst(0,1,sube))}
+    // cambiando de arma, como en el video: la larga sale por encima del hombro derecho; la pistola, de la funda del muslo
+    if(sube>0){const Wh=largo?enG(H(hr[0]-.02,hr[1]+.17,-.02),[-.25,.55,-.80],[.1,.75,.6]):enG(H(hr[0]-.075,.010,.045),[-.03,-.99,.12],[0,.12,1]);W=mezcla(W,Wh,sst(0,1,sube))}
     const aL=aire*(1-firme);
     const f=[W[8]/E,W[9]/E,W[10]/E],up=[W[4]/E,W[5]/E,W[6]/E],iz=[W[0]/E,W[1]/E,W[2]/E],gr=mP(W,der),dr=v3.n(v3.a(v3.a(f,up,-.25),iz,.25)),nr=v3.n(v3.a(iz,f,-.2)),abajo=mD(iAT,[0,-1,0]);mano.R={p:v3.a(v3.a(gr,dr,-.075),nr,-.03),d:dr,n:nr,e:ac>.3?v3.a(abajo,H(-.9,0,0)):v3.a(H(-.5-ag*.1,-1,-.25),H(-.35*q,0,0),largo?1:.4)};{const er=(1-q)*(1-(c.uno||0))*(1-sube)*(ac>.3?0:1);mano.R.e=mezV(mano.R.e,largo?H(-1,-.30-.4*kr,-.50):H(-.9,-.7,-.3),er*.9)}
+    // cerrojo del francotirador: suelta el mango, levanta, tira, empuja y vuelve
+    if(ar==='fran'&&c.cerr>0&&c.cerr<.86&&ur<0){const u=1-c.cerr/.86,b=mP(W,[-.060,.004,-.052]),z=u<.22?0:u<.45?sst(.22,.45,u):1-sst(.50,.74,u),k=sst(0,.20,u)*(1-sst(.78,1,u)),pb2=v3.a(v3.a(v3.a(b,f,-.075*z-.03),iz,-.035),up,-.035+.02*z);mano.R.p=mezV(mano.R.p,pb2,k);mano.R.d=v3.n(mezV(mano.R.d,v3.n(v3.a(v3.a(f,up,.55),iz,.25)),k))}
     const fl=mP(W,izq);let dl,nl,m;if(largo){dl=v3.n(v3.a(v3.a(f,iz,-.5),up,.25));nl=v3.n(v3.a(up,iz,-.45));m={p:v3.a(v3.a(fl,dl,-.078),nl,-.030),d:dl,n:nl,e:ac>.3?v3.a(abajo,H(.55,0,0)):H(.30,-1,-.05)}}else{dl=v3.n(v3.a(f,iz,-.6));nl=v3.n(v3.a(v3.m(iz,-1),f,-.5));m={p:v3.a(v3.a(fl,dl,-.075),nl,-.045),d:dl,n:nl,e:ac>.3?v3.a(abajo,H(.8,0,0)):H(.55,-1,-.2)}}
     if(ac<.3)m.e=mezV(largo?H(1,-.62,-.25):H(.9,-.8,-.2),m.e,q);
     let Mc=W;
@@ -167,7 +169,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     const Kn=v3.a(Hp,uT),An=v3.a(Kn,fT);K[i]=pone(giro3(uT,ej,u0,[1,0,0]),Hp,h[i]);K[i+1]=pone(giro3(fT,ej,f0,[1,0,0]),Kn,h[i+1]);const RF=mm4(iRT,M4.trs(F16(),0,0,0,p.yf-g*.10,p.pf,0));RF[12]=RF[13]=RF[14]=0;let R2=RF;if(tum){const z=v3.n([g*lerp(.45,.62,rA),-.75,-.42]),x=v3.n(v3.x([0,.42,.9],z)),y=v3.x(z,x),m=mm4(iRT,new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,0,0,0,1]));m[12]=m[13]=m[14]=0;R2=mezcla(RF,m,kA);R2[12]=R2[13]=R2[14]=0}K[i+2]=pone(R2,An,h[i+2])}
   const o=c.kb||(c.kb=new Float32Array(19*16)),AR=mm4(A,RT);for(let i=0;i<19;i++)M4.mul(TK,AR,K[i]),o.set(TK,i*16);c.wm=AW?mm4(AR,AW):null;c.wc=AW&&c.mc?mm4(AR,c.mc):null;
   // las armas largas que no tiene en las manos van cruzadas en la espalda
-  c.wb=[];if(c.lleva&&!fall){let n=0;for(const k of c.lleva){if(k===ar||!AGARRE[k].cul)continue;const x=n++?-1:1,z=-(mu?.085:.125+(tj?.055:0))-n*.035,fb=v3.n([-.40*x,-.915,-.04]),B=arma3([.045*x,.40+n*.01,z],fb,v3.n([.915*x,-.40,.0]),.74);c.wb.push({k,M:mm4(AR,mm4(K[2],B))})}}}
+  c.wb=[];if(c.lleva&&!fall){if(ar!=='pistola'&&c.lleva.includes('pistola')){const m=h[16];c.wb.push({k:'pistola',M:mm4(AR,mm4(K[16],arma3([m[0]-(mu?.088:.098)-(tj?.02:0),m[1]-.095,m[2]+.030],[.03,-1,.03],[0,.03,1],.60)))})}let n=0;for(const k of c.lleva){if(k===ar||!AGARRE[k].cul)continue;const x=n++?-1:1,z=-(mu?.085:.125+(tj?.055:0))-n*.035,fb=v3.n([-.40*x,-.915,-.04]),B=arma3([.045*x,.40+n*.01,z],fb,v3.n([.915*x,-.40,.0]),.74);c.wb.push({k,M:mm4(AR,mm4(K[2],B))})}}}
 const TK=F16();
 const marco=(p,rx,ry,e)=>M4.trs(F16(),p[0],p[1],p[2],ry,rx,0,e);
 const arma3=(p,z,y,e)=>{z=v3.n(z);const x=v3.n(v3.x(y,z));y=v3.x(z,x);return new Float32Array([x[0]*e,x[1]*e,x[2]*e,0,y[0]*e,y[1]*e,y[2]*e,0,z[0]*e,z[1]*e,z[2]*e,0,p[0],p[1],p[2],1])};

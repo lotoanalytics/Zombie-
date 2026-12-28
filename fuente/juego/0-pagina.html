@@ -9,13 +9,13 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1c18;color:var(--t);font:600 16px/1.3 "Saira Condensed","Arial Narrow",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 [hidden]{display:none!important}
-#gl,#ov,#toque{position:fixed;inset:0;width:100%;height:100%;display:block}#ov{pointer-events:none}#toque{touch-action:none}
+#gl,#mir,#ov,#toque{position:fixed;inset:0;width:100%;height:100%;display:block}#ov,#mir{pointer-events:none}#mir[hidden]{display:none}#bApu::before{content:attr(data-x);position:absolute;left:0;right:0;bottom:1px;text-align:center;font:700 10px/1 "Saira Condensed","Arial Narrow",sans-serif;color:#fff;pointer-events:none}#bApu.on::before{color:#ffd23f}#toque{touch-action:none}
 button{font:inherit;color:inherit;background:var(--p2);border:1px solid var(--l);border-radius:6px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd08a;outline-offset:1px}button:disabled{opacity:.5}
 .i{width:1.25em;height:1.25em;vertical-align:-.28em;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<canvas id="gl"></canvas><canvas id="ov"></canvas><div id="toque"></div>
+<canvas id="gl"></canvas><canvas id="mir" hidden></canvas><canvas id="ov"></canvas><div id="toque"></div>
 <style>
 #sombra{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 55%,#0a0907a0 115%)}
 #dano{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 45%,#a3120aa8 110%)}
@@ -58,7 +58,7 @@ button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd08
 </div>
 <div id="aviso" role="status"></div><button id="mision"></button><div id="ho"><span id="hoT"></span><div class="ba"><i id="hoB"></i></div></div>
 <div id="joy"><i></i></div>
-<div id="acc"><button id="bArm" aria-label="Cambiar de arma"><img id="aI" alt=""><b id="aN"></b><small id="aB"></small></button><button id="bBot" aria-label="Usar botiquín"><svg class="i" viewBox="0 0 24 24" data-i="botiquin"></svg><u id="nB"></u></button><button id="bGra" aria-label="Lanzar granada"><svg class="i" viewBox="0 0 24 24" data-i="granada"></svg><u id="nG"></u></button><button id="bRod" aria-label="Rodar"><svg class="i" viewBox="0 0 24 24" data-i="rodar"></svg></button></div>
+<div id="acc"><button id="bArm" aria-label="Cambiar de arma"><img id="aI" alt=""><b id="aN"></b><small id="aB"></small></button><button id="bA1" class="ran" aria-label="Sacar la otra arma"><img alt=""></button><button id="bA2" class="ran" aria-label="Sacar la otra arma"><img alt=""></button><button id="bBot" aria-label="Usar botiquín"><svg class="i" viewBox="0 0 24 24" data-i="botiquin"></svg><u id="nB"></u></button><button id="bGra" aria-label="Lanzar granada"><svg class="i" viewBox="0 0 24 24" data-i="granada"></svg><u id="nG"></u></button><button id="bRod" aria-label="Rodar"><svg class="i" viewBox="0 0 24 24" data-i="rodar"></svg></button></div>
 <div id="tir"><button id="bFue" aria-label="Disparar"><svg class="i" viewBox="0 0 24 24" data-i="bala"></svg></button><button id="bSal" aria-label="Saltar"><svg class="i" viewBox="0 0 24 24" data-i="salta"></svg></button><button id="bAga" aria-label="Agacharse"><svg class="i" viewBox="0 0 24 24" data-i="agacha"></svg></button><button id="bAco" aria-label="Acostarse"><svg class="i" viewBox="0 0 24 24" data-i="acuesta"></svg></button><button id="bApu" aria-label="Apuntar con la mira"><svg class="i" viewBox="0 0 24 24" data-i="mira"></svg></button><button id="bRec" aria-label="Recargar"><svg class="i" viewBox="0 0 24 24" data-i="recarga"></svg></button><button id="bCor" aria-label="Correr"><svg class="i" viewBox="0 0 24 24" data-i="corre"></svg></button></div><div id="vid"><svg class="i" viewBox="0 0 24 24" data-i="vida"></svg><div class="ba"><i id="viB"></i></div><b id="viT"></b></div>
 <button id="bJun" hidden></button><button id="volver" hidden>Volver al campamento</button>
 <div id="poner" hidden><p><b id="pN"></b>: arrástralo a su lugar</p><div><button id="pNo">Cancelar</button><button id="pGi">Girar</button><button id="pOk">Colocar</button></div></div>
@@ -115,7 +115,7 @@ body:not(.cer) #tir #bFue{--k:80px;--cx:142;--cy:58;background:#b8401fd9;border-
 .cer #acc #bBot,.cer #acc #bGra{right:auto;left:calc(var(--u)*61 - 19*var(--u));width:calc(var(--u)*38);height:calc(var(--u)*38);background:#15161399;border-color:#e9e4d42e}.cer #acc #bBot{bottom:calc(var(--u)*150)}.cer #acc #bGra{bottom:calc(var(--u)*106)}
 .cer #acc #bBot .i,.cer #acc #bGra .i{width:62%;height:62%}.cer #acc #bBot u,.cer #acc #bGra u{min-width:18px;font-size:13px;line-height:18px}
 #bJun{position:fixed;left:57%;top:56%;min-height:38px;padding:4px 14px;border-radius:19px;background:#151613c9;border:1.5px solid #ffc93c99;color:#f1ecdd;font-size:15px;touch-action:none}.pan #bJun,.pon #bJun,body:not(.cer) #bJun{display:none}
-.cer #acc #bArm{right:calc(var(--sr) + 6px);bottom:auto;top:calc(var(--sa) + 152px);width:116px;height:auto;padding:3px 6px;display:grid;grid-template-columns:44px 1fr;column-gap:6px;text-align:left;align-items:center;background:#151613a6;border-color:#e9e4d42e;min-height:40px}.cer #bArm img{grid-row:1/3;height:32px}.cer #bArm b,.cer #bArm small{line-height:1.05}
+.cer #acc #bArm{right:calc(var(--sr) + 6px);bottom:auto;top:calc(var(--sa) + 152px);width:116px;height:auto;padding:3px 6px;display:grid;grid-template-columns:36px 1fr;column-gap:5px;text-align:left;align-items:center;background:#151613a6;border-color:#e9e4d42e;min-height:40px}.cer #bArm img{grid-row:1/3;height:32px}.cer #bArm b,.cer #bArm small{line-height:1.05}
 #vid{left:51%;bottom:calc(var(--sb) + 10px);width:calc(var(--u)*150)}
 .cer #volver{top:calc(var(--sa) + 62px)}.cer #aviso{top:calc(var(--sa) + 62px)}
 }
@@ -125,6 +125,8 @@ body:not(.cer) #tir #bFue{--k:80px;--cx:142;--cy:58;background:#b8401fd9;border-
 .acc3{margin:10px 0 0}.acc3 .verde{flex:1 1 100%;font-size:19px;font-weight:700}.niv{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:6px 0}.niv b{font-size:22px}.niv small{color:var(--s)}.eta{grid-template-columns:44px 1fr auto}.eta .cir{font-size:24px}.mis{margin:0;padding-left:26px;font-weight:500;font-size:16px;color:var(--s)}.mis .ya{color:#9bd6ab}.mis .es{color:#ffd34d;font-weight:800}.zonas u{text-decoration:none;background:#ffd34d;color:#1b1206;border-radius:4px;padding:0 8px;font-size:15px}.dif{display:flex;align-items:center;gap:3px;font-weight:800;color:#ffe1d6}.bt.dos{grid-template-columns:1fr 1fr;max-width:none}#vent>div{touch-action:pan-y}
 @media (orientation:landscape){.cer #mision small{display:block!important;font-size:12.5px;line-height:1.1}.cer #mision b{font-size:14.5px}.cer #mision{padding:5px 9px;max-width:178px!important}#vent>div{width:min(520px,100%);padding:12px 18px}}
 @media (orientation:landscape) and (max-height:480px){.cer #acc #bArm{top:calc(var(--sa) + 160px)}}
+#acc .ran{display:none}@media (orientation:landscape){.cer #acc .ran{display:block;position:fixed;right:calc(var(--sr) + 128px);top:calc(var(--sa) + 152px);bottom:auto;width:52px;height:40px;min-height:0;padding:1px 3px;border-radius:7px;background:#15161380;border:1px solid #e9e4d42e}.cer #acc #bA1{right:calc(var(--sr) + 184px)}.cer #acc .ran img{width:100%;height:100%;object-fit:contain;display:block}.pan .ran,.pon .ran{display:none!important}}
+@media (orientation:landscape) and (max-height:480px){.cer #acc .ran{top:calc(var(--sa) + 160px)}}
 </style>
 <section id="panel" hidden><header><h2 id="pT"></h2><button id="pX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" data-i="cerrar"></svg></button></header><div id="pC"></div></section>
 <div id="vent" hidden><div role="dialog"><h2 id="vT"></h2><div id="vC"></div><button id="vX">Listo</button></div></div>
