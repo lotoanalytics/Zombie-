@@ -8,9 +8,10 @@ const PE={d:{},t:{},P:null,S:null};
 const PVX=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in uvec4 aI;layout(location=4)in vec4 aW;layout(location=5)in vec2 aV;layout(location=6)in float aM;
 uniform mat4 uVP,uSM;uniform mat4 uH[19];out vec3 vW,vN;out vec2 vU,vV;out float vM;out vec4 vS;
 void main(){vV=aV/16384.;vM=aM;mat4 m=uH[aI.x]*aW.x+uH[aI.y]*aW.y+uH[aI.z]*aW.z+uH[aI.w]*aW.w;vec4 p=m*vec4(aP/20000.,1.);vW=p.xyz;vN=normalize(mat3(m)*aN);vU=aU/16384.;vS=uSM*vec4(p.xyz+vN*.05,1.);gl_Position=uVP*p;}`;
-const PFX=`in vec3 vW,vN;in vec2 vU,vV;in float vM;in vec4 vS;uniform sampler2D uX;uniform vec3 uCol;uniform float uAt,uTi;`+LIT+`
+const PFX=`in vec3 vW,vN;in vec2 vU,vV;in float vM;in vec4 vS;uniform sampler2D uX;uniform vec3 uCol;uniform float uAt,uTi,uZo;`+LIT+`
 void main(){vec4 a=mix(texture(uX,vU),texture(uX,vV),vM);if(uAt>0.&&a.a<uAt)discard;vec3 n=normalize(vN);bool f=gl_FrontFacing;if(!f)n=-n;vec3 c=a.rgb*uCol;float g=.03;
  if(uTi>1.5){float h=sqrt(a.r);c=uCol*mix(.35,1.9,smoothstep(.1,1.,h));g=.18*h;}else if(uTi>.5)g=.10;else if(!f)c*=.3;
+ if(uZo>.5&&uTi<1.5){vec2 q=vU*23.;float b=sin(q.x*1.7+sin(q.y*2.3))*sin(q.y*1.9+sin(q.x*1.3)*2.)+.35*sin(q.x*7.1)*sin(q.y*6.3);c=mix(c,vec3(.10,.012,.008),smoothstep(.45,.75,b)*.85);c*=.80+.25*smoothstep(-.6,.5,sin(q.x*.9+q.y*1.3));}
  float ao=mix(.62,1.,smoothstep(0.,1.2,vW.y));vec3 r=lit(c,n,vW,vS,g,ao);
  if(uTi>.5&&uTi<1.5){float e=1.-max(dot(n,normalize(uEye-vW)),0.);r+=c*vec3(1.,.55,.38)*e*e*.25*(uSunC*.5+uSky);}
  O=vec4(fin(r,vW),uAt<0.?a.a*uAl:uAl);}`;
@@ -34,9 +35,9 @@ function peDibuja(c,sh,hd){const e=c.per,p=sh?PE.S:PE.P,u=p.u;gl.uniformMatrix4f
     hd?gl.drawElements(gl.TRIANGLES,q[2],gl.UNSIGNED_SHORT,q[1]*2):gl.drawElements(gl.TRIANGLES,q[4],gl.UNSIGNED_SHORT,(m.ini+q[3])*2);if(!sh&&mt[2]<0){gl.disable(gl.BLEND);gl.depthMask(true)}};
   gl.bindVertexArray(e.d.cuerpo.va);for(const q of e.d.cuerpo.p)if(e.M[q[0]]&&!(e.M[q[0]][2]<0&&(sh||!hd)))una(e.d.cuerpo,q,e.M[q[0]]);if(e.extra){gl.bindVertexArray(e.extra.m.va);for(const q of e.extra.m.p)una(e.extra.m,q,e.extra.M[q[0]])}if(e.pelo){gl.bindVertexArray(e.pelo.m.va);una(e.pelo.m,e.pelo.m.p[0],e.pelo.t)}
   gl.enable(gl.CULL_FACE)}
-function pePasa(scn,sh){const l=scn.chars.filter(c=>c.per&&c.kb&&vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4));if(!l.length)return;const p=sh?PE.S:PE.P;gl.useProgram(p.p);const hd=G.dist<16;if(sh)gl.uniformMatrix4fv(p.u.uVP,false,G.sm);else commonU(p.u,scn);
+function pePasa(scn,sh){const l=scn.chars.filter(c=>c.per&&c.kb&&vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4));if(!l.length)return;const p=sh?PE.S:PE.P;gl.useProgram(p.p);const hdG=G.dist<16;if(sh)gl.uniformMatrix4fv(p.u.uVP,false,G.sm);else commonU(p.u,scn);
   for(const c of l){if(!sh&&c.sil&&!G.cielo){gl.uniform4f(p.u.uTint,.45,.95,1,1);gl.uniform1f(p.u.uAl,.38);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.GREATER);gl.depthMask(false);peDibuja(c,0,0);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(p.u.uAl,1)}
-    if(!sh)gl.uniform4fv(p.u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);peDibuja(c,sh,hd)}}
+    if(!sh)gl.uniform4fv(p.u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);if(!sh)gl.uniform1f(p.u.uZo,c.per.zo||0);peDibuja(c,sh,hdG&&c===P1)}}
 
 /* --- postura --- */
 const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],a:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],m:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=hyp(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
@@ -63,7 +64,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
   const cam=c.camb>0?1-c.camb/c.cambT:1,sube=cam<1?Math.sin(PI*clamp(cam,0,1)):0,aD=cam<.5&&c.armaV?c.armaV:c.arma,ur=c.rec>0?1-c.rec/c.recT:-1,kr=ur>=0?sst(0,.10,ur)*sst(1,.90,ur):0,toma=c.toma>0?Math.sin(PI*c.toma/.55):0;
   const ar=aD&&AGARRE[aD]?aD:null,largo=ar==='rifle'||ar==='mira',ap=c.apunta||c.alza||ac>.5&&ar&&ar!=='machete'?1:aire>.25&&ar&&ar!=='machete'?.88:0;c.armaD=ar;c.ap=lerp(c.ap??ap,ap,kt(ap?15:7));const q=c.ap,firme=Math.max(q,kr,sube*.6),quieto=1-mv,pit=clamp(c.pit||0,-.6,.6);
   const rep=ac*mv,hinca=ag*(1-q)*quieto; // arrastrándose; agachado en descanso
-  const A=M4.trs(F16(),c.x,(c.y||0)+(c.base||0)-sink,c.z,c.ry,0,0,S);
+  const A=M4.trs(F16(),c.x,(c.y||0)+(c.bv??c.base??0)-sink,c.z,c.ry,0,0,S);
   // --- pies: en el piso van con el piso, en el aire pasan hacia delante ---
   /* caderas hacia donde corre; si va para atrás, el paso se invierte */
   let dm=c.apunta||c.ap>.5&&!c.alza?Math.atan2(c.mx||0,c.mz??1):0,sg0=1;if(Math.abs(dm)>(c.sg0<0?1.75:2.05)){dm-=Math.sign(dm)*PI;sg0=-1}c.sg0=sg0;c.sg=lerp(c.sg??1,sg0,kt(14));c.lg=lerp(c.lg||0,clamp(dm,-1.35,1.35),kt(11));
@@ -86,10 +87,10 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
   if(!rue&&incl)RT=mm4(M4.trs(F16(),0,0,0,0,0,incl),RT);
   if(fall)RT=mm4(M4.trs(F16(),0,.14*fall,0,0,-fall*1.5*(c.cae||1),0),mm4(M4.trs(F16(),0,alto,0),M4.trs(F16(),0,0,0)));
   const vivo=1-ac,lean=(lerp(-.015+.05*mv+.38*rb*mv+.10*esp,.15+ag*.04+.05*rb*mv,firme)*(sg<0?.35:1)+empu*.20+ag*lerp(lerp(.52,.30,mv),.13,q)+enc*.9+aire*.10+(c.golpe>0?.18:0)+toma*.62)*vivo-ac*.34;
-  const giroC=(-.15*co*lerp(.7,1.25,rb)*mv*(1-q*.6)-firme*(largo?.20:.0)*vivo)*vivo,giroP=(lerp(.17,.27,rb)*co*mv*(1-q*.7)-Math.max(q,kr*.7)*(largo?.30:.05))*vivo+tor;
+  const zl=c.zombi&&!c.saq&&c.muerto==null;const giroC=(-.15*co*lerp(.7,1.25,rb)*mv*(1-q*.6)-firme*(largo?.20:.0)*vivo)*vivo,giroP=(lerp(.17,.27,rb)*co*mv*(1-q*.7)-Math.max(q,kr*.7)*(largo?.30:.05))*vivo+tor;
   K[0]=giraEn(h[0],giroC*.8+cad+.15*s*rep,lean*.22,Math.sin(w)*.045*mv*(1-rb*.4)*vivo+.15*s*rep);K[0][12]+=quieto*(.004*Math.sin(t*.6));
-  const y1=-giroC*.8+giroP-cad;K[1]=mm4(K[0],giraEn(h[1],y1*.45-.12*s*rep,lean*.42,-Math.sin(w)*.03*mv*vivo-.13*s*rep));K[2]=mm4(K[1],giraEn(h[2],y1*.55-.10*s*rep,lean*.36+idle*.006*quieto,-Math.sin(w)*.02*mv*vivo-.10*s*rep));
-  const ladeo=q*(largo?.16:.03)*vivo;K[3]=mm4(K[2],giraEn(h[3],-giroP*.45,-lean*.40-pit*.3+q*.06*vivo+kr*.16-ac*.42,ladeo*.4));K[4]=mm4(K[3],giraEn(h[4],-giroP*.55+idle*.015*quieto,-lean*.5-pit*.4+q*(largo?.10:.02)*vivo+kr*.20-ac*.42,ladeo*.6));
+  const y1=-giroC*.8+giroP-cad;K[1]=mm4(K[0],giraEn(h[1],y1*.45-.12*s*rep,lean*.42+(zl?.16:0),-Math.sin(w)*.03*mv*vivo-.13*s*rep+(zl?.07*Math.sin(t*1.3+(c.off||0)):0)));K[2]=mm4(K[1],giraEn(h[2],y1*.55-.10*s*rep,lean*.36+idle*.006*quieto,-Math.sin(w)*.02*mv*vivo-.10*s*rep));
+  const ladeo=q*(largo?.16:.03)*vivo+(zl?.28*Math.sin((c.off||0)*7):0);K[3]=mm4(K[2],giraEn(h[3],-giroP*.45,-lean*.40-pit*.3+q*.06*vivo+kr*.16-ac*.42,ladeo*.4));K[4]=mm4(K[3],giraEn(h[4],-giroP*.55+idle*.015*quieto,-lean*.5-pit*.4+q*(largo?.10:.02)*vivo+kr*.20-ac*.42,ladeo*.6));
   const eg=q*(largo?.10:.07)+kr*.05;for(const[i,g]of[[5,1],[12,-1]])K[i]=mm4(K[2],giraEn(h[i],g*-eg,0,g*(idle*.008*quieto+.04*q+ac*.16)));
   // --- arma y manos ---
   const T2=K[2],AT=mm4(RT,T2),iAT=rigInv(AT),mano={},hr=h[13],hl=h[6],E=ar?AGARRE[ar].E:1;let AW=null;
@@ -126,7 +127,9 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     if(sube>0){const l={p:H(.15,.32*esc,.24+lz),d:v3.n(H(-.6,-.1,.75)),n:v3.n(H(-.75,-.1,-.6)),e:H(1,-.7,-.3)},o=sst(0,.5,sube);m={p:mezV(m.p,l.p,o),d:v3.n(mezV(m.d,l.d,o)),n:v3.n(mezV(m.n,l.n,o)),e:mezV(m.e,l.e,o)}}
     {const o=1-(c.uno||0)*(1-(largo?firme:q)),l=suelta(1);mano.L=o>.99?m:{p:mezV(l.p,m.p,o),d:v3.n(mezV(l.d,m.d,o)),n:v3.n(mezV(l.n,m.n,o)),e:mezV(l.e,m.e,o)}}c.mc=Mc?mm4(T2,Mc):null;
     AW=mm4(T2,W)}
-  else{mano.L=suelta(1);mano.R=suelta(-1)}
+  else{mano.L=suelta(1);mano.R=suelta(-1);
+    if(c.zombi&&!c.saq&&c.muerto==null){const gz=c.golpe>0?Math.sin((1-c.golpe/.4)*PI):0,o=c.off||0;for(const g of[1,-1]){const u=g>0?hl:hr,b=Math.sin(t*1.9+o+g)*.05;mano[g>0?'L':'R']={p:H(u[0]*.72+Math.sin(t*1.1+o*2)*.03,u[1]-(g>0?.02:.13)+b+gz*.10,u[2]+.40+gz*.10),d:v3.n(H(-g*.12,-.18+b*2+gz*.5,1)),n:v3.n(H(-g*.25,-1,-.1)),e:H(g*.9,-.7,-.3)}}}
+    else if(c.saluda&&c.muerto==null)mano.R={p:H(hr[0]-.12+Math.sin(t*8)*.07,hr[1]+.46,hr[2]+.10),d:v3.n(H(Math.sin(t*8)*.25,1,.1)),n:H(0,0,1),e:H(-1,-.3,0)}}
   for(const[L,i]of[['L',6],['R',13]]){const B=J.br[L],m=mano[L],Sh=mP(K[i-1],h[i]),P=mP(T2,m.p),D0=v3.s(P,Sh),l1=hyp(...B.u0),l2=hyp(...B.f0),dl=hyp(...D0),d=clamp(dl,Math.abs(l1-l2)+.02,(l1+l2)*.995),D=v3.n(D0),e=mD(T2,m.e||[0,0,-1]),pr=v3.n(v3.a(e,D,-v3.d(e,D))),a=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-a*a)),uT=v3.a(v3.m(D,a),pr,hh),fT=v3.s(v3.m(D,d),uT),nT=v3.x(uT,fT);
     const R1=giro3(uT,nT,B.u0,B.n0),R2=giro3(fT,nT,B.f0,B.n0),RH=giro3(mD(T2,m.d),mD(T2,m.n),B.med,B.palma),El=v3.a(Sh,uT),Wr=v3.a(El,fT);
     const rel=mm4(tras(R2),RH),fx=v3.n(B.f0),p0=v3.n(B.n0),p1=mD(rel,p0),tw=Math.atan2(v3.d(v3.x(p0,p1),fx),v3.d(p0,p1));K[i]=pone(R1,Sh,h[i]);K[i+1]=pone(mm4(R2,ejeG(fx,clamp(tw,-1.6,1.6)*.5)),El,h[i+1]);K[i+2]=pone(RH,Wr,h[i+2])}

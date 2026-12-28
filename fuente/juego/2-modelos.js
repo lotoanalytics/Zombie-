@@ -167,7 +167,7 @@ function pose(c,t){ // calcula los huesos
   const b=c.bones||(c.bones=new Float32Array(176)),S=(c.esc||1)*1.24,w=c.fase||0,v=clamp((c.vel||0)/4,0,1.15),z=c.zombi;const set=(i,m)=>b.set(m,i*16),A=HB[0],Q=HB[1],T=HB[2],U=HB[3];
   const s=Math.sin(w),k=Math.cos(w),idle=Math.sin(t*1.8+(c.off||0));let fall=0,sink=0;if(c.muerto!=null){fall=sst(0,.45,c.muerto)*1.5;sink=sst(4,6,c.muerto)*.7}
   let ry=c.ry,rx=0,y=0;if(c.rueda>0){const q=1-c.rueda/.42;rx=q*TAU;y=.5*Math.sin(q*PI)}
-  M4.trs(A,c.x,y-sink+(fall?.1*fall:0),c.z,ry,rx-fall*(c.cae||1),0,S);
+  M4.trs(A,c.x,y-sink+(c.base||0)+(fall?.1*fall:0),c.z,ry,rx-fall*(c.cae||1),0,S);
   const bob=Math.abs(k)*.05*v,sit=c.sentado?.42:0,lean=z?.22+v*.12:c.apunta?.06:v*.16,hip=.8-sit;
   M4.trs(T,0,hip+bob+idle*.004,0,s*.12*v+(c.apunta&&!z?-.25:0),lean+(c.golpe>0?-.25*Math.sin(c.golpe*8):0),z?Math.sin(t*1.7+c.off)*.08:0);M4.mul(T,A,T);set(0,T);
   M4.trs(Q,0,.62,0,-(s*.1*v)+(c.apunta&&!z?.25:0)+(z?Math.sin(t*.9+c.off)*.25:idle*.05),z?-.05:-lean*.7,z?.25*Math.sin(c.off*7):0);M4.mul(Q,T,Q);set(1,Q);

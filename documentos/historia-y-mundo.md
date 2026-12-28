@@ -9,9 +9,14 @@
 
 - `fuente/juego/2d-detalle.js`: ventanas y puertas de lámina (`vent`, `puer`), toldos, techos, balcones, plantas de hojas recortadas (`V`) y montañas del fondo (`mallaLejos`).
 - `fuente/juego/3e-fachadas.js`: casas y edificios cerrados, y murallas.
+- `fuente/juego/2e-gente.js`: gente, zombis y Saqueadores con el cuerpo del jugador (versión liviana). Se dibujan así los más cercanos (7 en gráficos fluidos); si el teléfono va lento baja solo.
 - `fuente/arte/texturas.py` y `cielo.py`: pintan todas las texturas y el cielo (arte propio). Después de cambiarlos, correr `arma.sh`.
 
 ## Reglas
+- **Alturas:** `Trozos.altura()` saca sola la altura de todo lo construido y `pisoMapa()` dice dónde se pisa. No hay que marcar escalones a mano. Lo que mide entre 0,62 y 1,25 m frena aunque no tenga choque.
+- **Agua:** se dibuja con `{ex:5}` y se declara en `E.agua`; el jugador nada, los demás no entran. `E.limS` es el límite del sur (las boyas).
+- **Parpadeo:** nunca dos caras en el mismo plano. Cada caja sale unos milímetros distinta y `pruebas/parpadeo.py` lo revisa.
+- **Lugares arruinados:** con `VEJ=1` cada material usa su versión vieja (`MV`) y `ruina2()` pone enredaderas, huecos y escombros. Las ciudades de Sobrevivientes van con `VEJ=0`.
 - **Helipuertos:** siempre en una explanada despejada. `helipuerto(x,z,color,ancho,fondo)` reserva el terreno y ningún edificio cae dentro.
 - **Gráficos:** la referencia son las capturas del dueño del 28 dic 2026: paredes limpias con molduras, techos con alero, aceras con bordillo, árboles llenos, montañas y nubes. Nada de manchones ni cajas lisas.
 - **Nivel = misiones.** Dos misiones por nivel: 158 llevan justo del 1 al 80. Matar zombis no sube el nivel. Si se agrega o quita una misión hay que cambiar `niv()`.
@@ -25,6 +30,8 @@
 - `muro()` pone el choque completo de la muralla; `helipuerto()` hace aparecer al jugador del lado del centro.
 
 ## Pruebas (`fuente/pruebas/`)
+- `alturas.py`: camina por los 18 lugares y busca dónde se hunde o se traba.
+- `parpadeo.py`: busca superficies encimadas.
 - `casas.py`: entra a todas las casas, sube las escaleras, salta por una ventana y revisa que nadie aparezca dentro de un muro.
 - `historia.py`: juega las 158 misiones de verdad. También acepta un tramo: `historia.py 0 80`. Si empieza después de 0 pueden faltar edificios de la base.
 - `planos.py carpeta`: saca los planos con cuadrícula.

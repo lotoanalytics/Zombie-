@@ -2,6 +2,10 @@
 class Trozos{ // junta todo lo fijo en mallas por sector
   constructor(sz=26){this.sz=sz;this.m=new Map();this.rnd=RNG(5)}
   at(x,z,ry,fn,a,b){const k=Math.floor(x/this.sz)+','+Math.floor(z/this.sz);let B=this.m.get(k);if(!B){B=new MB();B.rnd=this.rnd;this.m.set(k,B)}B.push(x,0,z,ry||0);fn(B,a,b);B.pop();return this}
+  /* mapa de alturas cada 25 cm: A = lo que está bajo (escalones, aceras, muelles), C = lo más alto. Con esto nadie se hunde */
+  altura(lim){const n=Math.ceil((lim+18)*8),o=-n/8,A=new Float32Array(n*n),C=new Float32Array(n*n);for(const B of this.m.values()){const v=B.v;for(let i=0;i<v.length;i+=39){if(v[i+12]===5)continue;const x0=v[i],y0=v[i+1],z0=v[i+2],x1=v[i+13],y1=v[i+14],z1=v[i+15],x2=v[i+26],y2=v[i+27],z2=v[i+28];if(Math.max(y0,y1,y2)<.03)continue;const ux=x1-x0,uz=z1-z0,vx=x2-x0,vz=z2-z0,D=ux*vz-uz*vx;if(Math.abs(D)<.003)continue;const uy=y1-y0,vy=y2-y0,ny=-D,nx=uy*vz-uz*vy,nz=ux*vy-uy*vx;if(ny<=0||ny/hyp(nx,ny,nz)<.62)continue;
+      const a=Math.max(0,Math.floor((Math.min(x0,x1,x2)-o)*4-.3)),b=Math.min(n-1,Math.ceil((Math.max(x0,x1,x2)-o)*4+.3)),c=Math.max(0,Math.floor((Math.min(z0,z1,z2)-o)*4-.3)),d=Math.min(n-1,Math.ceil((Math.max(z0,z1,z2)-o)*4+.3)),e=.07*(Math.abs(ux)+Math.abs(uz)+Math.abs(vx)+Math.abs(vz))/Math.abs(D)*.5;
+      for(let j=c;j<=d;j++)for(let k=a;k<=b;k++){const px=o+(k+.5)/4-x0,pz=o+(j+.5)/4-z0,s=(px*vz-pz*vx)/D,t=(ux*pz-uz*px)/D;if(s<-e||t<-e||s+t>1+e)continue;const h=y0+uy*clamp(s,0,1)+vy*clamp(t,0,1),q=j*n+k;if(h<=2.2){if(h>A[q])A[q]=h}else if(h>C[q])C[q]=h}}}return{n,o,A,C}}
   fin(){return[...this.m.values()].map(b=>({m:mesh(b),x:0,z:0,fijo:1}))}
 }
 class Suelo{ // pinta la máscara del terreno y las marcas
@@ -24,11 +28,14 @@ const esc=()=>({casas:[],items:[],chars:[],lights:[],col:[],loot:[],lim:60});
 const caja=(E,x,z,w,d,o={})=>{const c=Object.assign({x,z,hx:w/2,hz:d/2,alto:1},o);E.col.push(c);return c};
 const redondo=(E,x,z,r,o={})=>{const c=Object.assign({x,z,r},o);E.col.push(c);return c};
 function choca(E,e,r){ // empuja al personaje fuera de las cosas sólidas
-  let gate=null;for(const c of E.col){if(c.off||c.bajo&&e.y>.45||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
+  let gate=null;for(const c of E.col){if(c.off||c.bajo&&(e.y>.45||(e.y||0)+(e.base||0)-(c.y0||0)>.56)||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
     else{const ax=Math.abs(dx),az=Math.abs(dz);if(ax<c.hx+r&&az<c.hz+r){const px=c.hx+r-ax,pz=c.hz+r-az;if(ax>c.hx&&az>c.hz){const qx=ax-c.hx,qz=az-c.hz,l=hyp(qx,qz);if(l<r&&l>1e-4){e.x+=Math.sign(dx)*qx/l*(r-l);e.z+=Math.sign(dz)*qz/l*(r-l)}}else if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;if(c.gate)gate=c}}}
   return gate}
 function libreTiro(E,x0,z0,x1,z1,ya=1.3,yb=ya){const dx=x1-x0,dz=z1-z0;for(const c of E.col){if(!c.alto||c.off||c.r)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz)){if(c.y1!=null){const y=ya+(yb-ya)*a;if(y<c.y0||y>=c.y1)continue}return false}}return true}
 
+/* altura del piso en un punto. y = a qué altura está quien pregunta: solo sube escalones, no techos */
+const enAgua=(E,x,z)=>(E.agua||[]).some(q=>q.r?hyp(x-q.x,z-q.z)<q.r:Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz);
+function pisoMapa(E,x,z,y,al=.62){const H=E.alt;let a=0,c=0;if(H){const i=Math.floor((x-H.o)*4),j=Math.floor((z-H.o)*4);if(i>=0&&j>=0&&i<H.n&&j<H.n){const q=j*H.n+i;a=H.A[q];c=H.C[q]}}if(c>0&&c<=y+al)return c;const w=E.agua&&enAgua(E,x,z);if(a>(w?.2:.02)&&a<=y+(y<-.5?1.95:al))return a;return w?-1.32:0}
 /* campo de flujo para que los zombis rodeen las paredes */
 const FX=210;let FN=130,F0=-65;const flow={d:new Uint16Array(FX*FX),b:new Uint8Array(FX*FX),q:new Int32Array(FX*FX)};
 function mapaChoque(E){F0=E.lim>66?-Math.ceil(E.lim+7):-65;FN=-2*F0;flow.b.fill(0);for(const c of E.col){if(c.gate||c.off||c.y0>1)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
@@ -38,6 +45,12 @@ function dirFlujo(x,z){const{d,b}=flow,i=Math.floor(x-F0),j=Math.floor(z-F0);if(
   const l=hyp(bx,bz)||1;return[bx/l,bz/l]}
 
 function hierbas(T,S,n,lim,ok,r){for(let i=0;i<n;i++){const x=r.r(-lim,lim),z=r.r(-lim,lim);if(!ok(x,z))continue;T.at(x,z,0,B=>{V.hierba(B,0,0,r.r(.6,1.25));if(r()<.5)V.hierba(B,r.r(-.6,.6),r.r(-.6,.6),r.r(.5,1))})}}
+/* grietas, parches y manchas en la calle, y basura regada: solo en los lugares abandonados */
+function calleVieja(T,S,r,lim){if(!VEJ)return;const c=S.d;for(const[x,z,w,d]of S.cal.length?S.cal:S.roads){const h=w>d,l=Math.min(h?w:d,lim*2),a=h?d:w,P=(u,v)=>h?[x+u,z+v]:[x+v,z+u];
+  for(let i=0;i<l/9;i++){let u=r.r(-l/2,l/2),v=r.r(-a/2,a/2),an=r()*TAU;c.strokeStyle='rgba(24,22,20,.62)';c.lineJoin='round';const br=(u,v,an,n,g)=>{c.lineWidth=g;c.beginPath();c.moveTo(...P(u,v));for(let k=0;k<n;k++){an+=r.r(-.7,.7);u+=Math.cos(an)*r.r(.3,.8);v+=Math.sin(an)*r.r(.3,.8);if(Math.abs(v)>a/2)break;c.lineTo(...P(u,v));if(n>4&&r()<.25){c.stroke();br(u,v,an+r.r(.6,1.2),n>>1,g*.7);c.lineWidth=g;c.beginPath();c.moveTo(...P(u,v))}}c.stroke()};br(u,v,an,r.i(5,12),r.r(.05,.11));
+    if(r()<.35){const[p,q]=P(r.r(-l/2,l/2),r.r(-a/2+1,a/2-1));c.fillStyle='rgba(38,36,34,.42)';c.save();c.translate(p,q);c.rotate(r.r(-.15,.15));c.fillRect(-r.r(.6,1.6),-r.r(.5,1.2),r.r(1.4,3.2),r.r(1,2.4));c.restore()}
+    if(r()<.4){const[p,q]=P(r.r(-l/2,l/2),(r()<.5?-1:1)*(a/2-r.r(0,1)));S.m.globalCompositeOperation='source-over';S.mancha(p,q,r.r(1.2,2.8),'g',.95);S.m.globalCompositeOperation='lighter'}}
+  for(let i=0;i<l/11;i++){const[p,q]=P(r.r(-l/2,l/2),r.r(-a/2-2,a/2+2));if(Math.abs(p)<lim&&Math.abs(q)<lim)T.at(p,q,0,B=>basura(B,0,0,r.r(1.4,3)))}}}
 /* bordillo de las aceras a los dos lados de cada calle, cortado en los cruces */
 function bordillos(T,S,lim=74){for(const[x,z,w,d]of S.cal){const h=w>d,l=h?w:d,an=(h?d:w)/2+.14;for(const s of[-1,1])for(let a=-l/2+2;a<l/2;a+=4){const X=h?x+a:x+s*an,Z=h?z+s*an:z+a;if(Math.abs(X)>lim||Math.abs(Z)>lim||S.roads.some(q=>(q[0]!==x||q[1]!==z||q[2]!==w)&&Math.abs(X-q[0])<q[2]/2+(h?2.1:.1)&&Math.abs(Z-q[1])<q[3]/2+(h?.1:2.1)))continue;T.at(X,Z,h?0:PI/2,B=>B.box(0,0,0,4,.15,.28,'#c4bcab',L.liso,{j:.06}))}}}
 const enVia=(S,x,z,m=0)=>S.roads.some(q=>Math.abs(x-q[0])<q[2]/2+m&&Math.abs(z-q[1])<q[3]/2+m);
@@ -94,7 +107,7 @@ function hacerCampo(){
   for(let i=0;i<30;i++){const x=r.r(-24,24),z=r.r(-24,24);if(Math.abs(x)>4&&Math.abs(z)>4)T.at(x,z,0,B=>V.roca(B,0,0,r.r(.12,.3)))}
   for(const ax of[0,1])for(const s of[1,-1])for(let a=-23;a<=23;a+=r.r(2.6,4.4)){if(Math.abs(a)<8)continue;const p=s*r.r(23.9,24.6),x=ax?p:a,z=ax?a:p,q=r(),ry=ax?PI/2:0;if(Math.abs(x)>23&&Math.abs(z)>23)continue;
     T.at(x,z,ry,B=>{if(q<.22){K.caja(B,0,0,0,.9,.2);K.caja(B,1,0,.1,.75,-.3);if(r()<.6)K.caja(B,.3,.72,0,.65,.5)}else if(q<.42){K.barril(B,0,0,r.p([C.azul,C.oxi,C.verde]));K.barril(B,.8,.1,r.p([C.azul,C.oxi,C.verde]))}else if(q<.58){for(let i=0;i<5;i++)B.beam([i*.3-.6,0,s*-.5*(ax?1:1)],[i*.3-.7,2.3,s*.35],.13,i%2?C.mad:C.madO,L.madera)}else if(q<.72){K.llanta(B,0,0,0);K.llanta(B,.05,.25,0);K.llanta(B,.9,0,.1)}else if(q<.86){V.mata(B,0,0,1);V.mata(B,.8,.1,.7)}else K.saco(B,0,0,2.4,2)})}
-  E.items=T.fin();Object.assign(E,S.fin());E.ground=groundM;
+  E.alt=T.altura(E.lim);E.items=T.fin();Object.assign(E,S.fin());E.ground=groundM;
   E.colFijo=E.col;E.gates=[];
   for(const[ax,s]of[[0,1],[0,-1],[1,1],[1,-1]]){const g={x:ax?s*MUR:0,z:ax?0:s*MUR,ry:ax?PI/2:0,hp:1,max:1};g.it={m:null,x:g.x,z:g.z,ry:g.ry};g.col={x:g.x,z:g.z,hx:ax?.4:2.6,hz:ax?2.6:.4,gate:g};E.gates.push(g)}
   E.muro={m:null,x:0,z:0};E.lucesMur=[];for(const g of E.gates)E.lucesMur.push({x:g.x*.985,y:4,z:g.z*.985,r:10,c:[1.8,1.3,.75],hs:.8});for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])E.lucesMur.push({x:a*25.3,y:4.4,z:b*25.3,r:11,c:[1.6,1.5,1.2],hs:.9});
@@ -112,7 +125,7 @@ const Z={
   letrero(B,x,y,z,w,h,f,ry=0){B.push(x,y,z,ry);B.box(0,0,-.04,w+.12,h+.12,.08,C.osc,L.chapa);const v=f/8;B.quad([[-w/2,.06,.05],[w/2,.06,.05],[w/2,h+.06,.05],[-w/2,h+.06,.05]],'#ffffff',L.letra,[[.01,v+.123],[.99,v+.123],[.99,v+.002],[.01,v+.002]]);B.pop()},
   ruina(B,w,d){const r=B.rnd,c='#a89d8c';for(const[x,z,a,l]of[[0,-d/2,0,w],[-w/2,0,PI/2,d],[w/2,0,PI/2,d],[0,d/2,0,w]]){B.push(x,0,z,a);const n=l/1.1|0;for(let i=0;i<n;i++){const h=r.r(.5,3.2);if(z>0&&(i===(n>>1)||i===(n>>1)-1))continue;B.box(-l/2+(i+.5)*l/n,0,0,l/n+.02,h,.3,c,i%3?L.ladrillo:L.estuco)}B.pop()}for(let i=0;i<14;i++)B.box(r.r(-w/2,w/2)*.8,0,r.r(-d/2,d/2)*.8,r.r(.3,.9),r.r(.15,.5),r.r(.3,.8),c,L.hormigon,{ry:r()*3});for(let i=0;i<4;i++)B.beam([r.r(-2,2),0,r.r(-2,2)],[r.r(-2,2),1.4,r.r(-2,2)],.12,C.madO,L.madera)},
   bomba(B){B.box(0,4.4,1,11,.5,7,'#e6e0d0',L.chapa,{bot:1});B.box(0,4.45,1,11.1,.2,7.1,'#c03423',L.liso);for(const a of[-3.6,3.6])for(const b of[-1,3])B.box(a,0,b,.4,4.4,.4,'#dcd6c6',L.estuco);for(const a of[-3.6,3.6]){B.box(a,0,1,1.3,.2,4.6,C.hor,L.hormigon);for(const b of[.2,1.8]){B.box(a,.2,b,.7,1.5,.5,'#c03423',L.chapa);B.box(a,1.2,b,.74,.35,.42,'#22282b',L.vidrio)}}Z.letrero(B,0,4.38,4.56,6,.55,3);bloque(B,0,-5.4,9,3,3.6,'#d9d1bd',L.estuco);ventanas(B,0,-5.4,9,3.6,[1],4,1,1.3,1.3);Z.letrero(B,0,2.5,-3.5,5,.7,3)},
-  hospital(B){bloque(B,0,0,24,7,10,'#d3cdbd',L.estuco);B.box(0,3.3,0,24.2,.25,10.2,'#3f7d8c',L.estuco);ventanas(B,0,0,24,10,[1.2,4.6],9,4,1.4,1.3);bloque(B,-6,2,9,10,8,'#c8c2b2',L.estuco);ventanas(B,-6,2,9,8,[1.2,4.4,7.6],4,3,1.3,1.3);B.box(-6,3,7.6,7,.3,3.6,'#3f7d8c',L.estuco,{bot:1});for(const k of[-1,1])B.cyl(-6+k*3,0,9,.18,3,8,'#d8d4c8',L.estuco);Z.letrero(B,-6,3.35,9.42,6,.9,2);Z.letrero(B,5,5.8,5.1,7,1.1,2);
+  hospital(B){ruina2(B,24,7,10);bloque(B,0,0,24,7,10,'#d3cdbd',L.estuco);B.box(0,3.3,0,24.2,.25,10.2,'#3f7d8c',L.estuco);ventanas(B,0,0,24,10,[1.2,4.6],9,4,1.4,1.3);bloque(B,-6,2,9,10,8,'#c8c2b2',L.estuco);ventanas(B,-6,2,9,8,[1.2,4.4,7.6],4,3,1.3,1.3);B.box(-6,3,7.6,7,.3,3.6,'#3f7d8c',L.estuco,{bot:1});for(const k of[-1,1])B.cyl(-6+k*3,0,9,.18,3,8,'#d8d4c8',L.estuco);Z.letrero(B,-6,3.35,9.42,6,.9,2);Z.letrero(B,5,5.8,5.1,7,1.1,2);
     for(let i=0;i<3;i++)K.ac(B,2+i*3,7,-1);K.solar(B,4,7,2,4,2);K.antena(B,-8,10,0,3);K.tanque(B,-4,.5,.9,1.6,'#dcd8cc',10);B.cyl(8,7.02,-1,2.4,.05,20,'#8a8880',L.hormigon)},
   conten(B,c,n=1){for(let k=0;k<n;k++){const y=k*2.5,q=k?B.rnd.r(-.2,.2):0;B.push(q,y,q*.6,q*.2);B.box(0,.1,0,2.4,2.35,6.1,k?B.rnd.p(CONT):c,L.zinc,{bot:1});for(const a of[-1,1])for(const b of[-1,1])B.box(a*1.15,0,b*3,.16,2.5,.16,C.osc);for(const b of[-1,1])B.box(0,2.42,b*3,2.4,.1,.16,C.osc);B.box(0,.2,3.07,.06,2.1,.04,C.osc);for(const a of[-.35,.35])B.box(a,.2,3.1,.05,2.1,.05,'#aaa');B.pop()}},
   puesto(B){K.parasol(B,0,0,3.4,2.4,2.2,0,'#c9c2ae');B.box(0,0,.3,2.4,.8,.8,C.mad,L.madera);K.caja(B,-1.2,0,-.6,.6);K.caja(B,1,0,-.7,.7,.4)},
@@ -137,8 +150,8 @@ const ZONAS=[
   {id:'puerto',n:'El Puerto',dif:4,req:3,t:'Contenedores repletos de material, vigilados por un Bruto.',da:['metal','madera','monedas'],col:'#a4452f'}
 ];
 let zona;
-function hacerZona(zi,int){
-  if(zi>3)return hacerLugar(zi);
+function hacerZona(zi,int){if(zi>3)return hacerLugar(zi);VEJ=1;try{return hacerZona1(zi,int)}finally{VEJ=0}}
+function hacerZona1(zi,int){
   const Zo=ZONAS[zi],E=zona=esc(),r=RNG(4100+zi*977+(int||0)*13);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
   for(let i=0;i<60;i++)S.mancha(r.r(-62,62),r.r(-62,62),r.r(3,8),'g',r.r(.5,1));
@@ -165,13 +178,13 @@ function hacerZona(zi,int){
   for(let i=0;i<14;i++){const x=r.p(cal)+r.r(-3,3),z=r.r(-55,55);if(hyp(x,z-50)>9)T.at(x,z,r()*3,r()<.4?(B=>K.erizo(B,0,0)):r()<.6?(B=>K.saco(B,0,0,2.6,3)):(B=>{for(let j=0;j<6;j++)B.box(B.rnd.r(-.8,.8),0,B.rnd.r(-.8,.8),B.rnd.r(.2,.6),.2,B.rnd.r(.2,.5),C.hor,L.hormigon,{ry:j})})),redondo(E,x,z,.8)}
   for(let i=0;i<150;i++){const x=r.r(-72,72),z=r.r(-72,72);if(enVia(S,x,z,.3)||enBlq(S,x,z,.7))continue;if(Math.max(Math.abs(x),Math.abs(z))>58&&r()<.5){T.at(x,z,0,B=>V.frondoso(B,0,0,r.r(5,8)));continue}T.at(x,z,0,B=>V.mata(B,0,0,r.r(.4,1)))}
   hierbas(T,S,zi===3?500:1900,64,(x,z)=>!enVia(S,x,z,-.25)&&!enBlq(S,x,z,.1),r);
-  bordillos(T,S);
+  bordillos(T,S);calleVieja(T,S,r,60);
   // vehículo de salida
   T.at(1.8,52,PI,VH.jeep);for(const k of[-1.2,0,1.2])redondo(E,1.8,52+k,1.05);E.salida={x:1.8,z:52};E.lights.push({x:1.8,y:1.3,z:48,r:12,c:[2.2,1.8,1.2],nh:1});
   E.loot=E.loot.filter(l=>{const mal=Math.abs(l.x)>58||Math.abs(l.z)>58||E.col.some(c=>!(Math.abs(c.x-l.x)<.01&&Math.abs(c.z-l.z)<.01)&&!c.casa&&(c.r?hyp(c.x-l.x,c.z-l.z)<c.r+.7:Math.abs(c.x-l.x)<c.hx+.5&&Math.abs(c.z-l.z)<c.hz+.5));if(mal){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return!mal});
-  E.items=E.items.concat(T.fin());Object.assign(E,S.fin());E.ground=groundM;mapaChoque(E);flujo(-1.6,50);
+  E.alt=T.altura(E.lim);E.items=E.items.concat(T.fin());Object.assign(E,S.fin());E.ground=groundM;mapaChoque(E);flujo(-1.6,50);
   // quita el botín al que no se puede llegar; si quedó muy poco, arma otra zona
   E.loot=E.loot.filter(l=>{let ok=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(alcanza(l.x+a,l.z+b))ok=true;if(!ok){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return ok});
-  if(E.loot.length<12&&(int||0)<5){borrarZona();return hacerZona(zi,(int||0)+1)}return E}
+  if(E.loot.length<12&&(int||0)<5){borrarZona();return hacerZona1(zi,(int||0)+1)}return E}
 const alcanza=(x,z)=>{const i=Math.floor(x-F0),j=Math.floor(z-F0);return i>=0&&j>=0&&i<FN&&j<FN&&flow.d[j*FN+i]<65535};
 function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);zona=null}

@@ -20,6 +20,8 @@ with sync_playwright() as p:
               const vent=[-.5,0,.5].some(q=>{const[X,Z]=via(H,a+q,hz-.1);return c.some(k=>k.casa&&k.bajo&&(k.y0||0)<1&&Math.abs(k.x-X)<k.hx&&Math.abs(k.z-Z)<k.hz)});if(vent){pu=null;continue}pu=(a+e)/2;break}}
             const id='casa '+[...'ABCDEFGHIJ'][clamp(Math.floor((H.x+E0.lim)/(2*E0.lim)*10),0,9)]+(clamp(Math.floor((H.z+E0.lim)/(2*E0.lim)*10),0,9)+1);
             if(pu==null){F.push(id+' sin puerta');continue}[P1.x,P1.z]=via(H,pu,hz+1.3);if(!anda(H,[[pu,hz-1.2]])||!P1.dentro){F.push(id+' no deja entrar');continue}
+            // puerta de atrás: que nada la tape
+            if(H.w>9){P1.base=P1.y=0;const a=1.7;[P1.x,P1.z]=via(H,a,-hz+2.3);if(!anda(H,[[a,-hz-1.0]]))F.push(id+' puerta de atrás tapada')}
             // ventana de un lado: caminando no se pasa, saltando sí
             {const v=c.filter(k=>k.casa&&k.bajo&&k.alto===0&&k.y1-k.y0>4.2&&Math.min(k.hx,k.hz)<.16&&!k.y0&&casaDe(E0,{x:k.x,z:k.z})&&0||k.casa&&k.bajo&&!k.y0&&Math.abs(Math.min(k.hx,k.hz)-.15)<.01&&Math.abs(Math.abs(enCasa(H,k.x,k.z)[0])-H.w/2)<.2&&Math.abs(enCasa(H,k.x,k.z)[1])<H.d/2);
               let libre=false,frena=true;for(const k of v){const[a,q]=enCasa(H,k.x,k.z),s=Math.sign(a);for(const sal of[0,1]){[P1.x,P1.z]=via(H,a+s*.9,q);if(c.some(o=>o!==k&&!o.bajo&&!o.si&&!o.casa&&(o.r?hyp(o.x-P1.x,o.z-P1.z)<o.r+.4:Math.abs(o.x-P1.x)<o.hx+.4&&Math.abs(o.z-P1.z)<o.hz+.4)))break;P1.y=0;P1.vy=0;P1.base=0;joy.x=joy.y=0;if(sal)saltar();const[X,Z]=via(H,a-s*.9,q),l=hyp(X-P1.x,Z-P1.z),dx=(X-P1.x)/l,dz=(Z-P1.z)/l;for(let i=0;i<24;i++){mover(P1,dx*4,dz*4,1/30);actualizar(1/30)}const d=!!casaDe(E0,P1);if(sal&&d)libre=true;if(!sal&&d)frena=false}}
