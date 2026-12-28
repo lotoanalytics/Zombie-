@@ -77,7 +77,9 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 ### Cómo camina
 
 - En `posePer`, cada pie apoya el talón, se queda en el piso, empuja con la punta y pasa por delante. La rodilla se dobla sola.
-- Al trotar, el arma va en la mano derecha y los dos brazos se mueven (`c.uno`). Parado, el fusil va con las dos manos.
+- **La referencia siempre son los videos de Free Fire del usuario.** Todo cambio de movimiento se compara contra ellos, y con el mismo caso: con arma contra con arma. El video sin arma (1001066791) no sirve para decidir los brazos.
+- **Con arma, siempre las dos manos:** corriendo, el fusil va delante del pecho con la boca adelante, abajo y a la izquierda, y se mece con los hombros (video 1001066851, segundos 4 a 6 y 28 a 30).
+- **Salto con arma (`SALTO`):** cuerpo derecho, fusil arriba en las dos manos, rodilla derecha arriba e izquierda colgando, cae con el pie derecho delante. Dura 0.78 segundos (mismo video, segundos 14 a 18). Nunca con los brazos abiertos.
 - El recorrido del pie en el aire está en `VUELO`, copiado cuadro por cuadro del video del usuario: un paso completo dura medio segundo, el talón sube atrás y los pies caen en una misma línea.
 - **Los movimientos se revisan en video, no en fotos sueltas.** `fuente/pruebas/graba_movimiento.py` graba el juego a 24 cuadros por segundo para ponerlo al lado de la referencia.
 - Los zombis que quedan entre la cámara y el personaje se dibujan transparentes (`c.tapa`).
