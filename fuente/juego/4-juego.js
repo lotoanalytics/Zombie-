@@ -211,7 +211,7 @@ function tiraNpc(n,al,d){let m=null,ml=al;for(const z of zs){if(z.muerto!=null)c
 
 /* ====== DIBUJAR ====== */
 const ov=$('ov'),ox=ov.getContext('2d');let DP=1,calid=1,lento=0,msc=16,fps=0;
-function medida(){DP=Math.min(devicePixelRatio||1,2);const h=innerHeight*DP,k=FLU?Math.min(1,600/h)*calid:calid;cv.width=Math.max(1,innerWidth*DP*k|0);cv.height=Math.max(1,h*k|0);if(FLU)DP=Math.min(DP,1.5);ov.width=innerWidth*DP;ov.height=innerHeight*DP;$('sombra').hidden=!!FLU}
+function medida(){DP=Math.min(devicePixelRatio||1,2);const h=innerHeight*DP,k=FLU?Math.min(1,680/h)*calid:calid;cv.width=Math.max(1,innerWidth*DP*k|0);cv.height=Math.max(1,h*k|0);if(FLU)DP=Math.min(DP,1.5);ov.width=innerWidth*DP;ov.height=innerHeight*DP;$('sombra').hidden=!!FLU}
 addEventListener('resize',medida);
 function camara(dt){const as=innerWidth/innerHeight,por=as<1,C=cerca();let fx,fy=1,fz,d=(por?52:33)*S.zoom,pt=.72,an=PI/4,fv=.5;
   if(C){ // de espaldas al personaje, con el horizonte al fondo
@@ -225,7 +225,7 @@ function camara(dt){const as=innerWidth/innerHeight,por=as<1,C=cerca();let fx,fy
 const EX=[];
 function dibujar(){
   const E=E0;E.chars.length=0;E.tirados=caidos;P1.sil=!vista;P1.per?posePer(P1,tiempo):pose(P1,tiempo);E.chars.push(P1);if(!vista||modo!=='campo')for(const l of[npc,zs])for(const c of l){if(hyp(c.x-cama.x,c.z-cama.z)>(G.cielo?85:cama.d*1.5+12))continue;c.sil=c.tipo&&c.tipo!=='civil';c.tapa=0;if(G.cielo&&P1.muerto==null){const f=G.fw,l=hyp(f[0],f[2])||1,ex=c.x-G.eye[0],ez=c.z-G.eye[2],t=(ex*f[0]+ez*f[2])/l,la=Math.abs(ex*f[2]-ez*f[0])/l,dp=hyp(P1.x-G.eye[0],P1.z-G.eye[2]);if(t<dp-.25&&la<1.1)c.tapa=1}c.animal?poseAnimal(c,tiempo):pose(c,tiempo);E.chars.push(c)}
-  const base=E.items;if(G.cielo)E.items=base.concat({m:lejosM(E.lejos||0),x:0,z:0});if(poner){Object.assign(poner.it,{x:poner.x,z:poner.z,ry:poner.r*PI/2});E.items=base.concat(poner.it)}
+  const base=E.items;if(G.cielo)E.items=base.concat({m:lejosM(E),x:0,z:0,lejos:1});if(poner){Object.assign(poner.it,{x:poner.x,z:poner.z,ry:poner.r*PI/2});E.items=base.concat(poner.it)}
   E.extra=()=>{for(const c of E.chars)if(c.muerto==null)spr(c.x,.05+(c.base||0),c.z,.75*(c.esc||1)*(1+(c.y||0)*.3),0,0,0,.42/(1+(c.y||0)),1);
     if(poner){const[w,d]=huella(poner),q=poner.ok?[.2,1,.45]:[1,.15,.1];quadS(poner.x,.09,poner.z,[w/2*1.25,0,0],[0,0,d/2*1.25],...q,.5)}
     if(sel&&sel.t){const[w,d]=huella(sel);quadS(sel.x,.08,sel.z,[w*.78,0,0],[0,0,d*.78],1,.62,.15,.5+.15*Math.sin(tiempo*4))}
@@ -317,7 +317,7 @@ function fotos(){setSky(.45);for(const k in BD){const m=mallaEd(k,1),d=BD[k],s=M
 let ult=0,acH=0,acS=0;
 function cuadro(t){requestAnimationFrame(cuadro);const dt=Math.min(.10,(t-ult)/1000||.016),re=(t-ult)/1000;ult=t;if(document.hidden)return;
   /* se mide sola: si el teléfono no llega a unos 50 cuadros por segundo, baja un poco la nitidez y nunca los movimientos */
-  if(re<.25){msc=lerp(msc,re*1000,.04);fps=1000/msc;if(++lento>90&&msc>20.5&&calid>.6){calid=Math.max(.6,calid-.13);lento=0;medida()}}
+  if(re<.25){msc=lerp(msc,re*1000,.04);fps=1000/msc;if(++lento>90&&msc>20.5&&calid>.53){calid=Math.max(.53,calid-.13);lento=0;medida()}}
   if(!trans){if(dt>.034){actualizar(dt/2);actualizar(dt/2)}else actualizar(dt)}camara(dt);dibujar();acH+=dt;acS+=dt;if(acH>.25){acH=0;hud();mini()}if(acS>15){acS=0;if(!sac)guardar()}}
 async function arranca(){const pr=async k=>{$('cargaB').style.width=k*100+'%';await new Promise(r=>setTimeout(r,0))};
   try{if(!gl)throw Error('sin-webgl');await pr(.05);FLU=S.gra==null?(matchMedia('(pointer:coarse)').matches?1:0):S.gra?0:1;initGL();shadowMap(FLU?1024:2048);await makeTextures(pr);P1={x:-2,z:9,ry:.6,vel:0,fase:0,off:0,hp:100,rueda:0,rcd:0,golpe:0,retro:0,cd:0,rec:0,bal:{},r:.42,esc:1.04};for(const k in W)P1.bal[k]=W[k].m||0;Object.assign(P1,{y:0,vy:0,ag:0,ac:0,aire:0,amort:0,mx:0,mz:1,pit:0});P1.hp=vidaMax();peGL();await Promise.race([nuevoHumano(),new Promise(r=>setTimeout(r,12000))]);groundM=sueloMalla();hacerCampo();await pr(.85);fotos();await pr(.97);E0=camp;medida();poblar();cama.d=80;cama.x=P1.x;cama.z=P1.z;hud();mini0();await pr(1);$('cargando').classList.add('ya');setTimeout(()=>$('cargando').remove(),700);requestAnimationFrame(cuadro);nube()}

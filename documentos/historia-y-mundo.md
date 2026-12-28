@@ -7,7 +7,13 @@
 - `fuente/juego/3d-historia.js`: `PER` (personajes), `HIST` (158 misiones) y `ETAPA`.
 - `fuente/juego/4b-historia.js`: nivel, misiones, Saqueadores, jefes, perros, mapa, tiendas y conversaciones.
 
+- `fuente/juego/2d-detalle.js`: ventanas y puertas de lámina (`vent`, `puer`), toldos, techos, balcones, plantas de hojas recortadas (`V`) y montañas del fondo (`mallaLejos`).
+- `fuente/juego/3e-fachadas.js`: casas y edificios cerrados, y murallas.
+- `fuente/arte/texturas.py` y `cielo.py`: pintan todas las texturas y el cielo (arte propio). Después de cambiarlos, correr `arma.sh`.
+
 ## Reglas
+- **Helipuertos:** siempre en una explanada despejada. `helipuerto(x,z,color,ancho,fondo)` reserva el terreno y ningún edificio cae dentro.
+- **Gráficos:** la referencia son las capturas del dueño del 28 dic 2026: paredes limpias con molduras, techos con alero, aceras con bordillo, árboles llenos, montañas y nubes. Nada de manchones ni cajas lisas.
 - **Nivel = misiones.** Dos misiones por nivel: 158 llevan justo del 1 al 80. Matar zombis no sube el nivel. Si se agrega o quita una misión hay que cambiar `niv()`.
 - **Los dos bandos nunca comparten ciudad.** `ciu:'sob'` (sur) o `ciu:'saq'` (norte). En las del sur no se puede disparar. Las del norte son hostiles solo cuando la misión es ahí.
 - **Todos los lugares salen siempre iguales** (semilla fija). La cuadrícula A-J y 1-10 del mapita es la misma de los planos.

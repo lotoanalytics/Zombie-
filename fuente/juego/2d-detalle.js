@@ -1,0 +1,57 @@
+/* ===== 2d. DETALLE: láminas de ventanas y puertas, plantas de hojas recortadas y montañas del fondo ===== */
+/* pega un cuadro de una lámina de 2x2 (i = 0..3). sub = [u0,v0,u1,v1] dentro del cuadro */
+function lam(B,x,y,z,ry,w,h,l,i,c='#ffffff',ex=0,sub){const u=(i%2)*.5,v=(i>>1)*.5,e=.004,[a,b,p,q]=sub||[0,0,1,1],u0=u+e+(.5-2*e)*a,u1=u+e+(.5-2*e)*p,v0=v+e+(.5-2*e)*b,v1=v+e+(.5-2*e)*q;B.push(x,y,z,ry);B.quad([[-w/2,0,0],[w/2,0,0],[w/2,h,0],[-w/2,h,0]],c,l,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],{ex});B.pop()}
+const PERS=['#3f7f8c','#5f8a5a','#a5523a','#c08a3a','#4f6f92','#7a5a48','#e6dfcd'];
+/* ventana con marco que sobresale: tipo 0 colonial con persianas, 1 aluminio, 2 tapiada, 3 guillotina */
+function vent(B,x,y,z,ry,w,h,tipo=3,c='#e9e2d2',lit=0,rep=1){B.push(x,y,z,ry);lam(B,0,0,.03,0,w,h,L.vent,tipo,c,lit?2:0);if(rep){B.box(0,-.12,.08,w+.2,.12,.22,'#e4dccb',L.liso,{bot:1,j:.03});B.box(0,h,.06,w+.16,.13,.18,'#e4dccb',L.liso,{bot:1,j:.03})}B.pop()}
+/* persiana suelta, para las ventanas que son huecos de verdad */
+const persi=(B,x,y,z,ry,w,h,c)=>{lam(B,x,y,z,ry,w,h,L.vent,0,c,0,[.012,.056,.238,.96])};
+/* puerta con marco: 0 doble de tableros, 1 con vidrio, 2 enrollable, 3 vitrina de colmado */
+function puer(B,x,y,z,ry,w,h,tipo,c,o={}){B.push(x,y,z,ry);lam(B,0,0,.05,0,w,h,L.puerta,tipo,c,tipo===3||tipo===1?2:0);B.box(0,h,.1,w+.3,.18,.3,o.m||'#e4dccb',L.liso,{bot:1,j:.03});for(const k of[-1,1])B.box(k*(w/2+.05),0,.06,.14,h,.2,o.m||'#e4dccb',L.liso,{j:.03});B.box(0,0,.45,w+.5,.12,.9,'#c9c2b2',L.hormigon);B.pop()}
+/* toldo de tela a rayas */
+function toldo(B,x,y,z,w,p,c,c2='#f1ece0'){const n=Math.max(4,Math.round(w/.55));for(let i=0;i<n;i++){const a=x-w/2+i*w/n,b=a+w/n,q=i%2?c2:c;B.quad([[a,y-.55,z+p],[b,y-.55,z+p],[b,y,z],[a,y,z]],q,L.tela);B.quad([[a,y,z],[b,y,z],[b,y-.55,z+p],[a,y-.55,z+p]],q,L.tela);B.quad([[a,y-.8,z+p],[b,y-.8,z+p],[b,y-.55,z+p],[a,y-.55,z+p]],q,L.tela)}for(const k of[-1,1])B.beam([x+k*(w/2-.05),y-.95,z+.02],[x+k*(w/2-.05),y-.58,z+p-.05],.05,'#55564f')}
+/* techo a dos aguas con aleros gruesos, fascia y cumbrera */
+function techo(B,y,w,h,d,c,l,wc,wl,ov=.5){const s=hyp(d/2+ov,h*(1+2*ov/d)),a=Math.atan2(h,d/2);for(const k of[1,-1]){B.push(0,y+h,0,k>0?0:PI,a,0);B.box(0,-.08,s/2,w+ov*2,.16,s,c,l,{bot:1,j:.06});B.box(0,-.16,s-.04,w+ov*2+.04,.26,.1,'#e4dccb',L.liso,{bot:1,j:.02});B.pop()}
+  B.box(0,y+h+.02,0,w+ov*2+.05,.16,.34,c,L.liso,{j:.04});for(const k of[-1,1]){const X=k*w/2,Z=d/2;k>0?B.tri([X,y,Z],[X,y,-Z],[X,y+h-.05,0],wc,wl):B.tri([X,y,-Z],[X,y,Z],[X,y+h-.05,0],wc,wl);B.push(k*(w/2+.03),y+h*.42,0,k*PI/2);B.cyl(0,0,0,.3,.05,12,'#4a4238',L.liso,{ax:'z'});B.pop();
+    for(const q of[1,-1])B.beam([k*(w/2+ov-.05),y+h+.02,0],[k*(w/2+ov-.05),y-h*2*ov/d,q*(d/2+ov)],.14,'#e4dccb',L.liso)}}
+/* cuerpo de casa: pared, zócalo, esquinas y cornisas */
+function cuerpo(B,w,h,d,c,o={}){const y=o.y||0,l=o.l??L.estuco,m=o.m||'#ece4d3';B.box(0,y,0,w,h,d,c,l,{j:.03,top:'#a9a498',tl:L.hormigon});if(!y){B.box(0,0,0,w+.16,.55,d+.16,o.z||'#a89e8c',L.piedra,{j:.03})}for(const a of[-1,1])for(const b of[-1,1])B.box(a*(w/2-.12),y+(y?0:.55),b*(d/2-.12),.42,h-(y?0:.55),.42,m,L.liso,{j:.02});B.box(0,y+h-.2,0,w+.28,.2,d+.28,m,L.liso,{bot:1,j:.02});B.box(0,y+h,0,w+.5,.12,d+.5,m,L.liso,{bot:1,j:.02,top:'#a9a498',tl:L.hormigon})}
+/* balcón con barandilla de hierro */
+function balcon(B,x,y,z,w,p,c='#3b3d3c',m='#d8d0be'){B.box(x,y-.16,z+p/2,w,.16,p,m,L.hormigon,{bot:1});for(const k of[-1,1])B.box(x+k*(w/2-.3),y-.5,z+.2,.16,.36,.4,m,L.liso,{bot:1});B.box(x,y+.95,z+p-.05,w,.07,.07,c);B.box(x,y+.12,z+p-.05,w,.05,.05,c);for(const k of[-1,1]){B.box(x+k*(w/2-.03),y+.95,z+p/2,.07,.07,p,c);B.box(x+k*(w/2-.03),y,z+p-.05,.08,1.02,.08,c)}const n=Math.round(w/.22);for(let i=1;i<n;i++)B.quad([[x-w/2+i*w/n-.02,y+.12,z+p-.04],[x-w/2+i*w/n+.02,y+.12,z+p-.04],[x-w/2+i*w/n+.02,y+.95,z+p-.04],[x-w/2+i*w/n-.02,y+.95,z+p-.04]],c,0)}
+/* ventanas repartidas en las cuatro caras */
+function vents(B,w,d,ys,paso,vw,vh,o={}){const r=B.rnd,t=o.t??3;for(let f=0;f<4;f++){if(o.sin&&o.sin.includes(f))continue;const l=f%2?d:w,q=(f%2?w:d)/2,n=Math.max(1,Math.floor((l-.6)/paso));B.push(0,0,0,f*PI/2);for(const y of ys)for(let i=0;i<n;i++){if(f===0&&o.libre&&y<3&&Math.abs((i-(n-1)/2)*paso)<o.libre)continue;const rota=o.rota&&r()<o.rota;vent(B,(i-(n-1)/2)*paso,y,q,0,vw,vh,rota?2:t,o.c||'#e9e2d2',!rota&&r()<(o.luz??.3),f===0||o.rep)}B.pop()}}
+K.ventana=(B,x,y,z,w,h,ry=0,lit=1)=>vent(B,x,y,z,ry,w,h,3,'#e4dccb',lit);
+K.puerta=(B,x,z,ry=0,c='#5c4a3a',w=1.1)=>puer(B,x,0,z,ry,w+.1,2.25,1,c);
+
+/* ---------- plantas: tarjetas con hojas recortadas. La luz se calcula como si la copa fuera una bola, por eso se ve llena ---------- */
+function hojas(B,c,p,rt,up,col,l,i,ex=3,k0=.55){const u0=(i%2)*.5+.004,v0=(i>>1)*.5+.004,s=.492;col=hex(col);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){const x=p[0]+rt[0]*a+up[0]*b,y=p[1]+rt[1]*a+up[1]*b,z=p[2]+rt[2]*a+up[2]*b;let nx=x-c[0],ny=y-c[1]+.25,nz=z-c[2],q=hyp(nx,ny,nz)||1;nx/=q;ny/=q;nz/=q;const g=k0+(1-k0)*sst(-.7,.8,ny);B.vt(x,y,z,nx,Math.abs(ny)*.6+.35,nz,[col[0]*g,col[1]*g,col[2]*g],u0+s*(a+1)/2,v0+s*(1-(b+1)/2),l,ex)}}
+const VERDES=['#6f8f42','#7f9446','#5f833f','#8a8f4c','#6a8a50'];
+function copa(B,x,y,z,rx,ry,n,tam,col,cel=[0,1,2]){const r=B.rnd,c=[x,y-ry*.35,z];for(let i=0;i<n;i++){const t=(i+.5)/n,h=1-1.72*t,a=i*2.399+r()*.7,q=Math.sqrt(Math.max(0,1-h*h)),d=r.r(.62,.92),p=[x+Math.cos(a)*q*rx*d,y+h*ry*d,z+Math.sin(a)*q*rx*d],s=tam*r.r(.8,1.15);
+  for(let k=0;k<2;k++){const b=a+k*PI/2+r.r(-.35,.35),el=r.r(-.45,.45),rt=[Math.cos(b)*s,0,Math.sin(b)*s],up=[-Math.sin(b)*Math.sin(el)*s,Math.cos(el)*s,Math.cos(b)*Math.sin(el)*s];hojas(B,c,p,rt,up,col,L.hojas,cel[(i+k)%cel.length])}}}
+Object.assign(V,{
+  frondoso(B,x,z,h){const r=B.rnd,g=r.p(VERDES),lx=r.r(-.05,.05)*h,lz=r.r(-.05,.05)*h,c='#8a745c',p=[x+lx,h*.42,z+lz];B.cyl(x,0,z,h*.062,h*.1,7,c,L.hoja,{rt:h*.042});B.beam([x,h*.08,z],p,h*.08,c,L.hoja,{t2:h*.055});for(let i=0;i<3;i++){const a=i*2.1+r();B.beam(p,[p[0]+Math.cos(a)*h*.17,h*.62,p[2]+Math.sin(a)*h*.17],h*.05,c,L.hoja,{t2:h*.02})}copa(B,p[0],h*.68,p[2],h*.34,h*.27,15,h*.165,g)},
+  mata(B,x,z,s,c){const r=B.rnd,g=c&&c!=='#5f8038'?c:r.p(VERDES),e=[x,-.1,z];for(let i=0;i<4;i++){const a=i*PI/4+r.r(-.3,.3),q=s*r.r(.62,.8);hojas(B,e,[x+Math.cos(a+1.6)*s*.18,q*.62,z+Math.sin(a+1.6)*s*.18],[Math.cos(a)*q,0,Math.sin(a)*q],[0,q*.85,0],i%2?g:mezC(g,.86),L.hojas,i%3,0,.5)}},
+  flor(B,x,z,s){const r=B.rnd,e=[x,-.2,z];for(let i=0;i<4;i++){const a=i*PI/4+r.r(-.3,.3),q=s*r.r(.6,.78);hojas(B,e,[x,q*.62,z],[Math.cos(a)*q,0,Math.sin(a)*q],[0,q*.8,0],r.p(['#ffffff','#fff0e6','#f4ffe0']),L.hojas,3,0,.6)}},
+  palma(B,x,z,h){const r=B.rnd,lx=r.r(-.9,.9),lz=r.r(-.9,.9);let p=[x,0,z];B.cyl(x,0,z,.34,.35,7,'#a08a6c',L.hoja,{rt:.24});for(let i=1;i<=5;i++){const t=i/5,q=[x+lx*t*t,h*t,z+lz*t*t];B.beam(p,q,.36-.13*(t-.2),'#b09a7a',L.hoja,{t2:.36-.13*t});p=q}
+    for(let i=0;i<4;i++)B.sph(p[0]+Math.cos(i*1.6)*.24,p[1]-.2,p[2]+Math.sin(i*1.6)*.24,.17,i%2?'#8a7a3a':'#6f8a3a',0,{n:6,m:4});
+    const n=12,g=r.p(['#6c8c40','#789444','#62833e']);for(let i=0;i<n;i++){const al=i%2,a=i/n*TAU+r()*.25,l=h*.12+r.r(1.7,2.1),up=al?r.r(.55,.8):r.r(.1,.3),ca=Math.cos(a),sa=Math.sin(a),w=l*.27;let q=null;for(let k=0;k<=4;k++){const t=k/4,d=l*(t-.12*t*t*t),y=l*(up*Math.sin(t*1.9)-t*t*(.62-up*.2)),e=[[p[0]+ca*d-sa*w,p[1]+y-w*.55,p[2]+sa*d+ca*w],[p[0]+ca*d,p[1]+y,p[2]+sa*d],[p[0]+ca*d+sa*w,p[1]+y-w*.55,p[2]+sa*d-ca*w]];
+      if(q)for(const s of[0,1]){const A=q[s],D=e[s],E=e[s+1],F=q[s+1],u0=(t-.25)*.49+.004,u1=t*.49+.004,v0=.004+s*.246,v1=v0+.246,f=hex(g),nk=s?-.45:.45,N=[-sa*nk*-1*0+ca*.25,.85,sa*.25];for(const[P,u,v]of[[A,u0,v0],[D,u1,v0],[E,u1,v1],[A,u0,v0],[E,u1,v1],[F,u0,v1]]){const m=.62+.38*sst(-1,.6,(P[1]-p[1])/l*1.6);B.vt(P[0],P[1],P[2],N[0],N[1],N[2],[f[0]*m,f[1]*m,f[2]*m],u,v,L.fronda,3)}}q=e}}},
+  pino(B,x,z,h){const r=B.rnd,g=r.p(['#587c4c','#628653','#4f734a']),c=[x,h*.3,z],w=h*.24;B.cyl(x,0,z,h*.028,h*.8,6,'#8a6a50',L.hoja,{rt:.05});for(let k=0;k<3;k++){const a=k*PI/3+r()*.3;hojas(B,c,[x,h*.58,z],[Math.cos(a)*w,0,Math.sin(a)*w],[0,h*.45,0],g,L.fronda,1,3,.6)}for(let i=0;i<10;i++){const t=(i%5)/5,a=i*2.4+r(),l=w*(1.05-t*.75),y=h*(.24+t*.52);hojas(B,c,[x+Math.cos(a)*l*.55,y,z+Math.sin(a)*l*.55],[-Math.sin(a)*l*.6,0,Math.cos(a)*l*.6],[-Math.cos(a)*l*.62,l*.42,-Math.sin(a)*l*.62],mezC(g,.8),L.fronda,1,3,.6)}},
+  hierba(B,x,z,s){const r=B.rnd,sec=r()<.28,c=sec?'#b89c68':r.p(['#7f9a48','#94a04c','#6f8c42']),a=r()*PI,q=s*r.r(.45,.6);for(let k=0;k<2;k++){const b=a+k*PI/2;hojas(B,[x,-1.5,z],[x,q*.5,z],[Math.cos(b)*q,0,Math.sin(b)*q],[0,q*.55,0],c,L.fronda,sec?3:2,0,.7)}},
+  roca(B,x,z,s){const r=B.rnd;B.sph(x,s*.16,z,s*.62,r.p(['#ffffff','#f2e6dc','#e6ded8']),L.roca,{jit:.34,sy:.66,sx:r.r(.85,1.25),n:9,m:6,ry:r()*3})}
+});
+const mezC=(c,k)=>hex(c).map(v=>v*k);
+
+/* ---------- fondo: laderas de tierra y grama que suben a riscos, y montes más lejos. mar = lado del sur abierto al agua ---------- */
+const lejosC={};const lejosM=E=>{const k=E.lim+'_'+(E.mar?1:0);return lejosC[k]||(lejosC[k]=mallaLejos(E.lim,E.mar))};
+function mallaLejos(lim,mar){const B=new MB(),r=B.rnd=RNG(44);
+  const ru=(f,s)=>{const q=RNG(s),v=Array.from({length:f},()=>q()*2-1);return t=>{t=((t%1)+1)%1*f;const i=t|0,u=t-i,k=u*u*(3-2*u);return v[i]*(1-k)+v[(i+1)%f]*k}},n1=ru(9,3),n2=ru(23,8),n3=ru(61,5),n4=ru(37,12),
+  anillo=(R0,filas,H,A,esq)=>{const G=[];for(let i=0;i<=A;i++){const u=i%A/A,a=u*TAU,s=Math.sin(a),c=Math.cos(a),e=esq?1/Math.pow(Math.pow(Math.abs(s),7)+Math.pow(Math.abs(c),7),1/7):1,rb=R0*e,paso=Math.min(Math.abs(s),Math.abs(c))*rb,ab=esq?sst(7,22,paso):1,sur=mar?1-sst(.12,.42,c):1,h=H(u)*(.16+.84*ab)*sur;G.push(filas.map(([d,k,on,sa],j)=>{const D=rb+d+on*(n2(u+j*.031)*.6+n3(u+j*.17)*.4),y=k<0?-.4:h*k*(1+.10*n3(u*1.0+j*.29))+(k>0?n4(u+j*.4)*1.1*Math.min(1,k*3)*sur:0);return[s*D,Math.max(k<0?-.4:-.2,y),c*D,sa]}))}
+    const N=(i,j)=>{const g=G,a=g[(i+1)%A][j],b=g[(i-1+A)%A][j],c=g[i%A][Math.min(filas.length-1,j+1)],d=g[i%A][Math.max(0,j-1)],u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];return n[1]<0?n.map(q=>-q):n};
+    for(let i=0;i<A;i++)for(let j=0;j<filas.length-1;j++){const q=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]],P=q.map(([a,b])=>G[a][b]);for(const k of[0,1,2,0,2,3]){const p=P[k],n=N(q[k][0]%A,q[k][1]),g=.92+.12*n4(q[k][0]/A+j*.2);B.vt(p[0],p[1],p[2],n[0],n[1],n[2],[g*1.02,g*.93,g*.86],q[k][0]/A*R0*TAU*.024,(p[1]+j*2)*.034,L.roca,0)}}return G};
+  const g=anillo(lim+17,[[0,-1,0],[7,.04,2],[15,.12,4],[20,.20,6],[22,.46,5],[27,.52,7],[29,.80,6],[33,.86,7],[35,1.04,6],[44,1.10,8],[80,1.06,12],[130,.9,14]],u=>40+15*n1(u)+8*n2(u*1.3),132,1);
+  anillo(lim+250,[[0,.0,10],[40,.45,18],[70,.8,20],[95,1,20],[160,.7,20]],u=>74+38*n1(u*1+.3)+20*n2(u),64,0);
+  if(mar)B.quad([[-700,.03,700],[700,.03,700],[700,.03,lim+4],[-700,.03,lim+4]],'#2c7f93',L.liso,[[0,0],[40,0],[40,20],[0,20]]);
+  // árboles en las laderas y arriba de los riscos
+  for(let i=0;i<150;i++){const a=r.i(0,131),j=r()<.66?r.i(0,2):r.i(9,10),p=g[a][j],q=g[a][j+1],t=r(),u=g[(a+1)%132][j],s=r();const x=lerp(lerp(p[0],q[0],t),u[0],s*.5),y=lerp(lerp(p[1],q[1],t),u[1],s*.5)-.3,z=lerp(lerp(p[2],q[2],t),u[2],s*.5);if(mar&&z>lim)continue;if(Math.min(Math.abs(x),Math.abs(z))<11)continue;B.push(0,y,0);const k=r();k<.34?V.palma(B,x,z,r.r(8,12)):k<.8?V.frondoso(B,x,z,r.r(7,12)):V.mata(B,x,z,r.r(1.6,3));B.pop()}
+  return mesh(B)}

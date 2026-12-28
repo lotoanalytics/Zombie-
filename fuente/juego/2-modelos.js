@@ -7,8 +7,6 @@ const K={
   barril(B,x,z,c=C.azul,y=0){B.cyl(x,y,z,.33,.95,10,c,L.chapa,{top:'#777a76'});B.cyl(x,y+.3,z,.355,.05,10,c,L.chapa);B.cyl(x,y+.62,z,.355,.05,10,c,L.chapa)},
   tanque(B,x,z,r,h,c=C.agua,y=0){B.cyl(x,y,z,r,h,14,c,L.chapa);B.cyl(x,y+h,z,r,r*.35,14,c,L.chapa,{rt:r*.25});for(let i=1;i<4;i++)B.cyl(x,y+h*i/4,z,r+.03,.07,14,c,L.chapa)},
   solar(B,x,y,z,w,d,ry=0,t=.42){B.push(x,y,z,ry);B.push(0,.45,0,0,t,0);B.box(0,0,0,w,.07,d,'#c4c8cc',L.liso,{bot:1,top:'#ffffff',tl:L.solar,j:0});B.pop();for(const k of[-1,1])B.box(k*w*.38,0,-d*.2,.06,.55,.06,C.osc);B.pop()},
-  ventana(B,x,y,z,w,h,ry=0,lit=1){B.push(x,y,z,ry);B.box(0,-.06,0,w+.2,h+.12,.1,C.horO,L.madera);B.box(0,0,.03,w,h,.06,lit?'#ffb765':'#5d7078',L.vidrio,{ex:lit?2:0});B.box(0,0,.05,.06,h,.06,C.osc);B.box(0,h/2-.03,.05,w,.06,.06,C.osc);B.pop()},
-  puerta(B,x,z,ry=0,c='#5c4a3a',w=1.1){B.push(x,0,z,ry);B.box(0,0,0,w+.24,2.25,.12,C.horO,L.hormigon);B.box(0,0,.05,w,2.1,.1,c,L.madera);B.box(w*.35,1,.11,.08,.12,.06,'#caa');B.box(0,0,.5,w+.6,.14,.9,C.hor,L.hormigon);B.pop()},
   ac(B,x,y,z,ry=0){B.push(x,y,z,ry);B.box(0,0,0,.9,.65,.5,'#c9c9c2',L.chapa);B.cyl(.12,.32,.26,.23,.04,10,C.osc,0,{ax:'z'});B.pop()},
   antena(B,x,y,z,h){const s=.42;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])B.beam([x+a*s,y,z+b*s],[x+a*s*.35,y+h,z+b*s*.35],.07,'#8d8f8c',L.chapa);
     for(let i=0;i<h/.9;i++){const q=y+i*.9,k=s*lerp(1,.35,(i*.9)/h),k2=s*lerp(1,.35,Math.min(1,(i+1)*.9/h));for(const[a,b,c,d]of[[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])B.beam([x+a*k,q,z+b*k],[x+c*k2,Math.min(y+h,q+.9),z+d*k2],.04,'#9a9c98',L.chapa)}
@@ -25,27 +23,20 @@ const K={
     const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const f=(u,v)=>[(u-.5)*w,h+(1-v)*.4-.32*Math.sin(u*PI)*Math.sin(v*PI),(v-.5)*d];const u=i/n,v=j/n,k=1/n,p=[f(u,v+k),f(u+k,v+k),f(u+k,v),f(u,v)];const q=(i*7+j*5)%3;B.quad(p,q===0?c:q===1?'#5b6540':'#6d6748',L.tela);B.quad([p[3],p[2],p[1],p[0]],C.verO,L.tela)}B.pop()}
 };
 /* --- vegetación --- */
-const V={
-  seco(B,x,z,h){const r=B.rnd,c='#6b5d4d';const rec=(p,d,l,t,n)=>{const e=[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l];B.beam(p,e,t,c,L.hoja,{t2:t*.62});if(n<=0)return;const k=n>2?3:2;for(let i=0;i<k;i++){const q=[d[0]+r.r(-.75,.75),d[1]*.8+r.r(0,.4),d[2]+r.r(-.75,.75)],m=hyp(...q);rec(e,q.map(v=>v/m),l*r.r(.6,.8),t*.6,n-1)}};rec([x,0,z],[r.r(-.1,.1),1,r.r(-.1,.1)],h*.34,h*.05,3)},
-  frondoso(B,x,z,h){const r=B.rnd;B.cyl(x,0,z,h*.055,h*.55,7,'#6a5540',L.hoja,{rt:h*.035});const g=r.p(['#5c7a35','#6b7f3a','#4f6e34','#7d8440']);for(let i=0;i<6;i++){const a=i/6*TAU+r(),d=h*.17;B.sph(x+Math.cos(a)*d,h*r.r(.55,.72),z+Math.sin(a)*d,h*r.r(.15,.21),g,L.hoja,{jit:.18,sy:.8,n:9,m:6})}B.sph(x,h*.82,z,h*.21,g,L.hoja,{jit:.18,sy:.8,n:9,m:6})},
-  palma(B,x,z,h){const r=B.rnd,lx=r.r(-.8,.8),lz=r.r(-.8,.8);let p=[x,0,z];for(let i=1;i<=6;i++){const t=i/6,q=[x+lx*t*t,h*t,z+lz*t*t];B.beam(p,q,.3-.1*(t-.16),'#8d7a62',L.hoja,{t2:.3-.1*t});p=q}
-    for(let i=0;i<3;i++)B.sph(p[0]+Math.cos(i*2)*.2,p[1]-.15,p[2]+Math.sin(i*2)*.2,.16,'#7a6a35',0,{n:6,m:4});
-    const n=11;for(let i=0;i<n;i++){const a=i/n*TAU+r()*.3,l=r.r(2.2,2.9),up=r.r(.25,.8),g=r.p(['#5f8038','#6d8a3c','#4d6d33']);let q=null;for(let k=0;k<=5;k++){const t=k/5,d=l*t,y=up*Math.sin(t*2.6)*1.3-t*t*1.5,w=.42*Math.sin(Math.min(1,t*1.15+.12)*PI)+.03,ca=Math.cos(a),sa=Math.sin(a),e=[[p[0]+ca*d-sa*w,p[1]+y-.13,p[2]+sa*d+ca*w],[p[0]+ca*d,p[1]+y,p[2]+sa*d],[p[0]+ca*d+sa*w,p[1]+y-.13,p[2]+sa*d-ca*w]];
-      if(q){for(const[A,D]of[[0,1],[1,2]]){B.quad([q[A],e[A],e[D],q[D]],g,L.hoja,null,{ex:3});B.quad([q[D],e[D],e[A],q[A]],g,L.hoja,null,{ex:3})}}q=e}}},
-  pino(B,x,z,h){B.cyl(x,0,z,.16,h*.4,6,'#5d4a38',L.hoja);for(let i=0;i<5;i++){const t=i/5;B.cyl(x,h*(.16+t*.66),z,h*.22*(1-t*.75),h*.3,9,i%2?'#3c5233':'#445b37',L.hoja,{rt:.04})}},
-  mata(B,x,z,s,c){B.sph(x,s*.35,z,s*.6,c||B.rnd.p(['#6b7a3b','#7f7f45','#586b34']),L.hoja,{jit:.22,sy:.75,n:8,m:5})},
-  hierba(B,x,z,s){const r=B.rnd,c=r.p(['#8c8a4a','#7b8541','#9a8d55','#66753a','#a3945c']),n=5;for(let i=0;i<n;i++){const a=r()*TAU,d=r()*.2*s,h=s*r.r(.35,.8),w=.05*s+.02,ca=Math.cos(a),sa=Math.sin(a),px=x+ca*d,pz=z+sa*d,lx=ca*h*.4,lz=sa*h*.4;const A=[px-sa*w,0,pz+ca*w],D=[px+sa*w,0,pz-ca*w],E=[px+lx,h,pz+lz],q=hex(c),q0=q.map(v=>v*.45);
-    for(const[a1,a2]of[[A,D],[D,A]]){B.vt(a1[0],0,a1[2],0,1,0,q0,0,0,0,0);B.vt(a2[0],0,a2[2],0,1,0,q0,0,0,0,0);B.vt(E[0],E[1],E[2],0,1,0,q,0,0,0,0)}}},
-  roca(B,x,z,s){B.sph(x,s*.2,z,s*.6,'#9b958a',L.hormigon,{jit:.25,sy:.6,n:7,m:5})}
+const V={ // el resto está en 2d-detalle.js
+  seco(B,x,z,h){const r=B.rnd,c='#6b5d4d';const rec=(p,d,l,t,n)=>{const e=[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l];B.beam(p,e,t,c,L.hoja,{t2:t*.62});if(n<=0)return;const k=n>2?3:2;for(let i=0;i<k;i++){const q=[d[0]+r.r(-.75,.75),d[1]*.8+r.r(0,.4),d[2]+r.r(-.75,.75)],m=hyp(...q);rec(e,q.map(v=>v/m),l*r.r(.6,.8),t*.6,n-1)}};rec([x,0,z],[r.r(-.1,.1),1,r.r(-.1,.1)],h*.34,h*.05,3)}
 };
 /* --- vehículos (frente hacia +z) --- */
+/* une cortes a lo largo de z: [z, medio ancho abajo, y abajo, medio ancho arriba, y arriba] */
+function loft(B,S,cs,l,tapa,lado){for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1],c=cs[i],P=(s,k,t)=>[k*(t?s[3]:s[1]),t?s[4]:s[2],s[0]],q=lado||c;B.quad([P(b,1,0),P(a,1,0),P(a,1,1),P(b,1,1)],q,l);B.quad([P(a,-1,0),P(b,-1,0),P(b,-1,1),P(a,-1,1)],q,l);B.quad([P(b,-1,1),P(b,1,1),P(a,1,1),P(a,-1,1)],c,l)}if(tapa){const a=S[0],b=S[S.length-1];B.quad([[b[1]*-1,b[2],b[0]],[b[1],b[2],b[0]],[b[3],b[4],b[0]],[-b[3],b[4],b[0]]],cs[0],l);B.quad([[a[1],a[2],a[0]],[-a[1],a[2],a[0]],[-a[3],a[4],a[0]],[a[3],a[4],a[0]]],cs[0],l)}}
 const VH={
   rueda(B,x,y,z,r,w=.24,c='#77776f'){B.cyl(x,y,z,r,w,12,'#262624',0,{ax:'x',top:'#262624'});B.cyl(x,y,z,r*.55,w+.02,8,c,L.chapa,{ax:'x'})},
-  carro(B,c,o={}){const f=o.plano?-.12:0;B.push(0,f,0);B.tbox(0,.32,0,1.75,.5,4.1,1.7,4,c,L.chapa);B.tbox(0,.8,-.15,1.62,.62,2.4,1.3,1.45,'#2b3338',L.vidrio,{j:0});B.box(0,1.41,-.15,1.32,.06,1.5,c,L.chapa);
-    for(const k of[-1,1]){B.beam([k*.78,.82,.98],[k*.62,1.42,.55],.08,c,L.chapa);B.beam([k*.78,.82,-1.3],[k*.62,1.42,-.85],.08,c,L.chapa);B.beam([k*.8,.82,-.15],[k*.64,1.42,-.15],.08,c,L.chapa);B.box(k*.6,.52,2.03,.32,.16,.05,'#d8d3c0');B.box(k*.62,.52,-2.03,.3,.14,.05,'#8d2a20')}
-    B.box(0,.3,2.06,1.7,.16,.12,'#5b5b57',L.chapa);B.box(0,.3,-2.06,1.7,.16,.12,'#5b5b57',L.chapa);B.box(0,.45,2.05,.7,.18,.04,C.negro);
+  carro(B,c,o={}){const f=o.plano?-.12:0,v='#2f3b42',w='#dfe3e0';B.push(0,f,0);loft(B,[[-2.06,.74,.44,.70,.84],[-1.9,.84,.32,.80,.93],[-1.2,.89,.28,.85,.95],[.9,.89,.28,.85,.93],[1.75,.86,.32,.79,.80],[2.06,.74,.44,.66,.68]],[c,c,c,c,c],L.chapa,1);loft(B,[[-1.62,.80,.92,.64,.94],[-1.02,.80,.92,.62,1.42],[.18,.80,.92,.62,1.44],[1.02,.80,.90,.70,.93]],[v,c,v],L.vidrio,0,v);B.box(0,1.41,-.42,1.26,.06,1.24,c,L.chapa);
+    for(const k of[-1,1]){B.beam([k*.80,.90,1.0],[k*.63,1.44,.18],.075,c,L.chapa);B.beam([k*.80,.92,-1.6],[k*.63,1.42,-1.02],.09,c,L.chapa);B.beam([k*.82,.92,-.38],[k*.64,1.43,-.40],.07,c,L.chapa);B.box(k*.9,.94,.72,.18,.13,.1,c,L.chapa);B.box(k*.885,.70,-.12,.03,.045,.18,'#c9ccc8');B.box(k*.885,.70,-.95,.03,.045,.18,'#c9ccc8');B.box(k*.56,.54,2.03,.34,.17,.08,'#f0ead2',L.liso,{ex:2});B.box(k*.6,.62,-2.05,.3,.15,.06,'#a5281f',L.liso);for(const z of[1.25,-1.25])B.cyl(k*.80,.36,z,.43,.2,12,'#1d1e1d',0,{ax:'x',top:'#1d1e1d'})}
+    B.box(0,.50,2.05,.66,.14,.05,C.negro);B.box(0,.52,-2.08,.42,.13,.03,'#e6e2d0');
+    B.box(0,.32,2.04,1.5,.16,.14,'#4f504d',L.liso);B.box(0,.32,-2.04,1.5,.16,.14,'#4f504d',L.liso);
     if(o.abierto){B.push(0,.85,1.05,0,-.7,0);B.box(0,0,.5,1.5,.05,1.05,c,L.chapa,{bot:1});B.pop()}
-    B.pop();for(const[a,b]of[[-1,1.25],[1,1.25],[-1,-1.25],[1,-1.25]])VH.rueda(B,a*.8,.33+f,b,.34);},
+    B.pop();for(const[a,b]of[[-1,1.25],[1,1.25],[-1,-1.25],[1,-1.25]])VH.rueda(B,a*.82,.34+f,b,.34,.24,'#a9aaa4');},
   jeep(B,c='#a08f68',arma=1){B.tbox(0,.55,0,2,.55,4.4,1.95,4.3,c,L.chapa);B.tbox(0,1.1,-.45,1.9,.72,2.7,1.6,2.2,c,L.chapa);B.box(0,1.1,1.45,1.7,.16,1.3,c,L.chapa);
     for(const k of[-1,1]){B.box(k*.9,1.25,.2,.06,.4,.7,'#2b3338',L.vidrio,{rz:k*.2});B.box(k*.9,1.25,-.75,.06,.4,.8,'#2b3338',L.vidrio,{rz:k*.2});B.box(k*.72,.78,2.2,.24,.2,.06,'#ffe9b8',0,{ex:2});B.box(k*1.02,.62,0,.12,.1,2,C.osc);B.box(k*.92,.86,1.5,.35,.14,1.2,c,L.chapa)}
     B.box(0,1.25,.86,1.55,.42,.06,'#2b3338',L.vidrio,{rx:-.28});B.box(0,.45,2.25,1.9,.3,.18,C.osc,L.chapa);for(let i=0;i<6;i++)B.box(-.5+i*.2,.76,2.19,.08,.28,.05,C.negro);
