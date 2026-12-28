@@ -70,7 +70,7 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 - `mando` guarda los botones: `corre`, `ag` (rodilla en tierra), `ac` (acostado), `apunta` y `fuego`.
 - `puntoMira` calcula a qué apunta el centro de la pantalla y `tiroCerca` dispara hacia ahí. En la cabeza hace más daño.
 - Velocidades: trotar 4.5, correr 6.3, disparando 3.5, apuntando 2.35, agachado 2.5, acostado 1.0.
-- **Tamaño en pantalla, medido del video del usuario:** de pie ocupa casi la mitad del alto, con la cabeza a la altura de la mira y un poco a la izquierda. De rodillas y acostado la cámara se acerca (4.5, 4.0 y 3.15).
+- **Tamaño en pantalla, medido del video del usuario:** de pie ocupa casi la mitad del alto, con la cabeza a la altura de la mira y un poco a la izquierda. De rodillas y acostado la cámara se acerca (4.12, 3.75 y 3.05).
 - **El juego va siempre en horizontal.** El primer toque lo pone en pantalla completa y lo traba de lado. Si no se puede, sale el aviso `#gira`.
 - Los botones usan las medidas de la captura del usuario sobre 800 x 360, y crecen con la pantalla (`--u`). La barra Personaje, Equipo, Mapa, Defender y Construir va arriba, al lado de la cámara.
 
@@ -146,3 +146,10 @@ EL ARMA:
 ## 6. Programas guardados en este proyecto
 
 En `claude/herramientas-ropa-y-armas.md` está el código para repetir todo esto en otra conversación.
+
+## 7. Toques y fluidez
+
+- **Los botones leen el dedo directo (`pointerdown`), no el `click`.** Con otro dedo en la palanca, el teléfono no manda `click`. La prueba es `fuente/pruebas/dos_dedos.py`: un dedo en la palanca y otro tocando cada botón una sola vez.
+- **Correr:** con la palanca apretada acelera. Sin palanca arranca solo hacia donde mira la cámara, y otro toque lo para. Subir la palanca hasta el botón de correr y soltar también lo deja corriendo.
+- **Gráficos fluidos (`FLU`)** es lo normal en el teléfono: menos texturas por punto, tres luces como máximo, sombras más livianas y 600 puntos de alto. Si baja de unos 50 cuadros por segundo, reduce la nitidez sola. En Ajustes se ve a cuántos cuadros por segundo corre.
+- Los videos del usuario mostraron 25 cuadros por segundo antes de este cambio, contra 41 de la referencia.
