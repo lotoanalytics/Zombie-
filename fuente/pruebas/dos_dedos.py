@@ -31,16 +31,31 @@ with sync_playwright() as p:
         print(('BIEN ' if ok else 'FALLA'),n,x);mal+=not ok
     palanca()
     for n,s,k in(('Correr','#bCor','corre'),('Rodillas','#bAga','ag'),('Acostarse','#bAco','ac'),('Apuntar','#bApu','apunta')):
-        a=E(f"mando.corre=mando.ag=mando.ac=mando.apunta=0;return mando.{k}");toca(s);ve(n+' con la palanca apretada',E(f"return mando.{k}")==1);
-    E("mando.corre=mando.ag=mando.ac=mando.apunta=0;botones();pa(40)")
+        a=E(f"mando.corre=mando.auto=mando.ag=mando.ac=mando.apunta=0;return mando.{k}");toca(s);ve(n+' con la palanca apretada',E(f"return mando.{k}")==1);
+    E("mando.corre=mando.auto=mando.ag=mando.ac=mando.apunta=0;botones();pa(40)")
     toca('#bCor');E("pa(30)");v=E("return P1.vel");ve('Sigue corriendo',v>5.5,round(v,1))
     toca('#bSal');m=E("let m=0,q=99;for(let i=0;i<24;i++){pa(1);m=Math.max(m,P1.y);q=Math.min(q,P1.vel)}return [m,q]");ve('Salta corriendo sin frenarse',m[0]>.7 and m[1]>5,[round(x,2) for x in m]);E("pa(30)")
     a=E("return S.eq");toca('#bArm');ve('Cambiar de arma',E("return S.eq")!=a)
     E("pa(50);P1.bal[S.eq]=3");toca('#bRec');ve('Recargar',E("return P1.rec")>0);E("pa(200)")
-    T('touchEnd',[]);E("mando.corre=0;botones();pa(40)")
+    T('touchEnd',[]);E("mando.corre=mando.auto=0;botones();pa(40)")
     q=R('#bCor');T('touchStart',[(0,*q)]);T('touchEnd',[]);g.wait_for_timeout(60);z=E("P1.x=0;P1.z=46;const x=P1.x,z=P1.z;pa(48);return Math.hypot(P1.x-x,P1.z-z)");ve('Tocar correr sin palanca: arranca solo',z>4,round(z,1))
     T('touchStart',[(0,*R('#bSal'))]);T('touchEnd',[]);g.wait_for_timeout(60);m=E("let m=0;for(let i=0;i<24;i++){pa(1);m=Math.max(m,P1.y)}return m");ve('Y salta corriendo solo',m>.7,round(m,2));E("pa(30)")
     T('touchStart',[(0,*q)]);T('touchEnd',[]);g.wait_for_timeout(60);E("pa(40)");ve('Otro toque lo para',E("return P1.vel")<.5)
+    # corriendo solo, el otro dedo mueve la cámara, da toquecitos y dispara: nunca se debe parar ni abrir un panel
+    E("P1.x=0;P1.z=46;ter.a=PI;pa(5)");T('touchStart',[(0,*q)]);T('touchEnd',[]);g.wait_for_timeout(60);E("pa(24)");a0=E("return ter.a");mn=99
+    for k in range(3):
+        T('touchStart',[(0,520,150)]);mn=min(mn,E("pa(4);return P1.vel"))
+        for x in range(0,90,15):T('touchMove',[(0,520+x,150)]);mn=min(mn,E("pa(2);return P1.vel"))
+        T('touchEnd',[]);g.wait_for_timeout(30);mn=min(mn,E("pa(6);return P1.vel"))
+        T('touchStart',[(0,560,140)]);g.wait_for_timeout(40);T('touchEnd',[]);g.wait_for_timeout(30);mn=min(mn,E("P1.x=0;P1.z=40;pa(6);return P1.vel"))
+    ve('Mover y tocar la cámara corriendo: no se para',mn>5.5,round(mn,1));ve('La cámara sí giró',abs(E("return ter.a")-a0)>.5);ve('Va hacia donde mira la cámara',E("pa(30);return Math.abs(angD(P1.ry,ter.a+PI))")<.15);ve('No se abre ningún panel',E("return $('panel').hidden"))
+    ve('El botón de correr sigue amarillo',E("return $('bCor').classList.contains('on')"))
+    palanca();T('touchEnd',[]);E("pa(30)");ve('La palanca lo apaga y el botón queda blanco',E("return P1.vel<.5&&!$('bCor').classList.contains('on')"))
+    T('touchStart',[(0,*q)]);T('touchEnd',[]);g.wait_for_timeout(60);ve('Y un solo toque vuelve a correr',E("pa(24);return P1.vel")>5.5);E("candado(0);pa(30)")
+    E("P1.x=0;P1.z=46;ter.a=PI;pa(5)")
     palanca();T('touchMove',[(0,142,200)]);T('touchMove',[(0,142,184)]);T('touchEnd',[]);g.wait_for_timeout(50);z=E("P1.x=0;P1.z=46;const x=P1.x,z=P1.z;pa(48);return Math.hypot(P1.x-x,P1.z-z)");ve('Subir la palanca hasta correr y soltar: sigue solo',z>4,round(z,1))
     palanca();T('touchEnd',[]);E("pa(40)");ve('Tocar la palanca y soltar lo para',E("return P1.vel")<.5)
+    # junto a un edificio sale el botón y abre su panel
+    r=E("const b=S.b.find(b=>b.t!=='torre'&&!b.oculto),[w,d]=huella(b);P1.x=b.x+w/2+.9;P1.z=b.z;pa(20);dibujar();return [!$('bJun').hidden,$('bJun').textContent]");ve('Botón junto al edificio',r[0],r[1])
+    if r[0]:T('touchStart',[(0,*R('#bJun'))]);T('touchEnd',[]);g.wait_for_timeout(500);ve('Abre el panel',not E("return $('panel').hidden"))
     print('FALLAS:',mal);b.close()

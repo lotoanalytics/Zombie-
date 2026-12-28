@@ -150,6 +150,8 @@ En `claude/herramientas-ropa-y-armas.md` está el código para repetir todo esto
 ## 7. Toques y fluidez
 
 - **Los botones leen el dedo directo (`pointerdown`), no el `click`.** Con otro dedo en la palanca, el teléfono no manda `click`. La prueba es `fuente/pruebas/dos_dedos.py`: un dedo en la palanca y otro tocando cada botón una sola vez.
-- **Correr:** con la palanca apretada acelera. Sin palanca arranca solo hacia donde mira la cámara, y otro toque lo para. Subir la palanca hasta el botón de correr y soltar también lo deja corriendo.
+- **Correr es un candado (`candado(v)`):** al tocarlo corre solo hacia donde mira la cámara. Mover la cámara, saltar o disparar nunca lo apaga. Lo apagan: otro toque, mover la palanca, agacharse, acostarse o apuntar. Con la palanca a fondo siempre va a velocidad de carrera; a medio empujar, camina. Botón amarillo quiere decir que el candado está puesto.
+- **De cerca, tocar la pantalla nunca abre un edificio.** Al pararse junto a uno (o al muro) sale el botón `#bJun` con su nombre.
+- **Acostado (`tum` en `posePer`):** las piernas van con pies puestos en el piso, una estirada y la otra con la rodilla hacia afuera pegada al suelo. Nunca abrir el muslo girando la cadera de lado: deforma el pantalón.
 - **Gráficos fluidos (`FLU`)** es lo normal en el teléfono: menos texturas por punto, tres luces como máximo, sombras más livianas y 600 puntos de alto. Si baja de unos 50 cuadros por segundo, reduce la nitidez sola. En Ajustes se ve a cuántos cuadros por segundo corre.
 - Los videos del usuario mostraron 25 cuadros por segundo antes de este cambio, contra 41 de la referencia.
