@@ -2,6 +2,7 @@
 
 ## Archivos
 - `fuente/juego/3b-lugares.js`: monumentos y edificios (`M`), muros (`MUROS`) y el taller `obra()`, que lleva cuenta de lo ocupado para que nada quede encima de nada.
+- `fuente/juego/3a-casas.js`: casas con interior. `planoCasa` decide paredes, huecos y muebles; `dibujaCasa` las dibuja y `ponCasa` pone los choques con ese mismo plano.
 - `fuente/juego/3c-ciudades.js`: `LUG`, una función por lugar. Coordenadas en metros: x al este, z al sur, 0,0 en el centro.
 - `fuente/juego/3d-historia.js`: `PER` (personajes), `HIST` (158 misiones) y `ETAPA`.
 - `fuente/juego/4b-historia.js`: nivel, misiones, Saqueadores, jefes, perros, mapa, tiendas y conversaciones.
@@ -13,7 +14,12 @@
 - **Modo libre** (`S.libre`, encendido de fábrica mientras se arma el juego): todo abierto, saltar misiones y empezar en cualquier etapa. Antes de lanzarlo al público hay que apagarlo.
 - La persona rescatada vive en el campamento y trae su edificio (`PER[x].b`).
 
+- **Casas abiertas:** cada piso mide 4,3 m y la puerta 3,15 m (el personaje mide 2,2). Las ventanas se saltan. `P1.base` es la altura del piso que pisa y `P1.y` lo que salta por encima. Los zombis y Saqueadores no suben escaleras.
+- **Bandera:** la de los Sobrevivientes es la dominicana (`bandera2(...,'RD')`). Los Saqueadores usan la suya.
+- `muro()` pone el choque completo de la muralla; `helipuerto()` hace aparecer al jugador del lado del centro.
+
 ## Pruebas (`fuente/pruebas/`)
+- `casas.py`: entra a todas las casas, sube las escaleras, salta por una ventana y revisa que nadie aparezca dentro de un muro.
 - `historia.py`: juega las 158 misiones de verdad. También acepta un tramo: `historia.py 0 80`. Si empieza después de 0 pueden faltar edificios de la base.
 - `planos.py carpeta`: saca los planos con cuadrícula.
 - `partida_guardada.py`: una partida vieja tiene que abrir igual.

@@ -34,7 +34,7 @@ function peDibuja(c,sh,hd){const e=c.per,p=sh?PE.S:PE.P,u=p.u;gl.uniformMatrix4f
     hd?gl.drawElements(gl.TRIANGLES,q[2],gl.UNSIGNED_SHORT,q[1]*2):gl.drawElements(gl.TRIANGLES,q[4],gl.UNSIGNED_SHORT,(m.ini+q[3])*2);if(!sh&&mt[2]<0){gl.disable(gl.BLEND);gl.depthMask(true)}};
   gl.bindVertexArray(e.d.cuerpo.va);for(const q of e.d.cuerpo.p)if(e.M[q[0]]&&!(e.M[q[0]][2]<0&&(sh||!hd)))una(e.d.cuerpo,q,e.M[q[0]]);if(e.extra){gl.bindVertexArray(e.extra.m.va);for(const q of e.extra.m.p)una(e.extra.m,q,e.extra.M[q[0]])}if(e.pelo){gl.bindVertexArray(e.pelo.m.va);una(e.pelo.m,e.pelo.m.p[0],e.pelo.t)}
   gl.enable(gl.CULL_FACE)}
-function pePasa(scn,sh){const l=scn.chars.filter(c=>c.per&&c.kb&&vis(c.x,1,c.z,2.4));if(!l.length)return;const p=sh?PE.S:PE.P;gl.useProgram(p.p);const hd=G.dist<16;if(sh)gl.uniformMatrix4fv(p.u.uVP,false,G.sm);else commonU(p.u,scn);
+function pePasa(scn,sh){const l=scn.chars.filter(c=>c.per&&c.kb&&vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4));if(!l.length)return;const p=sh?PE.S:PE.P;gl.useProgram(p.p);const hd=G.dist<16;if(sh)gl.uniformMatrix4fv(p.u.uVP,false,G.sm);else commonU(p.u,scn);
   for(const c of l){if(!sh&&c.sil&&!G.cielo){gl.uniform4f(p.u.uTint,.45,.95,1,1);gl.uniform1f(p.u.uAl,.38);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.GREATER);gl.depthMask(false);peDibuja(c,0,0);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(p.u.uAl,1)}
     if(!sh)gl.uniform4fv(p.u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);peDibuja(c,sh,hd)}}
 
@@ -63,7 +63,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
   const cam=c.camb>0?1-c.camb/c.cambT:1,sube=cam<1?Math.sin(PI*clamp(cam,0,1)):0,aD=cam<.5&&c.armaV?c.armaV:c.arma,ur=c.rec>0?1-c.rec/c.recT:-1,kr=ur>=0?sst(0,.10,ur)*sst(1,.90,ur):0,toma=c.toma>0?Math.sin(PI*c.toma/.55):0;
   const ar=aD&&AGARRE[aD]?aD:null,largo=ar==='rifle'||ar==='mira',ap=c.apunta||c.alza||ac>.5&&ar&&ar!=='machete'?1:aire>.25&&ar&&ar!=='machete'?.88:0;c.armaD=ar;c.ap=lerp(c.ap??ap,ap,kt(ap?15:7));const q=c.ap,firme=Math.max(q,kr,sube*.6),quieto=1-mv,pit=clamp(c.pit||0,-.6,.6);
   const rep=ac*mv,hinca=ag*(1-q)*quieto; // arrastrándose; agachado en descanso
-  const A=M4.trs(F16(),c.x,(c.y||0)-sink,c.z,c.ry,0,0,S);
+  const A=M4.trs(F16(),c.x,(c.y||0)+(c.base||0)-sink,c.z,c.ry,0,0,S);
   // --- pies: en el piso van con el piso, en el aire pasan hacia delante ---
   /* caderas hacia donde corre; si va para atrás, el paso se invierte */
   let dm=c.apunta||c.ap>.5&&!c.alza?Math.atan2(c.mx||0,c.mz??1):0,sg0=1;if(Math.abs(dm)>(c.sg0<0?1.75:2.05)){dm-=Math.sign(dm)*PI;sg0=-1}c.sg0=sg0;c.sg=lerp(c.sg??1,sg0,kt(14));c.lg=lerp(c.lg||0,clamp(dm,-1.35,1.35),kt(11));

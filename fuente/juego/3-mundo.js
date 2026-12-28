@@ -27,18 +27,18 @@ const lejosC={};const lejosM=o=>lejosC[o]||(lejosC[o]=mallaLejos(o));function ma
   for(let i=0;i<150;i++){const a=r()*TAU,d=r.r(75,125)+o*1.35,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.min(Math.abs(x),Math.abs(z))<7||Math.min(Math.abs(Math.abs(x)-42),Math.abs(Math.abs(z)-42))<7)continue;V.mata(B,x,z,r.r(1,2.4))}return mesh(B)}
 
 /* escena vacía */
-const esc=()=>({items:[],chars:[],lights:[],col:[],loot:[],lim:60});
+const esc=()=>({casas:[],items:[],chars:[],lights:[],col:[],loot:[],lim:60});
 const caja=(E,x,z,w,d,o={})=>{const c=Object.assign({x,z,hx:w/2,hz:d/2,alto:1},o);E.col.push(c);return c};
 const redondo=(E,x,z,r,o={})=>{const c=Object.assign({x,z,r},o);E.col.push(c);return c};
 function choca(E,e,r){ // empuja al personaje fuera de las cosas sólidas
-  let gate=null;for(const c of E.col){if(c.off||c.bajo&&e.y>.45)continue;const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
+  let gate=null;for(const c of E.col){if(c.off||c.bajo&&e.y>.45||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
     else{const ax=Math.abs(dx),az=Math.abs(dz);if(ax<c.hx+r&&az<c.hz+r){const px=c.hx+r-ax,pz=c.hz+r-az;if(ax>c.hx&&az>c.hz){const qx=ax-c.hx,qz=az-c.hz,l=hyp(qx,qz);if(l<r&&l>1e-4){e.x+=Math.sign(dx)*qx/l*(r-l);e.z+=Math.sign(dz)*qz/l*(r-l)}}else if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;if(c.gate)gate=c}}}
   return gate}
-function libreTiro(E,x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0;for(const c of E.col){if(!c.alto||c.off||c.r)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz))return false}return true}
+function libreTiro(E,x0,z0,x1,z1,ya=1.3,yb=ya){const dx=x1-x0,dz=z1-z0;for(const c of E.col){if(!c.alto||c.off||c.r)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz)){if(c.y1!=null){const y=ya+(yb-ya)*a;if(y<c.y0||y>=c.y1)continue}return false}}return true}
 
 /* campo de flujo para que los zombis rodeen las paredes */
 const FX=210;let FN=130,F0=-65;const flow={d:new Uint16Array(FX*FX),b:new Uint8Array(FX*FX),q:new Int32Array(FX*FX)};
-function mapaChoque(E){F0=E.lim>66?-Math.ceil(E.lim+7):-65;FN=-2*F0;flow.b.fill(0);for(const c of E.col){if(c.gate||c.off)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
+function mapaChoque(E){F0=E.lim>66?-Math.ceil(E.lim+7):-65;FN=-2*F0;flow.b.fill(0);for(const c of E.col){if(c.gate||c.off||c.y0>1)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
 function flujo(x,z){const{d,b,q}=flow;d.fill(65535,0,FN*FN);const s=clamp(Math.floor(z-F0),1,FN-2)*FN+clamp(Math.floor(x-F0),1,FN-2);let h=0,t=0;d[s]=0;q[t++]=s;while(h<t){const c=q[h++],n=d[c]+1,x=c%FN;for(const k of[1,-1,FN,-FN]){const e=c+k;if(e<0||e>=FN*FN||(k===1&&x===FN-1)||(k===-1&&x===0))continue;if(d[e]>n&&!b[e]){d[e]=n;q[t++]=e}}}}
 function dirFlujo(x,z){const{d,b}=flow,i=Math.floor(x-F0),j=Math.floor(z-F0);if(i<1||j<1||i>=FN-1||j>=FN-1)return[-Math.sign(x)*(Math.abs(x)>Math.abs(z)?1:0),-Math.sign(z)*(Math.abs(z)>=Math.abs(x)?1:0)];let m=d[j*FN+i],bx=0,bz=0;if(m===65535)m=65534;
   for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const e=(j+c)*FN+i+a;if(a&&c&&(b[j*FN+i+a]||b[(j+c)*FN+i]))continue;const v=d[e]+(a&&c?.1:0);if(v<m){m=v;bx=i+a+.5+F0-x;bz=j+c+.5+F0-z}}
@@ -155,17 +155,18 @@ function hacerZona(zi,int){
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
   for(let i=0;i<60;i++)S.mancha(r.r(-62,62),r.r(-62,62),r.r(3,8),'g',r.r(.5,1));
   if(zi===3)for(const a of[-20,20])for(const b of[-20,20]){S.losa(a,b,31,31)}
-  const casa=(x,z,ry,o={})=>{const w=o.w||r.i(7,9),d=o.d||r.i(6,8),p=o.p||(r()<.35?2:1),c=r.p(CASA);const k=Math.abs(Math.sin(ry))>.5,W=k?d:w,D=k?w:d;S.losa(x,z,W+2.4,D+2.4);S.sombra(x,z,W,D,.8);T.at(x,z,ry,Z.casa,{c,w,d,p,zinc:p===1&&r()<.55,let:o.let});caja(E,x,z,W+.2,D+.2)};
-  const bot=(k,x,z,m=1)=>{const l=LO[k],n=k==='botiquin'?1:Math.round(r.r(l[2][0],l[2][1])*m*(1+Zo.dif*.14));const it={m:mallaLo(k),x,z,ry:r()*6};E.items.push(it);redondo(E,x,z,.5,{bajo:1});E.loot.push({k,x,z,n,t:l[1],p:0,it})};
+  const casa=(x,z,ry,o={})=>{const w=o.w||r.i(7,9),d=o.d||r.i(6,8),p=o.p||(r()<.35?2:1),c=r.p(CASA);const k=Math.abs(Math.sin(ry))>.5,W=k?d:w,D=k?w:d;S.losa(x,z,W+2.4,D+2.4);if(o.ab){const a={w,d,p,c,est:'caribe',sd:r.i(1,9999)};S.sombra(x,z,W,D,.8);T.at(x,z,ry,dibujaCasa,a);for(const[X,Z,y]of ponCasa(E,x,z,ry,a))if(r()<.8)bot(da(),X,Z,1.2,y);return}
+    S.sombra(x,z,W,D,.8);T.at(x,z,ry,alza(Z.casa,1.25),{c,w,d,p,zinc:p===1&&r()<.55,let:o.let});caja(E,x,z,W+.2,D+.2)};
+  const bot=(k,x,z,m=1,y=0)=>{const l=LO[k],n=k==='botiquin'?1:Math.round(r.r(l[2][0],l[2][1])*m*(1+Zo.dif*.14));const it={m:mallaLo(k),x,y,z,ry:r()*6};E.items.push(it);redondo(E,x,z,.5,y?{bajo:1,y0:y,y1:y+HC}:{bajo:1});E.loot.push({k,x,z,y,n,t:l[1],p:0,it})};
   const da=()=>r()<.72?r.p(Zo.da):r.p(['comida','agua','madera','metal']);
   const patio=(x,z)=>{const q=r();if(q<.4){T.at(x,z,0,B=>V.palma(B,0,0,r.r(5,7)));redondo(E,x,z,.3)}else if(q<.75){T.at(x,z,0,B=>V.frondoso(B,0,0,r.r(4,6.5)));redondo(E,x,z,.4)}else{T.at(x,z,0,B=>V.seco(B,0,0,r.r(5,7)));redondo(E,x,z,.3)}};
-  let lets=zi===0?[0,5,6,7,0]:zi===2?[1,1,0]:[0,7],bloqH=zi===2?r.i(0,3):-1,bg=zi===1?r.i(0,3):-1,q=0;
+  let nc=0;let lets=zi===0?[0,5,6,7,0]:zi===2?[1,1,0]:[0,7],bloqH=zi===2?r.i(0,3):-1,bg=zi===1?r.i(0,3):-1,q=0;
   for(const a of[-20,20])for(const b of[-20,20]){const id=q++;
     if(id===bloqH){S.losa(a,b,30,26);S.sombra(a,b-3,24,10,.8);S.sombra(a-6,b-1,9,8,.8);T.at(a,b-3,0,Z.hospital);caja(E,a,b-3,24.2,10.2);caja(E,a-6,b-1,9.2,8.2);T.at(a+8,b+8,0,Z.puesto);redondo(E,a+8,b+8,1.4);T.at(a+2,b+9,0,Z.puesto);redondo(E,a+2,b+9,1.4);for(let i=0;i<5;i++)bot(i<3?'botiquin':da(),a+r.r(-12,13),b+r.r(5.5,12.5));chatarra(E,T,S,a+12,b+11,.4,VH.camion,8,2.5,'#d8d5cb');continue}
     if(id===bg){S.losa(a,b,26,24);S.sombra(a,b-5.4,9,3.6,.8);T.at(a,b,0,Z.bomba);caja(E,a,b-5.4,9.2,3.8);for(const x of[-3.6,3.6])for(const z of[-1,3])caja(E,a+x,b+z,.6,.6);for(const x of[-3.6,3.6])caja(E,a+x,b+1,.9,2.4,{alto:0});chatarra(E,T,S,a,b+1,.1,VH.carro,4.1,1.9,r.p(COCHES));for(let i=0;i<4;i++)bot(da(),a+r.r(-11,11),b+r.r(6,11));continue}
     for(const u of[-8,8])for(const v of[-8,8]){const x=a+u,z=b+v,sx=Math.sign(a)*u<0?-Math.sign(a):Math.sign(a),ry=sx>0?PI/2:-PI/2;
       if(zi===3){const k=r();if(k<.35){S.sombra(x,z,9,11,.8);T.at(x,z,ry,Z.nave,11,9);const o=T;caja(E,x,z,9.2,11.2)}else{for(let i=-1;i<=1;i++){if(r()<.25)continue;const n=r()<.5?2:1,X=x+i*3.6+r.r(-.2,.2);S.sombra(X,z,2.4,6.1,.8);T.at(X,z,0,Z.conten,r.p(CONT),n);caja(E,X,z,2.5,6.2)}}bot(da(),x+sx*7*(r()<.5?.9:0),z+r.r(-1,1)*7);bot(da(),x+r.r(-3,3),z+Math.sign(r()-.5)*7);continue}
-      const k=r();if(k<.68||lets.length&&u<0){casa(x-sx*1,z,ry,{let:lets.length&&r()<.65?lets.shift():null})}else if(k<.82){S.losa(x,z,9,8);T.at(x,z,ry,Z.ruina,8,7);caja(E,x,z-3.9,8,.6);caja(E,x,z+3.9,8,.6);caja(E,x-sx*3.5,z,.6,8);bot(da(),x,z)}else{for(let i=0;i<4;i++)patio(x+r.r(-6,6),z+r.r(-6,6));bot('madera',x,z)}
+      const k=r();if(k<.68||lets.length&&u<0){if(++nc%3===1)casa(x-sx*1.2,z,ry,nc%2?{ab:1,w:11,d:10.5,p:1}:{ab:1,w:12,d:12,p:2});else casa(x-sx*1,z,ry,{let:lets.length&&r()<.65?lets.shift():null})}else if(k<.82){S.losa(x,z,9,8);T.at(x,z,ry,Z.ruina,8,7);caja(E,x,z-3.9,8,.6);caja(E,x,z+3.9,8,.6);caja(E,x-sx*3.5,z,.6,8);bot(da(),x,z)}else{for(let i=0;i<4;i++)patio(x+r.r(-6,6),z+r.r(-6,6));bot('madera',x,z)}
       bot(da(),x+r.r(-2,2),z+Math.sign(v)*r.r(5.7,6.6));if(r()<.45)bot(da(),x-sx*6.6,z+r.r(-3,3));if(r()<.5)patio(x-sx*6.4,z-Math.sign(v)*5.8)}}
   // bordes
   for(let i=-1;i<=1;i++)for(const s of[1,-1])for(const ax of[0,1]){const a=i*20+(i?i*0:0),p=s*51;if(i===0)continue;const x=ax?p:a,z=ax?a:p,ry=ax?(s>0?-PI/2:PI/2):(s>0?PI:0);if(zi===3){S.sombra(x,z,9,9);T.at(x,z,ry,Z.nave,10,9,'');caja(E,x,z,ax?9.2:10.2,ax?10.2:9.2)}else casa(x,z,ry,{w:9,d:7})}
@@ -178,7 +179,7 @@ function hacerZona(zi,int){
   hierbas(T,S,zi===3?500:1900,64,(x,z)=>!enVia(S,x,z,-.25)&&!enBlq(S,x,z,.1),r);
   // vehículo de salida
   T.at(1.8,52,PI,VH.jeep);for(const k of[-1.2,0,1.2])redondo(E,1.8,52+k,1.05);E.salida={x:1.8,z:52};E.lights.push({x:1.8,y:1.3,z:48,r:12,c:[2.2,1.8,1.2],nh:1});
-  E.loot=E.loot.filter(l=>{const mal=Math.abs(l.x)>58||Math.abs(l.z)>58||E.col.some(c=>!(Math.abs(c.x-l.x)<.01&&Math.abs(c.z-l.z)<.01)&&(c.r?hyp(c.x-l.x,c.z-l.z)<c.r+.7:Math.abs(c.x-l.x)<c.hx+.5&&Math.abs(c.z-l.z)<c.hz+.5));if(mal){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return!mal});
+  E.loot=E.loot.filter(l=>{const mal=Math.abs(l.x)>58||Math.abs(l.z)>58||E.col.some(c=>!(Math.abs(c.x-l.x)<.01&&Math.abs(c.z-l.z)<.01)&&!c.casa&&(c.r?hyp(c.x-l.x,c.z-l.z)<c.r+.7:Math.abs(c.x-l.x)<c.hx+.5&&Math.abs(c.z-l.z)<c.hz+.5));if(mal){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return!mal});
   E.items=E.items.concat(T.fin());Object.assign(E,S.fin());E.ground=groundM;mapaChoque(E);flujo(-1.6,50);
   // quita el botín al que no se puede llegar; si quedó muy poco, arma otra zona
   E.loot=E.loot.filter(l=>{let ok=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(alcanza(l.x+a,l.z+b))ok=true;if(!ok){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return ok});
