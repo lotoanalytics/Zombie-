@@ -20,11 +20,11 @@ let groundM;
 function sueloMalla(){const B=new MB(),n=24,s=640/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-320+i*s,z=-320+j*s;B.quad([[x,0,z+s],[x+s,0,z+s],[x+s,0,z],[x,0,z]],'#ffffff',0,[[0,0],[0,0],[0,0],[0,0]])}return mesh(B)}
 
 /* lo que se ve a lo lejos con la cámara de cerca: ciudad y montes, en un anillo */
-let lejosM;function mallaLejos(){const B=new MB(),r=B.rnd=RNG(44);for(let i=0;i<34;i++){const a=i/34*TAU+r.r(-.06,.06),d=r.r(235,300),h=r.r(22,58);B.cyl(Math.sin(a)*d,-3,Math.cos(a)*d,r.r(45,80),h,9,r.p(['#4d5b45','#566049','#465540']),L.hoja,{rt:r.r(3,12),ry:r()*3})}
-  for(let i=0;i<120;i++){const a=i/120*TAU+r.r(-.03,.03),d=r.r(92,170),x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.min(Math.abs(x),Math.abs(z))<9||Math.min(Math.abs(Math.abs(x)-42),Math.abs(Math.abs(z)-42))<8)continue;const q=r();
+const lejosC={};const lejosM=o=>lejosC[o]||(lejosC[o]=mallaLejos(o));function mallaLejos(o=0){const B=new MB(),r=B.rnd=RNG(44);for(let i=0;i<34;i++){const a=i/34*TAU+r.r(-.06,.06),d=r.r(235,300)+o,h=r.r(22,58);B.cyl(Math.sin(a)*d,-3,Math.cos(a)*d,r.r(45,80),h,9,r.p(['#4d5b45','#566049','#465540']),L.hoja,{rt:r.r(3,12),ry:r()*3})}
+  for(let i=0;i<120;i++){const a=i/120*TAU+r.r(-.03,.03),d=r.r(92,170)+o*1.6,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.min(Math.abs(x),Math.abs(z))<9||Math.min(Math.abs(Math.abs(x)-42),Math.abs(Math.abs(z)-42))<8)continue;const q=r();
     if(q<.52){const w=r.r(8,16),h=r.p([3.5,6.5,6.5,9.5,13,18,24]),p=r.r(8,14),ry=a+PI+r.r(-.3,.3);B.push(x,0,z,ry);B.box(0,0,0,w,h,p,r.p(['#a89f8d','#8f8a80','#b08a6d','#7f9490','#a7957a']),L.estuco,{top:'#77736a',tl:L.hormigon});for(let y=1.2;y<h-1.5;y+=3)B.box(0,y,p/2+.03,w*.86,1.2,.06,'#3a4448',L.vidrio,{ex:r()<.25?2:0});if(r()<.5)K.tanque(B,w*.25,0,.9,1.6,'#33383a',h);if(h>12&&r()<.6)K.antena(B,-w*.2,h,0,4);B.pop()}
     else if(q<.8)V.palma(B,x,z,r.r(7,11));else V.frondoso(B,x,z,r.r(7,12))}
-  for(let i=0;i<150;i++){const a=r()*TAU,d=r.r(75,125),x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.min(Math.abs(x),Math.abs(z))<7||Math.min(Math.abs(Math.abs(x)-42),Math.abs(Math.abs(z)-42))<7)continue;V.mata(B,x,z,r.r(1,2.4))}return mesh(B)}
+  for(let i=0;i<150;i++){const a=r()*TAU,d=r.r(75,125)+o*1.35,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.min(Math.abs(x),Math.abs(z))<7||Math.min(Math.abs(Math.abs(x)-42),Math.abs(Math.abs(z)-42))<7)continue;V.mata(B,x,z,r.r(1,2.4))}return mesh(B)}
 
 /* escena vacía */
 const esc=()=>({items:[],chars:[],lights:[],col:[],loot:[],lim:60});
@@ -37,9 +37,9 @@ function choca(E,e,r){ // empuja al personaje fuera de las cosas sólidas
 function libreTiro(E,x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0;for(const c of E.col){if(!c.alto||c.off||c.r)continue;let a=0,b=1;const f=(o,d,m,h)=>{if(Math.abs(d)<1e-6)return Math.abs(o-m)<h;let t0=(m-h-o)/d,t1=(m+h-o)/d;if(t0>t1)[t0,t1]=[t1,t0];a=Math.max(a,t0);b=Math.min(b,t1);return a<b};if(f(x0,dx,c.x,c.hx)&&f(z0,dz,c.z,c.hz))return false}return true}
 
 /* campo de flujo para que los zombis rodeen las paredes */
-const FN=130,F0=-65;const flow={d:new Uint16Array(FN*FN),b:new Uint8Array(FN*FN),q:new Int32Array(FN*FN)};
-function mapaChoque(E){flow.b.fill(0);for(const c of E.col){if(c.gate||c.off)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
-function flujo(x,z){const{d,b,q}=flow;d.fill(65535);const s=clamp(Math.floor(z-F0),1,FN-2)*FN+clamp(Math.floor(x-F0),1,FN-2);let h=0,t=0;d[s]=0;q[t++]=s;while(h<t){const c=q[h++],n=d[c]+1,x=c%FN;for(const k of[1,-1,FN,-FN]){const e=c+k;if(e<0||e>=FN*FN||(k===1&&x===FN-1)||(k===-1&&x===0))continue;if(d[e]>n&&!b[e]){d[e]=n;q[t++]=e}}}}
+const FX=210;let FN=130,F0=-65;const flow={d:new Uint16Array(FX*FX),b:new Uint8Array(FX*FX),q:new Int32Array(FX*FX)};
+function mapaChoque(E){F0=E.lim>66?-Math.ceil(E.lim+7):-65;FN=-2*F0;flow.b.fill(0);for(const c of E.col){if(c.gate||c.off)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
+function flujo(x,z){const{d,b,q}=flow;d.fill(65535,0,FN*FN);const s=clamp(Math.floor(z-F0),1,FN-2)*FN+clamp(Math.floor(x-F0),1,FN-2);let h=0,t=0;d[s]=0;q[t++]=s;while(h<t){const c=q[h++],n=d[c]+1,x=c%FN;for(const k of[1,-1,FN,-FN]){const e=c+k;if(e<0||e>=FN*FN||(k===1&&x===FN-1)||(k===-1&&x===0))continue;if(d[e]>n&&!b[e]){d[e]=n;q[t++]=e}}}}
 function dirFlujo(x,z){const{d,b}=flow,i=Math.floor(x-F0),j=Math.floor(z-F0);if(i<1||j<1||i>=FN-1||j>=FN-1)return[-Math.sign(x)*(Math.abs(x)>Math.abs(z)?1:0),-Math.sign(z)*(Math.abs(z)>=Math.abs(x)?1:0)];let m=d[j*FN+i],bx=0,bz=0;if(m===65535)m=65534;
   for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const e=(j+c)*FN+i+a;if(a&&c&&(b[j*FN+i+a]||b[(j+c)*FN+i]))continue;const v=d[e]+(a&&c?.1:0);if(v<m){m=v;bx=i+a+.5+F0-x;bz=j+c+.5+F0-z}}
   const l=hyp(bx,bz)||1;return[bx/l,bz/l]}
@@ -52,7 +52,7 @@ const COCHES=['#8a4a35','#7f8f92','#9a8a5a','#6f7f5c','#a9a49a','#586c80','#9358
 
 /* ----- datos de construcciones ----- */
 const BD={
-  comando:{n:'Comando',w:9.4,d:8,max:1,c:{madera:120,metal:120,monedas:40},t:'El corazón de la base. Su nivel abre zonas nuevas y deja subir los demás edificios.'},
+  comando:{n:'Comando',w:9.4,d:8,max:1,c:{madera:120,metal:120,monedas:40},t:'El corazón de la base. Su nivel deja subir los demás edificios.'},
   cuartel:{n:'Cuartel',w:7,d:5.8,max:2,c:{madera:90,metal:50},t:'Camas para sobrevivientes. Desde el nivel 2 un compañero armado sale contigo.'},
   agua:{n:'Tanques de agua',w:4.6,d:4,max:3,c:{metal:60,madera:20},p:'agua',v:14,t:'Recoge agua por minuto.'},
   huerto:{n:'Huerto',w:7.8,d:6.2,max:3,c:{madera:70,agua:30},p:'comida',v:14,t:'Produce comida por minuto. Los sobrevivientes ayudan a sembrar.'},
@@ -60,6 +60,11 @@ const BD={
   taller:{n:'Taller',w:7,d:5.4,max:1,c:{madera:110,metal:80},p:'metal',v:8,t:'Saca metal de la chatarra y sube el nivel máximo de tus armas.'},
   enfermeria:{n:'Enfermería',w:7.8,d:5,max:1,c:{madera:90,metal:60,agua:40},t:'+20 de vida por nivel y te cura dentro de la base.'},
   almacen:{n:'Almacén',w:6.4,d:6,max:3,c:{madera:100,metal:40},t:'Guarda más recursos: +400 de espacio por nivel.'},
+  cocina:{n:'Cocina',w:5.4,d:4.4,max:1,c:{madera:90,metal:40,agua:40},p:'comida',v:10,t:'Doña Fella saca comida por minuto y nadie se acuesta con hambre.'},
+  armeria:{n:'Armería',w:5.6,d:4.6,max:1,c:{metal:140,madera:60},t:'Cada nivel sube en uno el nivel máximo de tus armas.'},
+  generador:{n:'Generador',w:4.4,d:3.8,max:1,c:{metal:120,monedas:20},t:'Electricidad: todo lo que produce la base rinde más.'},
+  radio:{n:'Torre de radio',w:3.6,d:3.6,max:1,c:{metal:110,monedas:20},t:'La antena de Kiara. Conecta la base con las ciudades.'},
+  helipuerto:{n:'Helipuerto',w:7,d:7,max:1,c:{metal:90,madera:60},t:'Aquí se arma el helicóptero, pieza por pieza. En nivel 5 vuela a las ciudades.'},
   torre:{n:'Torre de vigilancia',w:3.6,d:3.8,max:6,c:{madera:70,metal:70},t:'Un vigía dispara a todo zombi que se acerque.'}
 };
 const DD={fogata:['Fogata',3.6,3.6,{madera:15}],sacos:['Sacos de arena',3.6,1,{madera:12}],erizo:['Barricada',3.6,2,{metal:18}],tienda:['Tienda de campaña',4.6,2.8,{madera:25}],farol:['Farol',1,1.6,{metal:22}],bandera:['Bandera',1.2,1.2,{madera:20,monedas:10}],palma:['Palma',1.4,1.4,{agua:15}],arbol:['Árbol',1.6,1.6,{agua:15}],jeep:['Jeep blindado',2.6,5,{metal:120,monedas:60}]};
@@ -133,6 +138,7 @@ const LO={ // [malla, segundos, cantidad]
   madera:[B=>{for(let i=0;i<6;i++)B.box(0,i*.13,(i%3-1)*.24,2,.12,.28,i%2?C.mad:'#b58d5c',L.madera,{ry:(i%3-1)*.08});B.push(.2,.95,0,.4);B.cyl(0,0,0,.16,1.6,8,C.madO,L.hoja,{ax:'x',top:'#c39c69'});B.pop()},1.8,[14,24]],
   metal:[B=>{const r=B.rnd;for(let i=0;i<8;i++)B.box(r.r(-.6,.6),r.r(0,.25),r.r(-.5,.5),r.r(.3,.9),.08+r()*.2,r.r(.2,.6),r.p(['#8d9294','#9a6a48','#6f7a80']),L.chapa,{ry:r()*3,rz:r.r(-.3,.3)});K.llanta(B,.5,0,.5);B.cyl(-.4,.2,.1,.08,1.3,7,'#8d9294',L.chapa,{ax:'x'})},2,[14,24]],
   monedas:[B=>{B.box(0,0,0,.8,.8,.7,'#4d565a',L.chapa);B.box(0,.05,.36,.68,.7,.05,'#5d686c',L.chapa);B.cyl(0,.42,.42,.12,.05,12,'#d8b44a',0,{ax:'z'})},2.6,[10,22]],
+  pieza:[B=>{B.box(0,0,0,.9,.5,.6,'#c9a03a',L.chapa);B.box(0,.5,0,.94,.06,.64,'#3c3d3a',L.chapa);for(const k of[-1,1])B.box(k*.3,.02,.31,.1,.5,.03,'#3c3d3a',L.chapa);B.box(0,.58,0,.3,.07,.06,'#3c3d3a');B.sph(0,.8,0,.09,'#ffd34d',0,{ex:1,n:6,m:4})},1.4,[1,1]],
   botiquin:[B=>{B.box(0,0,0,.9,.5,.6,'#e7e4d8',L.liso);B.box(0,.5,0,.4,.02,.13,'#2f9a5c',0,{j:0});B.box(0,.5,0,.13,.021,.4,'#2f9a5c',0,{j:0});B.box(0,.5,0,.3,.1,.05,C.osc,0,{ry:0})},1.4,[1,1]]
 };
 const lCache={};const mallaLo=k=>lCache[k]||(lCache[k]=(()=>{const B=new MB();LO[k][0](B);return mesh(B)})());
@@ -144,7 +150,8 @@ const ZONAS=[
 ];
 let zona;
 function hacerZona(zi,int){
-  const Zo=ZONAS[zi],E=zona=esc(),r=RNG(Date.now()%1e7);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
+  if(zi>3)return hacerLugar(zi);
+  const Zo=ZONAS[zi],E=zona=esc(),r=RNG(4100+zi*977+(int||0)*13);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
   for(let i=0;i<60;i++)S.mancha(r.r(-62,62),r.r(-62,62),r.r(3,8),'g',r.r(.5,1));
   if(zi===3)for(const a of[-20,20])for(const b of[-20,20]){S.losa(a,b,31,31)}

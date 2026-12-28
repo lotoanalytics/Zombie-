@@ -6,5 +6,5 @@ V=$(cat $P/p/* | sha256sum | cut -c1-8)
 L=$(cd $P/p && ls | sed "s#.*#\"/p/&?v=$V\"#" | paste -sd, -)
 CAB='<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1b1c18"><link rel="icon" href="/iconos/icono-192.png"><link rel="apple-touch-icon" href="/iconos/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Calle Zombi"><meta name="description" content="Juego de zombis en 3D en las calles dominicanas: levanta tu campamento, sal por recursos y aguanta las hordas.">'
 { sed "s|<title>Calle Zombi RD</title>|&$CAB<script>window.VERSION_P=\"$V\";window.ARCHIVOS_P=[$L]</script>|;/claude:search/d" 0-pagina.html
-  cat 1-motor.js 2-modelos.js 2c-armas.js 2b-persona.js 3-mundo.js 4-juego.js 5-app.js; printf '</script>\n</body></html>\n'; } > $P/index.html
+  cat 1-motor.js 2-modelos.js 2c-armas.js 2b-persona.js 3-mundo.js 3b-lugares.js 3c-ciudades.js 3d-historia.js 4-juego.js 4b-historia.js 5-app.js; printf '</script>\n</body></html>\n'; } > $P/index.html
 wc -c $P/index.html; echo "versión $V"
