@@ -37,3 +37,14 @@
 - `planos.py carpeta`: saca los planos con cuadrícula.
 - `partida_guardada.py`: una partida vieja tiene que abrir igual.
 - `dos_dedos.py`, `juega.py`, `juega_bot.py`, `juega_cam.py`.
+
+## Gente con oficio, encargos y vehículos (28 de diciembre de 2026)
+
+- `fuente/juego/3f-oficios.js`: las 64 personas con oficio (`OFICIO`), 8 por ciudad. El número de cada una es fijo y es el mismo de la lista de ropas. También están los puestos (`puesto`), lo que venden (`VENTA`) y dónde se colocan (`ponOficios`).
+- 33 dan un encargo: traer materiales, eliminar enemigos, recoger cargas o llevar algo a otra persona. Pagan monedas y experiencia una sola vez. Marca `!` = tiene encargo; `?` = listo para cobrar o entregar.
+- Nivel: 200 de experiencia por nivel. Cada misión de la historia da 100; los encargos suman aparte.
+- Toda la gente, los zombis y las estatuas usan los dos cuerpos (`2e-gente.js`). El muñeco de bloques ya no se dibuja. De lejos se usa el mismo cuerpo con menos puntos. Quien queda entre la cámara y el jugador se ve transparente.
+- Accesorios en `ROPAS`: gorra, sombrero de paja, casco, gorro de cocina, pañuelo, boina, gafas, delantal, chaleco y mochila.
+- Traje de plantilla: se agrega a `TRAJES` y se pone con `traje: n` en la ficha (`l:{traje:n}`) de la persona.
+- `2f-vehiculos.js`: carro (4 tipos), jeep, guagua, camión, motor y helicóptero por etapas.
+- Prueba nueva: `fuente/pruebas/gente.py`.

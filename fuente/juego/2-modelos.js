@@ -26,28 +26,14 @@ const K={
 const V={ // el resto está en 2d-detalle.js
   seco(B,x,z,h){const r=B.rnd,c='#6b5d4d';const rec=(p,d,l,t,n)=>{const e=[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l];B.beam(p,e,t,c,L.hoja,{t2:t*.62});if(n<=0)return;const k=n>2?3:2;for(let i=0;i<k;i++){const q=[d[0]+r.r(-.75,.75),d[1]*.8+r.r(0,.4),d[2]+r.r(-.75,.75)],m=hyp(...q);rec(e,q.map(v=>v/m),l*r.r(.6,.8),t*.6,n-1)}};rec([x,0,z],[r.r(-.1,.1),1,r.r(-.1,.1)],h*.34,h*.05,3)}
 };
+/* superficie curva y lisa: F(u,v) da el punto, con u y v de 0 a 1. Mira hacia du x dv. dos: se ve por los dos lados */
+function piel(B,F,nu,nv,c,l=L.liso,o={}){const P=[],N=[],w=nu+1,s=TS[l]||.25,C=o.col?null:hex(c),ou=B.rnd(),ov=B.rnd(),q=o.cierra;
+  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)P.push(F(i/nu,j/nv));
+  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=P[j*w+(i?i-1:q?nu-1:0)],b=P[j*w+(i<nu?i+1:q?1:nu)],d=P[Math.max(0,j-1)*w+i],e=P[Math.min(nv,j+1)*w+i],x=v3.x([b[0]-a[0],b[1]-a[1],b[2]-a[2]],[e[0]-d[0],e[1]-d[1],e[2]-d[2]]);N.push(o.polo&&(j===nv||hyp(...x)<1e-9)?[0,1,0]:v3.n(x))}
+  const vt=(i,j,g)=>{const k=j*w+i,p=P[k],n=N[k];B.vt(p[0],p[1],p[2],n[0]*g,n[1]*g,n[2]*g,C||hex(o.col(i/nu,j/nv)),ou+(Math.abs(n[0])>.6?p[2]:p[0])*s,ov+(Math.abs(n[1])>.7?p[2]:p[1])*s,l,o.ex??B.ex)};
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){if(o.hueco&&o.hueco((i+.5)/nu,(j+.5)/nv))continue;const g=o.inv?-1:1,T=[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]];if(!o.inv||o.dos)for(const[a,b]of T)vt(a,b,1);if(o.inv||o.dos)for(const k of[0,2,1,3,5,4])vt(T[k][0],T[k][1],-1)}}
 /* --- vehículos (frente hacia +z) --- */
-/* une cortes a lo largo de z: [z, medio ancho abajo, y abajo, medio ancho arriba, y arriba] */
-function loft(B,S,cs,l,tapa,lado){for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1],c=cs[i],P=(s,k,t)=>[k*(t?s[3]:s[1]),t?s[4]:s[2],s[0]],q=lado||c;B.quad([P(b,1,0),P(a,1,0),P(a,1,1),P(b,1,1)],q,l);B.quad([P(a,-1,0),P(b,-1,0),P(b,-1,1),P(a,-1,1)],q,l);B.quad([P(b,-1,1),P(b,1,1),P(a,1,1),P(a,-1,1)],c,l)}if(tapa){const a=S[0],b=S[S.length-1];B.quad([[b[1]*-1,b[2],b[0]],[b[1],b[2],b[0]],[b[3],b[4],b[0]],[-b[3],b[4],b[0]]],cs[0],l);B.quad([[a[1],a[2],a[0]],[-a[1],a[2],a[0]],[-a[3],a[4],a[0]],[a[3],a[4],a[0]]],cs[0],l)}}
-const VH={
-  rueda(B,x,y,z,r,w=.24,c='#77776f'){B.cyl(x,y,z,r,w,12,'#262624',0,{ax:'x',top:'#262624'});B.cyl(x,y,z,r*.55,w+.02,8,c,L.chapa,{ax:'x'})},
-  carro(B,c,o={}){const f=o.plano?-.12:0,v='#2f3b42',w='#dfe3e0';B.push(0,f,0);loft(B,[[-2.06,.74,.44,.70,.84],[-1.9,.84,.32,.80,.93],[-1.2,.89,.28,.85,.95],[.9,.89,.28,.85,.93],[1.75,.86,.32,.79,.80],[2.06,.74,.44,.66,.68]],[c,c,c,c,c],L.chapa,1);loft(B,[[-1.62,.80,.92,.64,.94],[-1.02,.80,.92,.62,1.42],[.18,.80,.92,.62,1.44],[1.02,.80,.90,.70,.93]],[v,c,v],L.vidrio,0,v);B.box(0,1.41,-.42,1.26,.06,1.24,c,L.chapa);
-    for(const k of[-1,1]){B.beam([k*.80,.90,1.0],[k*.63,1.44,.18],.075,c,L.chapa);B.beam([k*.80,.92,-1.6],[k*.63,1.42,-1.02],.09,c,L.chapa);B.beam([k*.82,.92,-.38],[k*.64,1.43,-.40],.07,c,L.chapa);B.box(k*.9,.94,.72,.18,.13,.1,c,L.chapa);B.box(k*.885,.70,-.12,.03,.045,.18,'#c9ccc8');B.box(k*.885,.70,-.95,.03,.045,.18,'#c9ccc8');B.box(k*.56,.54,2.03,.34,.17,.08,'#f0ead2',L.liso,{ex:2});B.box(k*.6,.62,-2.05,.3,.15,.06,'#a5281f',L.liso);for(const z of[1.25,-1.25])B.cyl(k*.80,.36,z,.43,.2,12,'#1d1e1d',0,{ax:'x',top:'#1d1e1d'})}
-    B.box(0,.50,2.05,.66,.14,.05,C.negro);B.box(0,.52,-2.08,.42,.13,.03,'#e6e2d0');
-    B.box(0,.32,2.04,1.5,.16,.14,'#4f504d',L.liso);B.box(0,.32,-2.04,1.5,.16,.14,'#4f504d',L.liso);
-    if(o.abierto){B.push(0,.85,1.05,0,-.7,0);B.box(0,0,.5,1.5,.05,1.05,c,L.chapa,{bot:1});B.pop()}
-    B.pop();for(const[a,b]of[[-1,1.25],[1,1.25],[-1,-1.25],[1,-1.25]])VH.rueda(B,a*.82,.34+f,b,.34,.24,'#a9aaa4');},
-  jeep(B,c='#a08f68',arma=1){B.tbox(0,.55,0,2,.55,4.4,1.95,4.3,c,L.chapa);B.tbox(0,1.1,-.45,1.9,.72,2.7,1.6,2.2,c,L.chapa);B.box(0,1.1,1.45,1.7,.16,1.3,c,L.chapa);
-    for(const k of[-1,1]){B.box(k*.9,1.25,.2,.06,.4,.7,'#2b3338',L.vidrio,{rz:k*.2});B.box(k*.9,1.25,-.75,.06,.4,.8,'#2b3338',L.vidrio,{rz:k*.2});B.box(k*.72,.78,2.2,.24,.2,.06,'#ffe9b8',0,{ex:2});B.box(k*1.02,.62,0,.12,.1,2,C.osc);B.box(k*.92,.86,1.5,.35,.14,1.2,c,L.chapa)}
-    B.box(0,1.25,.86,1.55,.42,.06,'#2b3338',L.vidrio,{rx:-.28});B.box(0,.45,2.25,1.9,.3,.18,C.osc,L.chapa);for(let i=0;i<6;i++)B.box(-.5+i*.2,.76,2.19,.08,.28,.05,C.negro);
-    if(arma){B.cyl(0,1.82,-.5,.5,.16,12,C.verO,L.chapa);B.box(0,1.98,-.3,.5,.36,.1,c,L.chapa);B.cyl(0,2.15,.35,.05,1.3,6,C.negro,0,{ax:'z'});B.box(0,2.04,-.35,.2,.22,.55,C.negro)}
-    B.box(-.4,1.82,-1.35,.7,.3,.5,'#5d5340',L.tela);B.box(.45,1.82,-1.3,.5,.35,.6,C.verO,L.tela);B.cyl(0,1.1,-2.3,.42,.22,12,'#262624',0,{ax:'z'});
-    for(const[a,b]of[[-1,1.45],[1,1.45],[-1,-1.4],[1,-1.4]])VH.rueda(B,a*.95,.5,b,.5,.34,'#8b7f61')},
-  guagua(B,c='#c9a03a'){B.box(0,.45,0,2.4,1,8.2,c,L.chapa);B.tbox(0,1.45,0,2.4,1,8.1,2.25,7.9,'#2b3338',L.vidrio,{j:0});B.box(0,2.45,0,2.3,.2,7.95,'#d9d5c8',L.chapa);for(const k of[-1,1]){for(let i=0;i<8;i++)B.box(k*1.18,1.45,-3.6+i*1.03,.08,1,.12,'#d9d5c8',L.chapa);B.box(k*1.21,.95,0,.03,.22,8,'#d9d5c8',L.chapa);B.box(k*.85,.75,4.1,.35,.25,.06,'#e6dfc8')}B.box(0,.4,4.12,2.3,.25,.15,C.osc);
-    for(let i=0;i<3;i++)B.box(rrB(B,-.5,.5),2.65,-2+i*1.8,1.2,.45,.9,['#7a5b3c','#4f5b46','#8d8168'][i],L.tela,{ry:.2});for(const[a,b]of[[-1,2.6],[1,2.6],[-1,-2.5],[1,-2.5]])VH.rueda(B,a*1.08,.48,b,.48,.3)},
-  camion(B,c='#5c6b74'){B.box(0,.7,1.0,2.3,.25,7,C.osc,L.chapa);B.tbox(0,.6,3.4,2.3,1.9,2,2.15,1.6,c,L.chapa,{oz:-.15});B.box(0,1.6,4.32,1.9,.7,.05,'#2b3338',L.vidrio,{rx:-.15});B.box(0,.95,-.6,2.4,2.4,5.4,'#b7b1a2',L.zinc);for(const b of[3.3,-1,-2.2])for(const a of[-1,1])VH.rueda(B,a*1,.5,b,.5,.34)},
-  moto(B,c=C.rojo){for(const k of[.68,-.68])VH.rueda(B,0,.33,k,.33,.1);B.beam([0,.35,-.6],[0,.78,.35],.13,c,L.chapa);B.box(0,.62,.12,.26,.26,.5,c,L.chapa);B.box(0,.76,-.35,.26,.1,.7,C.negro);B.beam([0,.33,.68],[0,1.05,.42],.06,'#999');B.box(0,1.03,.42,.7,.05,.05,C.negro);B.box(0,.4,0,.24,.3,.35,'#777',L.chapa)}
-};
+const VH={}; // están en 2f-vehiculos.js
 const rrB=(B,a,b)=>B.rnd.r(a,b);
 
 /* --- edificios del campamento. Frente hacia +z. (B, nivel) --- */
