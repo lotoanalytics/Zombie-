@@ -86,7 +86,7 @@ function cargaVehi(nom,ok,no){const mal=()=>setTimeout(no,6000),e=document.creat
     const m={},i=new Image();for(const k in j)if(j[k].v)m[k]=mk(j[k]);i.onerror=mal;i.onload=()=>{const t=canvasTex(i,1);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);if(!VE.P){VE.P=prog(VVX,VFX);VE.S=prog(VVX,'void main(){}')}ok(m,t)};i.src='p/'+nom+'.webp'+PV};document.head.append(e)}
 function pideJeep(){if(VE.pide)return;VE.pide=1;cargaVehi('jeep',(m,t)=>{VE.m={c:m.cuerpo,g:m.goma};VE.t=t;G.clave=''},()=>{VE.pide=0})}
 /* todos los vehículos con pintura propia */
-function dibujaVehi(scn,u,sh,quieto){dibujaJeep(scn,u,sh,quieto);dibujaHeli(scn,sh,quieto);dibujaAvion(scn,sh,quieto);if(quieto)gl.useProgram(PS.p)}
+function dibujaVehi(scn,u,sh,quieto){dibujaJeep(scn,u,sh,quieto);dibujaHeli(scn,sh,quieto);dibujaAvion(scn,sh,quieto);if(!quieto)dibujaPerros(scn,sh);if(quieto)gl.useProgram(PS.p)}
 const RUJ=[[.90,.437,1.319],[-.90,.437,1.319],[.90,.437,-1.30],[-.90,.437,-1.30]];
 /* st: gomas dobladas, gi: vuelta que llevan, ba y la: lo que se mece la carrocería */
 function unJeep(J,u,sh){const v=M4.trs(JM,J.x,J.y||0,J.z,J.ry,-(J.pi||0),J.ro||0);const dr=(m,M)=>{gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};

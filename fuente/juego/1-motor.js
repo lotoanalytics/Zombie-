@@ -284,7 +284,7 @@ function drawItems(scn,u,sh,time){let n=0,dd=0;
   return n}
 function dibujaBichos(scn,u,sh){let n=0;
   gl.uniform1i(u.uSk,1);
-  for(const c of scn.chars){if(c.per||!c.bones||!vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4)||sh&&FLU&&hyp(c.x-G.foc[0],c.z-G.foc[2])>14)continue;gl.uniformMatrix4fv(u.uB,false,c.bones);
+  for(const c of scn.chars){if(c.per||!c.bones||c.pb||!vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4)||sh&&FLU&&hyp(c.x-G.foc[0],c.z-G.foc[2])>14)continue;gl.uniformMatrix4fv(u.uB,false,c.bones);
     if(!sh){if(c.sil&&!G.cielo){gl.uniform4f(u.uTint,.45,.95,1,1);gl.uniform1f(u.uAl,.38);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.GREATER);gl.depthMask(false);traza(c.m);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1)}
       gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT)}
     if(c.tapa&&!sh){luego.push(c);continue}traza(c.m);n++}
@@ -322,7 +322,7 @@ function render(scn,time){
   planes(G.vp);gl.useProgram(P.p);commonU(P.u,scn);gl.uniform1f(P.u.uT,time);n+=drawItems(scn,P.u,0,time);dibujaBichos(scn,P.u,0);dibujaEsp(scn,time);dibujaHojas(scn,0,time);pePasa(scn,0);gl.useProgram(PE1.p);commonU(PE1.u,scn);dibujaArmas(scn,PE1.u,0);dibujaVehi(scn,PE1.u,0);
   gl.useProgram(PG.p);commonU(PG.u,scn);gl.uniform1i(PG.u.uMk,3);gl.uniform1i(PG.u.uDc,4);gl.uniform1f(PG.u.uWs,scn.ws);gl.uniform2f(PG.u.uOf,0,0);if(scn.mundo)trazaMundo(PG.u,scn);else traza(scn.ground);
   if(G.cielo){const u=PK.u;gl.useProgram(PK.p);commonU(u,scn);gl.uniform3fv(u.uR,CR);gl.uniform3fv(u.uU,CU);gl.uniform3fv(u.uF,G.fw);gl.uniform2fv(u.uTa,G.ta);gl.uniform1f(u.uT,time);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.tC);gl.uniform1i(u.uCi,6);gl.activeTexture(gl.TEXTURE5);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.bindVertexArray(G.nva);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.depthFunc(gl.LESS)} // el cielo va al final: solo pinta donde no hay nada delante
-  gl.useProgram(P.p);dibujaTapan(P.u);peTapan(scn);dibujaAspas(scn);
+  gl.useProgram(P.p);dibujaTapan(P.u);peTapan(scn);dibujaPerros(scn,0,1);dibujaAspas(scn);
   // partículas
   sprN=0;for(const b of blood){const k=clamp(b.t*4,0,1);spr(b.x,.04+(b.y||0),b.z,b.s*k,.13,.012,.008,.75*(1-sst(30,45,b.t)),2)}
   if(scn.extra)scn.extra(time);
