@@ -9,6 +9,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();oferta=e});addEven
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active?.postMessage({guarda:window.ARCHIVOS_P}),6000)).catch(()=>{})}
 
 /* pantalla siempre acostada: con el primer toque se pone completa y se traba de lado */
-{const traba=()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}},pide=()=>{const e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return traba();e.requestFullscreen({navigationUI:'hide'}).then(traba).catch(traba)};
+{const traba=()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}},/* instalado ya abre completo y acostado: si además se pide, el teléfono enseña su letrero de «salir de pantalla completa» */ya=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,pide=()=>{const e=document.documentElement;if(ya||document.fullscreenElement||!e.requestFullscreen)return traba();e.requestFullscreen({navigationUI:'hide'}).then(traba).catch(traba)};
 if(matchMedia('(pointer:coarse)').matches){traba();addEventListener('pointerup',pide,{once:true})}
 document.getElementById('giB').addEventListener('click',pide);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traba()})}

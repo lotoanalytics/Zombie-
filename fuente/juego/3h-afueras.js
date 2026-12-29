@@ -50,9 +50,14 @@ let SDm=null;function mundoSD(){if(SDm)return SDm;const W=SDm={};
   return W}
 
 /* saca del paso lo que estorba detrás de las entradas por donde llega una carretera. El sorteo sigue igual para que lo demás no cambie de sitio */
-function despejaEntradas(U,id){const A=ACCESO[id];if(!A||VIEJOS.includes(id))return()=>{};const L=ZONAS[iZ(id)].lim,la=ADENTRO[id]?L-ADENTRO[id]+4:24,an=id==='bosque'?5.4:4.2,en=(x,z)=>{for(const l in A){const[a,b]=LADO[l],u=x*a+z*b,w=Math.abs(x*b+z*a);if(u>L-la&&u<L-1.2&&w<an)return true}return false};
-  const at=U.T.at,nada=new MB();U.T.at=function(x,z,ry,fn,a,b){if(en(x,z)){const q=this.rnd;nada.rnd=q;nada.push(0,-500,0,0);fn(nada,a,b);nada.pop();if(nada.v&&nada.v.length>4e5)nada.v.length=0;return this}return at.call(this,x,z,ry,fn,a,b)};
-  return()=>{delete U.T.at;U.E.col=U.E.col.filter(c=>c.jeep||!en(c.x,c.z)||!c.r&&Math.max(c.hx,c.hz)>4.6)}}
+function despejaEntradas(U,id){const A=ACCESO[id];if(!A||VIEJOS.includes(id))return()=>{};const L=ZONAS[iZ(id)].lim,la=ADENTRO[id]?L-ADENTRO[id]+4:id==='ambar'?38:28,an=id==='bosque'?5.4:4.2,en=(x,z)=>{for(const l in A){const[a,b]=LADO[l],u=x*a+z*b,w=Math.abs(x*b+z*a);if(u>L-la&&u<L-1.2&&w<an)return true}return false};
+  const at=U.T.at,nada=new MB(),mudo=(q,fn,a,b)=>{nada.rnd=q;nada.push(0,-500,0,0);fn(nada,a,b);nada.pop();if(nada.v.length>4e5)nada.v.length=0};
+  /* casas de relleno que pisan la entrada: no se ponen, ni a la vista ni en el choque (antes quedaba la pared invisible) */
+  const pisa=(x,z,W,D)=>{for(const l in A){const[a,b]=LADO[l],u=x*a+z*b,w=Math.abs(x*b+z*a),hu=a?W/2:D/2,hw=a?D/2:W/2;if(u+hu>L-la&&u-hu<L&&w-hw<an)return true}return false};
+  const ed=U.ed;U.ed=(x,z,ry,w,d,fn,a,q={})=>{const g=Math.abs(Math.sin(ry))>.5,W=g?d:w,D=g?w:d;if(!q.si||!pisa(x,z,W,D))return ed(x,z,ry,w,d,fn,a,q);if(U.ocup(x,z,W,D,q.m))return false;U.res.push([x,z,W,D]);mudo(U.T.rnd,fn,a);return true};U.T.at=function(x,z,ry,fn,a,b){if(en(x,z)){mudo(this.rnd,fn,a,b);return this}return at.call(this,x,z,ry,fn,a,b)};
+  return()=>{delete U.T.at;U.ed=ed;
+    /* piso firme desde la puerta hasta la primera calle */if(ZONAS[iZ(id)].ciu&&!U.sucio)for(const l in A){const[a,b]=LADO[l];for(let u=L+3;u>L-la;u-=2){const x=a*u,z=b*u;if(U.S.roads.some(r=>Math.abs(x-r[0])<r[2]/2&&Math.abs(z-r[1])<r[3]/2))continue;U.S.losa(x,z,a?2.1:8.6,a?8.6:2.1)}}
+    U.E.col=U.E.col.filter(c=>c.jeep||!en(c.x,c.z)||!c.r&&Math.max(c.hx,c.hz)>4.6)}}
 
 function afueras(E,id){const W=mundoSD(),[sx,sz]=SITIO[id],pl=W.PL[id],cj=W.caja[id],[X0,X1,Z0,Z1]=[cj[0]-sx,cj[1]-sx,cj[2]-sz,cj[3]-sz],c=5,T10=20,L0=T10*c;
   /* ventana de terreno fino: la caja y un poco más, en cuadros de 100 m */
