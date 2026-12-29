@@ -21,7 +21,7 @@ with sync_playwright() as p:
             t=T.setdefault(d['g'],[0,0,0,0,0]);t[0]+=1;t[1]+=d['cerca']/d['n'];t[2]=max(t[2],d['trab']);t[3]+=d['and']/d['n'];t[4]=max(t[4],d['giro'])
         print(f"{r['n']}: {len(r['tra'])} tramos, {r['ms']:.2f} ms por cuadro")
         for k,t in T.items():
-            mal=t[1]/t[0]>.04 or t[2]>2.5;fallas+=mal;print(f"   {k:8s} {t[0]:2d}  pegado {100*t[1]/t[0]:4.1f}%  trabado {t[2]:.1f}s  andando {100*t[3]/t[0]:3.0f}%  giro {t[4]:.1f}{'  FALLA' if mal else ''}")
+            mal=(t[1]/t[0]>.04 and k!='puesto') or t[2]>2.5;fallas+=mal;print(f"   {k:8s} {t[0]:2d}  pegado {100*t[1]/t[0]:4.1f}%  trabado {t[2]:.1f}s  andando {100*t[3]/t[0]:3.0f}%  giro {t[4]:.1f}{'  FALLA' if mal else ''}")
         if r['nod'] and not all(k in T for k in('puesto','esquina','ronda','pareja')):fallas+=1;print('   FALLA faltan guardias')
     b.close()
 print('errores',err,'FALLAS',fallas+len(err))

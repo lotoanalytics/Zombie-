@@ -116,7 +116,11 @@ vec3 fin(vec3 c,vec3 w){float f=smoothstep(uFd.x,uFd.y,distance(w.xz,uFoc.xz));c
  c*=.98;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,1.10);c=max(c,0.);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.);return mix(c,uTint.rgb,uTint.a);}
 vec3 bump(vec3 N,vec3 P,vec2 uv,vec3 t){vec3 a=dFdx(P),b=dFdy(P);vec2 c=dFdx(uv),d=dFdy(uv);vec3 p=cross(b,N),q=cross(N,a);vec3 T=p*c.x+q*d.x,B=p*c.y+q*d.y;float m=max(dot(T,T),dot(B,B));if(m<1e-12)return N;float i=inversesqrt(m);return normalize(T*i*t.x+B*i*t.y+N*t.z);}
 `;
-const FS=`in vec3 vW,vN,vC;in vec2 vU;flat in float vL,vE;in vec4 vS;uniform int uSk;uniform float uT;`+LIT+`
+const RUIDO=`
+float az2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float ru2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(az2(i),az2(i+vec2(1,0)),f.x),mix(az2(i+vec2(0,1)),az2(i+vec2(1,1)),f.x),f.y);}
+`;
+const FS=`in vec3 vW,vN,vC;in vec2 vU;flat in float vL,vE;in vec4 vS;uniform int uSk;uniform float uT;`+LIT+RUIDO+`
 void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
 #ifdef ALFA
  float al=clamp((a.a-.38)/max(fwidth(a.a),.0001)+.5,0.,1.);if(al<.02)discard;
@@ -140,11 +144,23 @@ void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
  float ao=uSk==1?mix(.6,1.,smoothstep(0.,1.1,vW.y)):mix(.66,1.,smoothstep(-.1,1.4,vW.y+N.y*.6));
  if(uSk==0&&vE<.5){float g=1.-smoothstep(0.,.8,vW.y);c=mix(c,c*vec3(.72,.62,.50),g*.5*(1.-abs(N.y)));}
 #ifdef ESP
- if(vE>4.5&&vE<5.5){ // agua: olas que se mueven, reflejo del cielo y brillo del sol
-  vec2 q=vW.xz;float t1=uT*.035;float h1=texture(uA,vec3(q*.045+vec2(t1,t1*.6),0.)).g+texture(uA,vec3(q.yx*.071-vec2(t1*.8,t1),0.)).g,h2=texture(uA,vec3(q*.19+vec2(-t1*1.7,t1*1.2),5.)).r;
-  float e=sin(q.x*.55+uT*1.1+h1*9.)*.5+sin(q.y*.8-uT*.9+h1*7.)*.5;vec3 v=normalize(uEye-vW);vec3 m=normalize(vec3((h2-.92)*1.3+e*.035,1.,(h1-1.9)*.9-e*.04));
-  float fr=pow(1.-max(dot(m,v),0.),4.);float s=shad(vS);vec3 hon=mix(vec3(.010,.085,.115),vec3(.03,.21,.23),smoothstep(-.6,1.,e+(h2-.9)*5.));vec3 r=hon*(uSunC*max(uSun.y,0.)*mix(.55,1.,s)+uSky)*1.0;
-  r=mix(r,mix(uFog*1.05,uSky*1.15,.5),clamp(fr*.40+.03,0.,.36));r+=uSunC*pow(max(dot(m,normalize(uSun+v)),0.),420.)*.8*s;r+=(uSunC*.06+uSky*.08)*smoothstep(.972,.99,h2)*smoothstep(.2,.9,e);O=vec4(fin(r,vW),1.);return;}
+ /* agua: hecha con ruido, sin textura, para que no se repita. vC.r = qué tan hondo, vC.g = 1 mar o 0 fuente, vC.b = 0 chorro */
+ if(vE>4.5&&vE<5.5){vec2 q=vW.xz;float D=distance(vW,uEye),s=shad(vS);vec3 v=normalize(uEye-vW);
+  if(vC.b<.5){float a=ru2(vec2(vU.x*5.,vU.y*3.2-uT*5.5)),b=ru2(vec2(vU.x*11.,vU.y*9.-uT*11.));if(a*.65+b*.35<.34+vU.y*.10)discard;O=vec4(fin(mix(vec3(.50,.68,.74),vec3(.95),b)*(uSunC*.42*mix(.6,1.,s)+uSky*.75),vW),1.);return;}
+  float mar=step(.5,vC.g),h=vC.r;vec3 m,hon;float es=0.,le=smoothstep(260.,25.,D);
+  if(mar>.5){float g=ru2(q*.018+vec2(uT*.010,-uT*.007)),t=uT*.55;vec2 w=q+vec2(ru2(q*.05+t*.1),ru2(q.yx*.05-t*.1))*7.;
+   float a1=ru2(w*vec2(.16,.30)+vec2(t*.55,t*.25)),a2=ru2(w.yx*vec2(.42,.27)-vec2(t*.4,t*.65)),a3=ru2(w*1.35+vec2(-t*1.1,t*.8)),e=.012+D*.0012;
+   float f=ru2(w*vec2(.16,.30)+vec2(t*.55+.25,t*.25)),k=ru2(w*vec2(.16,.30)+vec2(t*.55,t*.25+.25));
+   m=normalize(vec3((a1-f)*1.5*le+(a3-.5)*.22*le,1.,(a1-k)*1.5*le+(a2-.5)*.24*le));
+   vec3 ba=vec3(.105,.300,.275),me=vec3(.018,.150,.190),fo=vec3(.006,.052,.098);hon=mix(ba,me,smoothstep(.0,.30,h+(g-.5)*.12));hon=mix(hon,fo,smoothstep(.22,1.,h+(g-.5)*.30));hon*=mix(1.,.80+.42*(a1*.6+a2*.4),le*.8+.2);
+   /* espuma: una franja en la orilla y dos olas que llegan y se deshacen */float o=h*42.+(a2-.5)*2.2+(g-.5)*3.,p1=fract(uT*.085),ro=ru2(q*.55+t)*.6+ru2(q*1.7-t)*.4;
+   es=smoothstep(1.5,.2,o)*smoothstep(.22,.55,ro+.12);for(int i=0;i<2;i++){float p=fract(p1+float(i)*.5),c=(1.-p)*9.;es=max(es,smoothstep(.95,.1,abs(o-c))*smoothstep(.40,.66,ro)*sin(p*3.1416)*.85);}
+   es=max(es,smoothstep(.70,.86,a2*.35+a3*.65)*smoothstep(.55,.8,a1)*.28*smoothstep(.2,.6,h)*le);
+  }else{float t=uT*1.5;float a1=ru2(q*2.1+vec2(t*.5,-t*.4)),a2=ru2(q*4.6-vec2(t*.7,t*.5)),f=ru2(q*2.1+vec2(t*.5+.3,-t*.4)),k=ru2(q*2.1+vec2(t*.5,-t*.4+.3));m=normalize(vec3((a1-f)*.9+(a2-.5)*.25,1.,(a1-k)*.9+(a2-.5)*.2));
+   hon=mix(vec3(.045,.200,.225),vec3(.100,.330,.345),a1*.6+a2*.4);float ca=1.-abs(a1+a2-1.)*3.2;hon+=vec3(.05,.10,.10)*pow(max(ca,0.),3.)*mix(.4,1.,s);es=vC.r*smoothstep(.42,.70,a2*.6+a1*.4);}
+  float fr=pow(1.-max(dot(m,v),0.),5.);vec3 r=hon*(uSunC*max(uSun.y,0.)*mix(.55,1.,s)+uSky);
+  r=mix(r,mix(uFog*1.05,uSky*1.15,.55),clamp(.03+fr*.62,0.,.50));r+=uSunC*pow(max(dot(m,normalize(uSun+v)),0.),mix(90.,320.,le))*mix(.05,.26,le)*mix(.45,1.,mar)*s;
+  r=mix(r,vec3(.86,.90,.90)*(uSunC*.50*mix(.6,1.,s)+uSky*.8),es*.85);O=vec4(fin(r,vW),1.);return;}
 #endif
  vec3 r=lit(c,n,vW,vS,t.w,ao);
 #ifdef ALFA
@@ -163,7 +179,7 @@ void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
 #endif
 }`;
 const GVS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uSM;out vec3 vW,vN;out vec4 vS;void main(){vW=aP;vN=aN;vS=uSM*vec4(aP+vec3(0,.05,0),1.);gl_Position=uVP*vec4(aP,1.);}`;
-const GFS=`in vec3 vW,vN;in vec4 vS;uniform sampler2D uMk,uDc;uniform float uWs;uniform vec2 uOf;`+LIT+`
+const GFS=`in vec3 vW,vN;in vec4 vS;uniform sampler2D uMk,uDc;uniform float uWs,uAr;uniform vec2 uOf;`+LIT+`
 void main(){vec2 p=vW.xz,q=(p-uOf)/uWs+.5;vec3 N=normalize(vN);float cu=(1.-N.y)*1.5;vec2 u=p*.21,v=mat2(.8,.6,-.6,.8)*p*.047;
  vec3 c;
 #ifdef FLU
@@ -179,6 +195,7 @@ void main(){vec2 p=vW.xz,q=(p-uOf)/uWs+.5;vec3 N=normalize(vN);float cu=(1.-N.y)
  float fd=smoothstep(.34,.66,m.g+cu+(d.a-.5)*.8+(big-.5)*.7+.10),fk=smoothstep(.44,.56,m.r+(k.a-.5)*.10),fh=smoothstep(.46,.54,m.b);
  c=mix(cg,mix(vec3(dot(d.rgb,vec3(.4,.4,.2))),d.rgb,.82)*(.54+.26*b2),fd);c=mix(c,h.rgb*vec3(.43,.41,.38),fh);c=mix(c,k.rgb*(.80+.3*b2),fk);
 #endif
+ /* playa: arena clara en lo bajo, mojada junto al agua */if(uAr>.5){float ar=smoothstep(.95,.30,vW.y)*smoothstep(.30,.62,m.g+(big-.5)*.5);vec3 sa=mix(vec3(.50,.42,.29),vec3(.60,.52,.38),big)*(.92+.16*texture(uA,vec3(u*1.7,9.)).a);sa=mix(sa,sa*vec3(.52,.50,.48),smoothstep(.34,.10,vW.y));c=mix(c,sa,ar);}
  vec4 dc=texture(uDc,q);c=mix(c,dc.rgb,dc.a*mix(1.,.9,step(.35,dc.r)));
 #ifndef FLU
  vec3 n=mix(mix(texture(uN,vec3(u,8.)).xyz,texture(uN,vec3(u*.75,9.)).xyz,fd),texture(uN,vec3(p*.27,19.)).xyz,fh);n=mix(n,texture(uN,vec3(p*.12,10.)).xyz,fk)*2.-1.;N=normalize(N*n.z*1.3+vec3(n.x,0,n.y));
@@ -330,7 +347,7 @@ function render(scn,time){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tN);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.st);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.st2);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,scn.mk);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,scn.dc);gl.activeTexture(gl.TEXTURE5);
   planes(G.vp);gl.useProgram(P.p);commonU(P.u,scn);gl.uniform1f(P.u.uT,time);n+=drawItems(scn,P.u,0,time);dibujaBichos(scn,P.u,0);dibujaEsp(scn,time);dibujaHojas(scn,0,time);pePasa(scn,0);gl.useProgram(PE1.p);commonU(PE1.u,scn);dibujaArmas(scn,PE1.u,0);dibujaVehi(scn,PE1.u,0);
-  gl.useProgram(PG.p);commonU(PG.u,scn);gl.uniform1i(PG.u.uMk,3);gl.uniform1i(PG.u.uDc,4);gl.uniform1f(PG.u.uWs,scn.ws);gl.uniform2f(PG.u.uOf,0,0);if(scn.mundo)trazaMundo(PG.u,scn);else traza(scn.ground);
+  gl.useProgram(PG.p);commonU(PG.u,scn);gl.uniform1i(PG.u.uMk,3);gl.uniform1i(PG.u.uDc,4);gl.uniform1f(PG.u.uWs,scn.ws);gl.uniform2f(PG.u.uOf,0,0);gl.uniform1f(PG.u.uAr,0);if(scn.mundo)trazaMundo(PG.u,scn);else traza(scn.ground);
   if(G.cielo){const u=PK.u;gl.useProgram(PK.p);commonU(u,scn);gl.uniform3fv(u.uR,CR);gl.uniform3fv(u.uU,CU);gl.uniform3fv(u.uF,G.fw);gl.uniform2fv(u.uTa,G.ta);gl.uniform1f(u.uT,time);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.tC);gl.uniform1i(u.uCi,6);gl.activeTexture(gl.TEXTURE5);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.bindVertexArray(G.nva);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.depthFunc(gl.LESS)} // el cielo va al final: solo pinta donde no hay nada delante
   gl.useProgram(P.p);dibujaTapan(P.u);peTapan(scn);dibujaPerros(scn,0,1);dibujaAspas(scn);
   // partículas

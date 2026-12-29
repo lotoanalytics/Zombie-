@@ -34,7 +34,7 @@ with sync_playwright() as p:
         a=E(f"mando.corre=mando.auto=mando.ag=mando.ac=mando.apunta=0;return mando.{k}");toca(s);ve(n+' con la palanca apretada',E(f"return mando.{k}")==1);
     E("mando.corre=mando.auto=mando.ag=mando.ac=mando.apunta=0;botones();pa(40)")
     toca('#bCor');E("pa(30)");v=E("return P1.vel");ve('Sigue corriendo',v>5.5,round(v,1))
-    toca('#bSal');m=E("let m=0,q=99;for(let i=0;i<24;i++){pa(1);m=Math.max(m,P1.y);q=Math.min(q,P1.vel)}return [m,q]");ve('Salta corriendo sin frenarse',m[0]>.7 and m[1]>5,[round(x,2) for x in m]);E("pa(30)")
+    E("P1.z-=30;pa(12)");toca('#bSal');m=E("let m=0,q=99;for(let i=0;i<24;i++){pa(1);m=Math.max(m,P1.y);q=Math.min(q,P1.vel)}return [m,q]");ve('Salta corriendo sin frenarse',m[0]>.7 and m[1]>5,[round(x,2) for x in m]);E("pa(30)")
     a=E("return S.eq");toca('#bArm');ve('Cambiar de arma',E("return S.eq")!=a)
     E("pa(50);P1.bal[S.eq]=3");toca('#bRec');ve('Recargar',E("return P1.rec")>0);E("pa(200)")
     T('touchEnd',[]);E("mando.corre=mando.auto=0;botones();pa(40)")
