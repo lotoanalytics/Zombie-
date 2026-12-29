@@ -4,7 +4,7 @@
    en un lugar -> mata n (de tipo t) · busca n (qué) · llega (sitio) · habla (persona) · rescata (persona) · jefe (nombre) · aguanta s segundos */
 const PER={ // nombre, edad, oficio, edificio que trae, aspecto, frase suelta
   radio:{n:'Voz en la radio',e:'?',o:'Desconocida',l:{}},
-  chelo:{n:'Don Chelo Marte',e:71,o:'Agricultor',b:'huerto',l:{piel:3,gorro:1,gorC:'#c9b36a',barba:1,pcol:4,ropa:3},d:'La tierra no sabe de fiebre, muchacho. Tú le echas agua y ella cumple.',h:'Perdió el conuco en Baní y caminó once días con una funda de semillas en la espalda.'},
+  chelo:{n:'Don Chelo Marte',e:71,o:'Agricultor',b:'huerto',l:{tr:'h_81',piel:3,acc:['paja:#8f7a4c'],barba:1,pcol:4,ropa:3},d:'La tierra no sabe de fiebre, muchacho. Tú le echas agua y ella cumple.',h:'Perdió el conuco en Baní y caminó once días con una funda de semillas en la espalda.'},
   mona:{n:'Ramona "Mona" Peguero',e:44,o:'Albañil',b:'almacen',l:{cuerpo:1,piel:4,gorro:2,gorC:'#e0ab42',ropa:1},d:'Pared torcida no aguanta zombi derecho. Pásame el nivel.',h:'Levantó torres en la capital. Hoy levanta murallas con lo que quedó de ellas.'},
   yunior:{n:'Yunior Batista',e:26,o:'Carpintero',b:'aserradero',l:{piel:2,gorro:3,gorC:'#4d5a3c',ropa:4},d:'Yo aprendí a cortar pino antes que a leer. Y leo bien, ¿eh?',h:'Creció solo en el Bosque de los Pinos desde los once años.'},
   nairobi:{n:'Teniente Nairobi Cuevas',e:36,o:'Vigía',b:'torre',l:{cuerpo:1,piel:5,gorro:1,gorC:'#4c553b',chaleco:1,ropa:6},d:'Uno duerme, dos vigilan. Esa es la regla.',h:'Era cadete cuando cayó el país. Nunca le dieron de baja, así que sigue de servicio.'},

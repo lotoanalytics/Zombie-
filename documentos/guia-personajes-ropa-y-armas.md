@@ -13,6 +13,8 @@ El juego está en https://claude.ai/artifact/Efy8hRbMeSTyDFhJopC2XC
 | Mujer | Ropa común, las mismas opciones | Hecho |
 | Mujer | Militar completo | Falta: necesita su propia imagen sobre el maniquí de mujer |
 
+| 81. Don Chelo Marte (granjero, hombre) | Overol con parches, camisa de cuadros, cinturón, bolso, soga, pañuelo y botas | Hecho (28 dic 2026) |
+
 La ropa nueva siempre se suma. No se borra la anterior.
 
 ## 2. Cómo pedir ropa nueva
@@ -43,6 +45,10 @@ El principio es el del dominó: la silueta de la imagen da la forma, el borde se
 7. **Pintura.** Cada punto toma la vista que lo mira de frente y se mezcla con la de lado. En mangas y piernas el dibujo se reparte alrededor para que no salga estirado.
 8. **Huesos.** La tela copia los del cuerpo que tapa. El chaleco y la mochila van pegados al pecho, la pistolera al muslo y las rodilleras mitad al muslo y mitad a la pierna.
 9. **Piel.** Bajo un traje completo solo se dibujan cara, cuello y manos, para que el cuerpo no se asome.
+
+### Ropa civil en un solo paso
+
+`python3 fuente/ropa-y-armas/ropa.py fichas/NN-nombre.json publico/p` hace la ropa completa, zapatos incluidos, desde la lámina guardada en `laminas/`. La ficha solo dice lo que cuelga (bolsos, sogas, pañuelos), qué zonas no cuentan para medir la tela y qué limpiar del costado derecho. Después se suma a `VESTUARIO` en `2b-persona.js` y al personaje con `tr:'h_NN'`. Cada ropa se baja solo cuando el personaje aparece.
 
 ### Lo que aprendimos
 
