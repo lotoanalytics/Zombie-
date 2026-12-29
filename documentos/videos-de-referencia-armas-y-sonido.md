@@ -34,6 +34,12 @@ Este repositorio es público, por eso aquí están las medidas y no los videos (
 - Pistola y subfusil no tienen lente. Números de daño amarillos y sello de baja arriba al centro.
 - En el nuestro: `ponIman`, `pasoIman`, `porLente`, `pintaLente`, `reticula`. El diseño de los lentes es propio.
 
+## Aspecto de miras y botones (pedido del dueño, 28 dic: «parecen juguetes»)
+- Las miras son piezas 3D propias pintadas con luz: `fuente/arte/miras.py` hace `publico/p/mira_1.webp` y `mira_2.webp`. El retículo fino lo traza `pintaLente` y el punto encendido `reticula`.
+- Los iconos de correr, saltar, agacharse, acostarse y las seis armas son siluetas sacadas del propio personaje y de nuestras armas (`fuente/arte/iconos.py`, `4c-siluetas.js`). Nada de muñequitos de palitos.
+- El botón de disparar lleva el cargador alrededor: una rayita por bala y el número debajo. Blanco, naranja cuando queda un tercio y rojo casi vacío (`balasHud`).
+- Las señales del mapa no se dibujan encima del lente.
+
 ## Disparar en movimiento (302 en 7,2 s, 13,2 s, 15,7 s y 18,2 s)
 - Apretar corriendo: se voltea en 0,08 s y el primer tiro sale en unos 0,25 s.
 - Soltar moviéndose: a los 0,04 s ya baja el arma y **a los 0,15 s va corriendo** hacia donde diga la palanca. Nunca se queda apuntando.
