@@ -139,4 +139,4 @@ nc('oxido','Fuerte Óxido',50,'saq','Refinería, tanques y fuego. Manda Don Óxi
 nc('trono','El Trono',54,'saq','La capital de los Saqueadores. Manda El Barón.','#a3271c');
 const iZ=id=>ZONAS.findIndex(z=>z.id===id);
 function hacerLugar(zi){const q=ZONAS[zi];VEJ=q.ciu==='sob'?0:1;try{return hacerLugar1(zi)}finally{VEJ=0}}
-function hacerLugar1(zi){const q=ZONAS[zi],U=obra({ws:q.lim>80?236:200,lim:q.lim,sd:900+zi*131});U.E.zi=zi;U.jeep=(x,z)=>{U.T.at(x,z,PI,VH.jeep);for(const k of[-1.2,0,1.2])redondo(U.E,x,z+k,1.05);U.res.push([x,z,6,8]);U.E.salida={x,z};U.E.ini={x:x-3.6,z:z-1,ry:PI};U.E.lights.push({x,y:1.3,z:z-4,r:12,c:[2.2,1.8,1.2],nh:1})};LUG[q.id==='puerto2'?'puerto':q.id](U);if(q.ciu)U.nb=null;return U.fin()}
+function hacerLugar1(zi){const q=ZONAS[zi],U=obra({ws:q.lim>80?236:200,lim:q.lim,sd:900+zi*131});U.E.zi=zi;U.jeep=(x,z)=>{ponJeep(U.E,x,z,PI);U.res.push([x,z,6,8]);U.E.salida={x,z};U.E.ini={x:x-3.6,z:z-1,ry:PI};U.E.lights.push({x,y:1.3,z:z-4,r:12,c:[2.2,1.8,1.2],nh:1})};LUG[q.id==='puerto2'?'puerto':q.id](U);if(q.ciu)U.nb=null;return U.fin()}

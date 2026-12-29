@@ -60,3 +60,13 @@ Regla: nadie camina al azar ni se pega de las paredes. Todo va por la red de cal
 - En las ciudades de Sobrevivientes usan la ropa 202. En las de Saqueadores hacen lo mismo con la ropa 201.
 
 Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiendo quién se pega o se traba.
+
+## El jeep y la carretera a Santo Domingo (29 dic 2026)
+
+- **Campamento aparte:** es el comienzo. Se sube al jeep, se sale por el portón (se corre solo) y al llegar al final de la calle la imagen se apaga, el juego carga y se aparece en Santo Domingo.
+- **Jeep:** `fuente/juego/4d-jeep.js`. Palanca arriba acelera, abajo frena y da reversa, a los lados dobla. Máximo 45 km/h en carretera y unos 27 en el monte: el dueño lo quiere más lento que la referencia (allá marca de 86 a 139). Botones Manejar, Bajarse y corneta. Atropella zombis. Hay jeep manejable en el campamento, El Barrio y las demás zonas de peligro.
+- **Afueras de El Barrio:** `fuente/juego/3h-afueras.js`. Terreno con lomas, tres carreteras, 11 ruinas, monte y provisiones. El Barrio está dentro del mismo terreno, sin cortes. Las salidas a La Autopista y a Villa Ámbar tienen un muro hasta que se construyan.
+- **Para añadir otro lugar:** se agrega en `AFU` su caja, sus carreteras (en metros desde el centro del lugar) y sus ruinas. El piso del lugar es plano hasta 75 m del centro.
+- **Para que no pese:** solo se dibuja lo que la cámara ve; las hierbas se ven hasta 78 m; los carros botados cambian a una versión liviana a los 95 m; la niebla tapa el final.
+- Motor y corneta: hechos aquí en `fuente/sonidos/arma_sonidos.py`.
+- Se revisa con `fuente/pruebas/jeep.py`.

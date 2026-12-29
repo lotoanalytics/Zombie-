@@ -50,14 +50,14 @@ const mezC=(c,k)=>hex(c).map(v=>v*k);
 
 /* ---------- fondo: laderas de tierra y grama que suben a riscos, y montes más lejos. mar = lado del sur abierto al agua ---------- */
 const lejosC={};const lejosM=E=>{const k=E.lim+'_'+(E.mar?1:0);return lejosC[k]||(lejosC[k]=mallaLejos(E.lim,E.mar))};
-function mallaLejos(lim,mar){const B=new MB(),r=B.rnd=RNG(44);
+function mallaLejos(lim,mar,solo){const B=new MB(),r=B.rnd=RNG(44);
   const ru=(f,s)=>{const q=RNG(s),v=Array.from({length:f},()=>q()*2-1);return t=>{t=((t%1)+1)%1*f;const i=t|0,u=t-i,k=u*u*(3-2*u);return v[i]*(1-k)+v[(i+1)%f]*k}},n1=ru(9,3),n2=ru(23,8),n3=ru(61,5),n4=ru(37,12),
   anillo=(R0,filas,H,A,esq)=>{const G=[];for(let i=0;i<=A;i++){const u=i%A/A,a=u*TAU,s=Math.sin(a),c=Math.cos(a),e=esq?1/Math.pow(Math.pow(Math.abs(s),7)+Math.pow(Math.abs(c),7),1/7):1,rb=R0*e,paso=Math.min(Math.abs(s),Math.abs(c))*rb,ab=esq?sst(7,22,paso):1,sur=mar?1-sst(.12,.42,c):1,h=H(u)*(.16+.84*ab)*sur;G.push(filas.map(([d,k,on,sa],j)=>{const D=rb+d+on*(n2(u+j*.031)*.6+n3(u+j*.17)*.4),y=k<0?-.4:h*k*(1+.10*n3(u*1.0+j*.29))+(k>0?n4(u+j*.4)*1.1*Math.min(1,k*3)*sur:0);return[s*D,Math.max(k<0?-.4:-.2,y),c*D,sa]}))}
     const N=(i,j)=>{const g=G,a=g[(i+1)%A][j],b=g[(i-1+A)%A][j],c=g[i%A][Math.min(filas.length-1,j+1)],d=g[i%A][Math.max(0,j-1)],u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];return n[1]<0?n.map(q=>-q):n};
     for(let i=0;i<A;i++)for(let j=0;j<filas.length-1;j++){const q=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]],P=q.map(([a,b])=>G[a][b]);for(const k of[0,1,2,0,2,3]){const p=P[k],n=N(q[k][0]%A,q[k][1]),g=.92+.12*n4(q[k][0]/A+j*.2);B.vt(p[0],p[1],p[2],n[0],n[1],n[2],[g*1.02,g*.93,g*.86],q[k][0]/A*R0*TAU*.024,(p[1]+j*2)*.034,L.roca,0)}}return G};
-  const g=anillo(lim+17,[[0,-1,0],[7,.04,2],[15,.12,4],[20,.20,6],[22,.46,5],[27,.52,7],[29,.80,6],[33,.86,7],[35,1.04,6],[44,1.10,8],[80,1.06,12],[130,.9,14]],u=>40+15*n1(u)+8*n2(u*1.3),132,1);
+  const g=solo?0:anillo(lim+17,[[0,-1,0],[7,.04,2],[15,.12,4],[20,.20,6],[22,.46,5],[27,.52,7],[29,.80,6],[33,.86,7],[35,1.04,6],[44,1.10,8],[80,1.06,12],[130,.9,14]],u=>40+15*n1(u)+8*n2(u*1.3),132,1);
   anillo(lim+250,[[0,.0,10],[40,.45,18],[70,.8,20],[95,1,20],[160,.7,20]],u=>74+38*n1(u*1+.3)+20*n2(u),64,0);
   if(mar)B.quad([[-700,.06,700],[700,.06,700],[700,.06,lim+5],[-700,.06,lim+5]],'#2c7f93',L.liso,[[0,0],[40,0],[40,20],[0,20]],{ex:5});
   // árboles en las laderas y arriba de los riscos
-  for(let i=0;i<150;i++){const a=r.i(0,131),j=r()<.66?r.i(0,2):r.i(9,10),p=g[a][j],q=g[a][j+1],t=r(),u=g[(a+1)%132][j],s=r();const x=lerp(lerp(p[0],q[0],t),u[0],s*.5),y=lerp(lerp(p[1],q[1],t),u[1],s*.5)-.3,z=lerp(lerp(p[2],q[2],t),u[2],s*.5);if(mar&&z>lim)continue;if(Math.min(Math.abs(x),Math.abs(z))<11)continue;B.push(0,y,0);const k=r();k<.34?V.palma(B,x,z,r.r(8,12)):k<.8?V.frondoso(B,x,z,r.r(7,12)):V.mata(B,x,z,r.r(1.6,3));B.pop()}
+  if(g)for(let i=0;i<150;i++){const a=r.i(0,131),j=r()<.66?r.i(0,2):r.i(9,10),p=g[a][j],q=g[a][j+1],t=r(),u=g[(a+1)%132][j],s=r();const x=lerp(lerp(p[0],q[0],t),u[0],s*.5),y=lerp(lerp(p[1],q[1],t),u[1],s*.5)-.3,z=lerp(lerp(p[2],q[2],t),u[2],s*.5);if(mar&&z>lim)continue;if(Math.min(Math.abs(x),Math.abs(z))<11)continue;B.push(0,y,0);const k=r();k<.34?V.palma(B,x,z,r.r(8,12)):k<.8?V.frondoso(B,x,z,r.r(7,12)):V.mata(B,x,z,r.r(1.6,3));B.pop()}
   return mesh(B)}

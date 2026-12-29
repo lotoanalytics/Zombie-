@@ -1,7 +1,8 @@
 /* ===== 3. MUNDO: escenas, choques, campamento y zonas para saquear ===== */
 class Trozos{ // junta todo lo fijo en mallas por sector
   constructor(sz=26){this.sz=sz;this.m=new Map();this.rnd=RNG(5)}
-  at(x,z,ry,fn,a,b){const k=Math.floor(x/this.sz)+','+Math.floor(z/this.sz);let B=this.m.get(k);if(!B){B=new MB();B.rnd=this.rnd;this.m.set(k,B)}B.push(x,0,z,ry||0);fn(B,a,b);B.pop();return this}
+  at(x,z,ry,fn,a,b){const k=Math.floor(x/this.sz)+','+Math.floor(z/this.sz);let B=this.m.get(k);if(!B){B=new MB();B.rnd=this.rnd;this.m.set(k,B)}B.push(x,this.piso?this.piso(x,z):0,z,ry||0);fn(B,a,b);B.pop();return this}
+  crudo(x,z,fn){const k=Math.floor(x/this.sz)+','+Math.floor(z/this.sz);let B=this.m.get(k);if(!B){B=new MB();B.rnd=this.rnd;this.m.set(k,B)}fn(B)}
   /* mapa de alturas cada 25 cm: A = lo que está bajo (escalones, aceras, muelles), C = lo más alto. Con esto nadie se hunde */
   altura(lim){const n=Math.ceil((lim+18)*8),o=-n/8,A=new Float32Array(n*n),C=new Float32Array(n*n);for(const B of this.m.values()){const v=B.v;for(let i=0;i<v.length;i+=39){if(v[i+12]===5)continue;const x0=v[i],y0=v[i+1],z0=v[i+2],x1=v[i+13],y1=v[i+14],z1=v[i+15],x2=v[i+26],y2=v[i+27],z2=v[i+28];if(Math.max(y0,y1,y2)<.03)continue;const ux=x1-x0,uz=z1-z0,vx=x2-x0,vz=z2-z0,D=ux*vz-uz*vx;if(Math.abs(D)<.003)continue;const uy=y1-y0,vy=y2-y0,ny=-D,nx=uy*vz-uz*vy,nz=ux*vy-uy*vx;if(ny<=0||ny/hyp(nx,ny,nz)<.62)continue;
       const a=Math.max(0,Math.floor((Math.min(x0,x1,x2)-o)*4-.3)),b=Math.min(n-1,Math.ceil((Math.max(x0,x1,x2)-o)*4+.3)),c=Math.max(0,Math.floor((Math.min(z0,z1,z2)-o)*4-.3)),d=Math.min(n-1,Math.ceil((Math.max(z0,z1,z2)-o)*4+.3)),e=.07*(Math.abs(ux)+Math.abs(uz)+Math.abs(vx)+Math.abs(vz))/Math.abs(D)*.5;
@@ -9,8 +10,8 @@ class Trozos{ // junta todo lo fijo en mallas por sector
   fin(){return[...this.m.values()].map(b=>({m:mesh(b),x:0,z:0,fijo:1}))}
 }
 class Suelo{ // pinta la máscara del terreno y las marcas
-  constructor(ws){this.ws=ws;this.a=document.createElement('canvas');this.a.width=this.a.height=1024;this.b=document.createElement('canvas');this.b.width=this.b.height=2048;this.m=this.a.getContext('2d');this.d=this.b.getContext('2d');
-    this.m.fillStyle='#000';this.m.fillRect(0,0,1024,1024);for(const[c,n]of[[this.m,1024],[this.d,2048]]){c.setTransform(n/ws,0,0,n/ws,n/2,n/2)}this.m.globalCompositeOperation='lighter';this.roads=[];this.blq=[];this.cal=[]}
+  constructor(ws,me=1){this.ws=ws;this.a=document.createElement('canvas');this.a.width=this.a.height=1024;this.b=document.createElement('canvas');this.b.width=this.b.height=2048/me;this.m=this.a.getContext('2d');this.d=this.b.getContext('2d');
+    this.m.fillStyle='#000';this.m.fillRect(0,0,1024,1024);for(const[c,n]of[[this.m,1024],[this.d,2048/me]]){c.setTransform(n/ws,0,0,n/ws,n/2,n/2)}this.m.globalCompositeOperation='lighter';this.roads=[];this.blq=[];this.cal=[]}
   via(x,z,w,d,lin=1){const an=Math.min(w,d);if(lin&&an<=17&&!this.sinAcera){const e=2.3,h=w>d;this.m.fillStyle='#00f';this.m.fillRect(x-w/2-(h?0:e),z-d/2-(h?e:0),w+(h?0:2*e),d+(h?2*e:0));this.cal.push([x,z,w,d])}this.m.fillStyle='#f00';this.m.fillRect(x-w/2,z-d/2,w,d);this.roads.push([x,z,w,d]);if(!lin)return;const c=this.d,h=w>d,l=h?w:d,a=h?d:w;c.save();c.translate(x,z);if(!h)c.rotate(PI/2);c.fillStyle='rgba(225,215,185,.75)';for(let i=-l/2+1;i<l/2-1;i+=3.4)c.fillRect(i,-.07,1.7,.14);c.fillStyle='rgba(215,212,200,.6)';c.fillRect(-l/2,-a/2+.35,l,.11);c.fillRect(-l/2,a/2-.46,l,.11);c.restore()}
   mancha(x,z,r,ch='g',a=1){const g=this.m.createRadialGradient(x,z,0,x,z,r),k={r:'255,0,0',g:'0,255,0',b:'0,0,255'}[ch];g.addColorStop(0,`rgba(${k},${a})`);g.addColorStop(.55,`rgba(${k},${a*.7})`);g.addColorStop(1,`rgba(${k},0)`);this.m.fillStyle=g;this.m.fillRect(x-r,z-r,2*r,2*r)}
   losa(x,z,w,d){this.m.fillStyle='#00f';this.m.fillRect(x-w/2,z-d/2,w,d)}
@@ -28,7 +29,7 @@ const esc=()=>({casas:[],items:[],chars:[],lights:[],col:[],loot:[],lim:60});
 const caja=(E,x,z,w,d,o={})=>{const c=Object.assign({x,z,hx:w/2,hz:d/2,alto:1},o);E.col.push(c);return c};
 const redondo=(E,x,z,r,o={})=>{const c=Object.assign({x,z,r},o);E.col.push(c);return c};
 /* reparte los choques en cuadros de 6 m: cada quien revisa solo lo que tiene al lado y no todo el lugar */
-const rejilla=E=>{const R=E._re;if(R&&R.col===E.col&&R.n===E.col.length)return R;const N=60,g=Array.from({length:N*N},()=>null),V=[],q=E._re={col:E.col,n:E.col.length,N,g,muros:E.col.filter(c=>c.alto&&!c.r),nada:V},k=v=>clamp(Math.floor(v/6)+N/2,0,N-1);for(const c of E.col){const hx=(c.r||c.hx)+1.5,hz=(c.r||c.hz)+1.5;for(let j=k(c.z-hz);j<=k(c.z+hz);j++)for(let i=k(c.x-hx);i<=k(c.x+hx);i++)(g[j*N+i]||(g[j*N+i]=[])).push(c)}return q};
+const rejilla=E=>{const R=E._re;if(R&&R.col===E.col&&R.n===E.col.length)return R;const N=E.ex?160:60,g=Array.from({length:N*N},()=>null),V=[],q=E._re={col:E.col,n:E.col.length,N,g,muros:E.col.filter(c=>c.alto&&!c.r),nada:V},k=v=>clamp(Math.floor(v/6)+N/2,0,N-1);for(const c of E.col){const hx=(c.r||c.hx)+1.5,hz=(c.r||c.hz)+1.5;for(let j=k(c.z-hz);j<=k(c.z+hz);j++)for(let i=k(c.x-hx);i<=k(c.x+hx);i++)(g[j*N+i]||(g[j*N+i]=[])).push(c)}return q};
 const cercanos=(E,x,z)=>{const R=rejilla(E),N=R.N;return R.g[clamp(Math.floor(z/6)+N/2,0,N-1)*N+clamp(Math.floor(x/6)+N/2,0,N-1)]||R.nada};
 function choca(E,e,r){ // empuja al personaje fuera de las cosas sólidas
   let gate=null;for(const c of cercanos(E,e.x,e.z)){if(c.off||c.bajo&&(e.y>.45||(e.y||0)+(e.base||0)-(c.y0||0)>.56)||c.si&&!c.si(e))continue;if(c.y1!=null){const y=(e.base||0)+(e.y||0);if(y>=c.y1-.25||y<c.y0-.9)continue}const dx=e.x-c.x,dz=e.z-c.z;if(c.r){const q=c.r+r;if(Math.abs(dx)<q&&Math.abs(dz)<q){const l=hyp(dx,dz);if(l<q&&l>1e-4){e.x=c.x+dx/l*q;e.z=c.z+dz/l*q}}}
@@ -38,12 +39,12 @@ function libreTiro(E,x0,z0,x1,z1,ya=1.3,yb=ya){const dx=x1-x0,dz=z1-z0;for(const
 
 /* altura del piso en un punto. y = a qué altura está quien pregunta: solo sube escalones, no techos */
 const enAgua=(E,x,z)=>(E.agua||[]).some(q=>q.r?hyp(x-q.x,z-q.z)<q.r:Math.abs(x-q.x)<q.hx&&Math.abs(z-q.z)<q.hz);
-function pisoMapa(E,x,z,y,al=.62){const H=E.alt;let a=0,c=0;if(H){const i=Math.floor((x-H.o)*4),j=Math.floor((z-H.o)*4);if(i>=0&&j>=0&&i<H.n&&j<H.n){const q=j*H.n+i;a=H.A[q];c=H.C[q]}}if(c>0&&c<=y+al)return c;const w=E.agua&&enAgua(E,x,z);if(a>(w?.2:.02)&&a<=y+(y<-.5?1.95:al))return a;return w?-1.32:0}
+function pisoMapa(E,x,z,y,al=.62){if(E.mundo&&(Math.abs(x)>75||Math.abs(z)>75))return E.mundo.piso(x,z);const H=E.alt;let a=0,c=0;if(H){const i=Math.floor((x-H.o)*4),j=Math.floor((z-H.o)*4);if(i>=0&&j>=0&&i<H.n&&j<H.n){const q=j*H.n+i;a=H.A[q];c=H.C[q]}}if(c>0&&c<=y+al)return c;const w=E.agua&&enAgua(E,x,z);if(a>(w?.2:.02)&&a<=y+(y<-.5?1.95:al))return a;return w?-1.32:0}
 /* campo de flujo para que los zombis rodeen las paredes */
 const FX=210;let FN=130,F0=-65;const flow={d:new Uint16Array(FX*FX),b:new Uint8Array(FX*FX),q:new Int32Array(FX*FX)};
 function mapaChoque(E){F0=E.lim>66?-Math.ceil(E.lim+7):-65;FN=-2*F0;flow.b.fill(0);for(const c of E.col){if(c.gate||c.off||c.y0>1)continue;const hx=(c.r||c.hx)+.42,hz=(c.r||c.hz)+.42;for(let i=Math.max(0,Math.ceil(c.x-hx-F0-.5));i<=Math.min(FN-1,Math.floor(c.x+hx-F0-.5));i++)for(let j=Math.max(0,Math.ceil(c.z-hz-F0-.5));j<=Math.min(FN-1,Math.floor(c.z+hz-F0-.5));j++)flow.b[j*FN+i]=1}}
 function flujo(x,z){const{d,b,q}=flow;d.fill(65535,0,FN*FN);const s=clamp(Math.floor(z-F0),1,FN-2)*FN+clamp(Math.floor(x-F0),1,FN-2);let h=0,t=0;d[s]=0;q[t++]=s;while(h<t){const c=q[h++],n=d[c]+1,x=c%FN;for(const k of[1,-1,FN,-FN]){const e=c+k;if(e<0||e>=FN*FN||(k===1&&x===FN-1)||(k===-1&&x===0))continue;if(d[e]>n&&!b[e]){d[e]=n;q[t++]=e}}}}
-function dirFlujo(x,z){const{d,b}=flow,i=Math.floor(x-F0),j=Math.floor(z-F0);if(i<1||j<1||i>=FN-1||j>=FN-1)return[-Math.sign(x)*(Math.abs(x)>Math.abs(z)?1:0),-Math.sign(z)*(Math.abs(z)>=Math.abs(x)?1:0)];let m=d[j*FN+i],bx=0,bz=0;if(m===65535)m=65534;
+function dirFlujo(x,z){if(E0&&E0.mundo&&(Math.max(Math.abs(x),Math.abs(z))>63||Math.max(Math.abs(P1.x),Math.abs(P1.z))>63)){const a=P1.x-x,b=P1.z-z,l=hyp(a,b)||1;return[a/l,b/l]}const{d,b}=flow,i=Math.floor(x-F0),j=Math.floor(z-F0);if(i<1||j<1||i>=FN-1||j>=FN-1)return[-Math.sign(x)*(Math.abs(x)>Math.abs(z)?1:0),-Math.sign(z)*(Math.abs(z)>=Math.abs(x)?1:0)];let m=d[j*FN+i],bx=0,bz=0;if(m===65535)m=65534;
   for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const e=(j+c)*FN+i+a;if(a&&c&&(b[j*FN+i+a]||b[(j+c)*FN+i]))continue;const v=d[e]+(a&&c?.1:0);if(v<m){m=v;bx=i+a+.5+F0-x;bz=j+c+.5+F0-z}}
   const l=hyp(bx,bz)||1;return[bx/l,bz/l]}
 
@@ -119,7 +120,7 @@ function rehacerMuro(){const E=camp,n=S.muro;freeMesh(E.muro.m);let B=new MB();m
 function rehacerCampo(){ // edificios -> dibujos, choques, luces
   const E=camp;E.items=E.items.filter(i=>i.fijo);E.items.push(E.muro);for(const g of E.gates)E.items.push(g.it);
   E.col=E.colFijo.slice();const w=(MUR-2.5)/1,h=w/2;for(const s of[1,-1])for(const k of[1,-1]){E.col.push({x:k*(2.5+h),z:s*MUR,hx:h,hz:.35},{x:s*MUR,z:k*(2.5+h),hx:.35,hz:h})}for(const k of[-1,1])E.col.push({x:k*4.9,z:MUR+.2,hx:1.45,hz:1.45});for(const g of E.gates)E.col.push(g.col);
-  E.lights=E.lucesMur.slice();for(const b of S.b){if(b.oculto)continue;const it=b._it||(Object.defineProperty(b,'_it',{value:{},writable:true,enumerable:false}),b._it);Object.assign(it,{m:mallaEd(b.t,b.l),x:b.x,z:b.z,ry:b.r*PI/2,b});E.items.push(it);const[a,c]=huella(b);if(b.t==='fogata')redondo(E,b.x,b.z,.95,{ed:b});else E.col.push({x:b.x,z:b.z,hx:a/2-.35,hz:c/2-.35,alto:!BD[b.t].deco,ed:b});lucesDe(b,E)}
+  E.lights=E.lucesMur.slice();quitaJeep(E);for(const b of S.b){if(b.oculto)continue;if(b.t==='jeep'&&!E.jeep){ponJeep(E,b.x,b.z,b.r*PI/2);continue}const it=b._it||(Object.defineProperty(b,'_it',{value:{},writable:true,enumerable:false}),b._it);Object.assign(it,{m:mallaEd(b.t,b.l),x:b.x,z:b.z,ry:b.r*PI/2,b});E.items.push(it);const[a,c]=huella(b);if(b.t==='fogata')redondo(E,b.x,b.z,.95,{ed:b});else E.col.push({x:b.x,z:b.z,hx:a/2-.35,hz:c/2-.35,alto:!BD[b.t].deco,ed:b});lucesDe(b,E)}if(!E.jeep)ponJeep(E,3.4,21,0);
   mapaChoque(E)}
 
 /* ----- edificios de la ciudad ----- */
@@ -153,7 +154,7 @@ const ZONAS=[
   {id:'puerto',n:'El Puerto',dif:4,req:3,t:'Contenedores repletos de material, vigilados por un Bruto.',da:['metal','madera','monedas'],col:'#a4452f'}
 ];
 let zona;
-function hacerZona(zi,int){if(zi>3)return hacerLugar(zi);VEJ=1;try{return hacerZona1(zi,int)}finally{VEJ=0}}
+function hacerZona(zi,int){if(zi>3)return hacerLugar(zi);VEJ=1;try{const E=hacerZona1(zi,int);if(AFU[ZONAS[zi].id])afueras(E,ZONAS[zi].id);return E}finally{VEJ=0}}
 function hacerZona1(zi,int){
   const Zo=ZONAS[zi],E=zona=esc(),r=RNG(4100+zi*977+(int||0)*13);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
@@ -183,11 +184,11 @@ function hacerZona1(zi,int){
   hierbas(T,S,zi===3?500:1900,64,(x,z)=>!enVia(S,x,z,-.25)&&!enBlq(S,x,z,.1),r);
   bordillos(T,S);calleVieja(T,S,r,60);
   // vehículo de salida
-  T.at(1.8,52,PI,VH.jeep);for(const k of[-1.2,0,1.2])redondo(E,1.8,52+k,1.05);E.salida={x:1.8,z:52};E.lights.push({x:1.8,y:1.3,z:48,r:12,c:[2.2,1.8,1.2],nh:1});
+  ponJeep(E,1.8,52,PI);E.salida={x:1.8,z:52};E.lights.push({x:1.8,y:1.3,z:48,r:12,c:[2.2,1.8,1.2],nh:1});
   E.loot=E.loot.filter(l=>{const mal=Math.abs(l.x)>58||Math.abs(l.z)>58||E.col.some(c=>!(Math.abs(c.x-l.x)<.01&&Math.abs(c.z-l.z)<.01)&&!c.casa&&(c.r?hyp(c.x-l.x,c.z-l.z)<c.r+.7:Math.abs(c.x-l.x)<c.hx+.5&&Math.abs(c.z-l.z)<c.hz+.5));if(mal){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return!mal});
   E.alt=T.altura(E.lim);E.items=E.items.concat(T.fin());Object.assign(E,S.fin());E.ground=groundM;mapaChoque(E);flujo(-1.6,50);
   // quita el botín al que no se puede llegar; si quedó muy poco, arma otra zona
   E.loot=E.loot.filter(l=>{let ok=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(alcanza(l.x+a,l.z+b))ok=true;if(!ok){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return ok});
   if(E.loot.length<12&&(int||0)<5){borrarZona();return hacerZona1(zi,(int||0)+1)}return E}
 const alcanza=(x,z)=>{const i=Math.floor(x-F0),j=Math.floor(z-F0);return i>=0&&j>=0&&i<FN&&j<FN&&flow.d[j*FN+i]<65535};
-function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);zona=null}
+function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);if(zona.mundo)borraMundo(zona.mundo);zona=null}

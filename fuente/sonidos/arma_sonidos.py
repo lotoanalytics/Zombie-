@@ -89,6 +89,27 @@ for d,f0,fi,v in[(.34,165,.75,AA),(.42,150,.65,OO)]:pon('queja',zom(d,f0,fi,.35,
 # explosión: cañonazo real a menos de media velocidad + trueno
 x=lee(M+'Nova/O_18.wav');t0=golpes(x)[0];s=corta(x,t0,1.0,.002,.5,.001);s=S.resample(sat(s,3),int(len(s)*2.4));n=len(s);tr=fil(rn.normal(size=n),110,'low');tr/=np.abs(tr).max();s=nor(s,1)+tr*.8*np.exp(-np.arange(n)/r/.55);pon('boom',sat(fil(onda(s,60,6,.8),6000,'low'),2.),1.)
 n=int(2.6*r);t=np.arange(n)/r;f=360+330*np.clip(np.sin(np.pi*t/2.6)*1.5,0,1);fa=2*np.pi*np.cumsum(f)/r;s=fil(np.tanh(2*np.sin(fa)),[300,2600],'band');s=s+.35*np.roll(s,int(.11*r))+.2*np.roll(s,int(.23*r));pon('alarma',s*np.minimum(1,t/.5)*np.minimum(1,(2.6-t)/.7),.42)
+# motor diésel de 4 cilindros (hecho aquí): cada explosión empuja el tubo de escape, y encima van el golpeteo y el aire. Da la vuelta sin costura
+def motor(exps,hz,sd):
+    g=np.random.default_rng(sd);n=int(round(exps/hz*r));x=np.zeros(n);cl=np.zeros(n);cil=[1.,.84,.95,.76]
+    for i in range(exps):
+        p=(i/hz+g.normal()*.0006)*r;a=cil[i%4]*(1+g.normal()*.07);q=int(p)%n;m=int(.011*r);e=np.sin(np.pi*np.arange(m)/m)**2*np.exp(-np.arange(m)/m*2.2);x[(q+np.arange(m))%n]+=a*e
+        m=int(.012*r);cl[(q+int(.0016*r)+np.arange(m))%n]+=a*(.6+.4*g.random())*g.normal(size=m)*np.exp(-np.arange(m)/r/.0022)
+    w3=lambda y,fn:fn(np.tile(y,3))[n:2*n]
+    def tubo(y):
+        o=np.zeros(len(y))
+        for fr,bw,k in[(58,26,1.),(112,34,.8),(188,50,.55),(327,80,.34),(540,130,.20),(860,220,.10)]:
+            q=np.exp(-np.pi*bw/r);o+=S.lfilter([1-q],[1,-2*q*np.cos(2*np.pi*fr/r),q*q],y)*k*(fr/60)**1.75
+        return o
+    b=w3(x-x.mean(),tubo);b/=np.abs(b).max();c=w3(cl,lambda y:fil(y,[900,3600],'band'));c/=np.abs(c).max();am=w3(x,lambda y:fil(y,30,'low'));am/=am.max();air=w3(g.normal(size=n),lambda y:fil(y,[160,1500],'band'));air/=np.abs(air).max()
+    y=np.tanh((b+.42*c+.22*air*(.35+.65*am))*1.7);y=w3(y,lambda y:fil(fil(y,[95,5600],'band'),150,'high'));y=np.tanh(y/np.abs(y).max()*1.6);k=int(.12*r);return np.concatenate([y[-k:],y,y[:k]])
+pon('motor',motor(96,44.,3),.62)
+# corneta de camión: dos membranas desafinadas con su boca de metal
+n=int(.62*r);t=np.arange(n)/r;y=np.zeros(n)
+for f0,k in((311,1.),(392,.85)):
+    fa=2*np.pi*np.cumsum(f0*(1-.05*np.exp(-t/.02))*(1+.0025*np.cumsum(rn.normal(size=n))/300))/r
+    y+=k*np.tanh(3.2*np.sin(fa)+1.1*np.sin(2*fa+.6))
+y+=.10*fil(rn.normal(size=n),[800,4000],'band');y=onda(onda(onda(fil(y,[220,5200],'band'),620,7,.8),1450,8,.9),2700,5,.9);e=np.minimum(1,t/.018)*np.minimum(1,(.62-t)/.07);y=y*e;y=y+.22*np.roll(y,int(.047*r))*(t>.047)+.12*np.roll(y,int(.103*r))*(t>.103);pon('bocina',sat(y,1.8),.7)
 # todo seguido en un solo archivo con una marca al principio para no depender del descompresor
 mar=np.zeros(int(.2*r));mar[int(.1*r):int(.1*r)+44]=.95;P=[mar];o=len(mar);I={}
 for k,l in SO.items():

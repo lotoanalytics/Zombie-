@@ -22,6 +22,6 @@ const SN={
   /* cambiar: roce de la correa al soltar y golpecito metálico al agarrar */
   cambia(k){suena('ropa',{v:.8});if(k==='pistola')suena('montap',{v:.5,d:.24});else{suena('segur',{v:.45,d:.30,ap:5000})}},mira(){suena('ropa',{v:.45,t:1.4})},
   paso(e,v,k){suena(k,e===P1?{v,t:rr(.94,1.06)}:{x:e.x,z:e.z,v,al:6})}};
-const suelo=e=>{if(e.dentro)return'tabla';if((e.base||0)>.12)return'paso';for(const[x,z,w,d]of E0.S.roads)if(Math.abs(e.x-x)<w/2&&Math.abs(e.z-z)<d/2)return'paso';return'hierba'};
+const suelo=e=>{if(e.dentro)return'tabla';if(E0.mundo&&Math.max(Math.abs(e.x),Math.abs(e.z))>75)return E0.mundo.via(e.x,e.z)[0]<4.3?'paso':'hierba';if((e.base||0)>.12)return'paso';for(const[x,z,w,d]of E0.S.roads)if(Math.abs(e.x-x)<w/2&&Math.abs(e.z-z)<d/2)return'paso';return'hierba'};
 /* un paso por cada pie que pisa, siguiendo la carrera de verdad */
 function pisadas(e,vel,v){const f=e._f??e.fase??0,b=Math.floor((f%TAU)/PI);if(e.pisa===b)return;e.pisa=b;if(vel<.6||e.y>.05)return;if(e.nada)return suena('polvo',{v:.2,ap:900});if(e.ac>.5)return suena('ropa',{v:.28,t:.8,min:.3});SN.paso(e,v*clamp(vel/6,.25,1)*(e.ag>.5?.5:1),suelo(e))}
