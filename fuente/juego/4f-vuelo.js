@@ -13,6 +13,21 @@ function aspas(h,w,da){const[a,b,c]=HE.EJE,[d,e,f]=HE.COL;M4.mul(GM,JM,M4.trs(TM
 /* girando rápido se ven como un disco: varias copias transparentes. Van después del cielo */
 function dibujaAspas(scn){if(!HE.m||!scn.hdec)return;for(const h of scn.hdec){if(h.oculto||!((h.gira||0)>.55)||(h.l??5)<5)continue;const w=VE.P.u;gl.useProgram(VE.P.p);commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,HE.t);gl.uniform3f(w.uCol,1,1,1);gl.uniform1f(w.uLuz,0);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uEs,4500);gl.uniform1f(w.uAl,.058);matHeli(h);
     gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(let i=0;i<18;i++)aspas(h,w,i*PI/2/18);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}}
+/* ---- aviones del aeropuerto: su diseño (fuente/vehiculos/avion.py), por partes para poder partir el estrellado. E.adec: {x,y,z,ry,pi,ro,p:[partes]} ---- */
+const AV={m:null,t:null,pide:0,ENTERO:['frente','atras','alaI','alaD','tren']};
+function pideAvion(){if(AV.pide)return;AV.pide=1;cargaVehi('avion',(m,t)=>{AV.m=m;AV.t=t;G.clave=''},()=>{AV.pide=0})}
+const enAvion=(q,lx,lz)=>{const s=Math.sin(q.ry),c=Math.cos(q.ry);return[q.x+c*lx+s*lz,q.z-s*lx+c*lz]};
+function choqueAvion(E,q,L){for(const[a,b,r]of L){const[x,z]=enAvion(q,a,b);redondo(E,x,z,r)}}
+function avionEn(E,x,z,ry){const q={x,y:0,z,ry,pi:0,ro:0,p:AV.ENTERO},L=[[0,14,1.1],[0,12.8,1.5]];for(let i=11.4;i>-12;i-=1.6)L.push([0,i,1.8]);for(const k of[-1,1])L.push([k*4.32,3.1,1],[k*4.32,1.7,1],[k*4.32,.4,.8],[k*2.6,1.6,.95],[k*2.6,0,.95],[k*2.6,-1.5,.95]);choqueAvion(E,q,L);(E.adec=E.adec||[]).push(q)}
+/* el estrellado: el frente con un ala, la cola tirada más atrás y la otra ala suelta */
+function avionRoto(E,x,z,ry){const f={x,y:-.86,z,ry,pi:.012,ro:.10,p:['frente','alaI','dentro'],cor:1},L=[[0,14,1.1],[0,12.8,1.5]];for(let i=11.4;i>-2.6;i-=1.6)L.push([0,i,1.8]);for(const v of[3.1,1.7,.4])L.push([4.32,v,1]);for(const v of[2,.4,-1.4])L.push([2.7,v,1]);for(const[a,b]of[[5.6,-.4],[7,-1.2],[8.4,-2.1],[9.8,-3]])L.push([a,b,.9]);choqueAvion(E,f,L);
+  const[cx,cz]=enAvion(f,-1.2,-5.2),c={x:cx,y:-.88,z:cz,ry:ry+.34,pi:-.02,ro:-.14,p:['atras','dentro'],cor:-1},Q=[];for(let i=-3.2;i>-15;i-=1.6)Q.push([0,i,1.8]);for(const i of[-14.6,-16])Q.push([1.7,i,.8],[-1.7,i,.8]);choqueAvion(E,c,Q);
+  const[ax,az]=enAvion(f,-6.5,1),w={x:ax,y:-.22,z:az,ry:ry-.75,pi:0,ro:-.055,p:['alaD']},W=[[-4.32,3.1,1],[-4.32,1.7,1],[-4.32,.4,.9]];for(const[a,b]of[[-1.7,2.6],[-1.7,.8],[-1.7,-1],[-3,-1],[-5.6,-.6],[-7,-1.4]])W.push([a,b,1]);choqueAvion(E,w,W);(E.adec=E.adec||[]).push(f,c,w)}
+/* para que el helicóptero no les pase por dentro */
+function altoAviones(E){const H=E.alt;for(const q of E.adec||[])for(let a=-11;a<=11;a+=.2)for(let b=-18;b<=15;b+=.2){const fu=Math.abs(a)<1.7&&!q.p.includes('alaD')|Math.abs(a)<1.7&&q.p.includes('frente'),al=b<4.1-(Math.abs(a)-1.7)*.79&&b>-2.8-Math.max(0,Math.abs(a)-4.5)*.31;if(!fu&&!al)continue;const[x,z]=enAvion(q,a,b),i=Math.floor((x-H.o)*4),j=Math.floor((z-H.o)*4);if(i<0||j<0||i>=H.n||j>=H.n)continue;const h=fu?(b<-12?8.6:4.35):3;if(h>H.C[j*H.n+i])H.C[j*H.n+i]=h}}
+function dibujaAvion(scn,sh,quieto){const L=scn.adec;if(!L||sh&&!quieto)return;if(!AV.m){pideAvion();return}
+  const l=L.filter(q=>vis(q.x,2.6,q.z,20)&&(sh||hyp(q.x-G.eye[0],q.z-G.eye[2])<460));if(!l.length)return;const p=sh?VE.S:VE.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,AV.t);gl.uniform3f(w.uCol,.94,.93,.92);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uLuz,0)}gl.uniform1f(w.uEs,1700);
+  gl.disable(gl.CULL_FACE);for(const q of l){gl.uniformMatrix4fv(w.uM,false,M4.trs(JM,q.x,q.y,q.z,q.ry,-q.pi,q.ro));for(const n of q.p)pieza(AV.m[n==='dentro'?(q.cor>0?'dentroA':'dentroB'):n])}gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}
 /* el helicóptero del campamento: el armazón es de antes; desde la segunda etapa ya es este */
 function heliCampo(){camp.hdec=[];for(const b of S.b)if(b.t==='helipuerto'&&!b.oculto&&b.l>1){const q=b.r*PI/2;camp.hdec.push({x:b.x-Math.sin(q)*.1*EB,y:.155*EB,z:b.z-Math.cos(q)*.1*EB,ry:q+.6,s:.62*EB,l:b.l})}G.clave=''}
 
