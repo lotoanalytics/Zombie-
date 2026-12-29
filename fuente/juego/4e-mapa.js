@@ -1,8 +1,7 @@
 /* ===== 4e. EL MAPA DEL MUNDO =====
    Pedido del dueño (29 dic 2026): un mapa de verdad que se acerca y se aleja, no una lista. Alejado se ve el país con su forma; acercado, Santo Domingo con sus lugares.
    Láminas: p/mapa_rd.webp (país) y p/mapa_sd.webp (Santo Domingo), hechas en fuente/arte/mapa. Todo en metros del mapa: x este, z sur, desde la esquina noroeste de Santo Domingo. */
-const SITIO={barrio:[320,770],autopista:[760,800],hospital:[1180,790],puerto:[800,1307],bosque:[690,480],universidad:[1590,740],base:[1990,700],aeropuerto:[2010,1050],bunker:[2390,640],fortaleza:[1270,440],colonial:[1160,1103],puerto2:[2380,1353],faro:[1640,1080],ambar:[400,1130],chatarra:[330,190],cuervo:[960,165],trono:[1640,175],oxido:[2280,200]};
-const SDW=2604,SDH=1674,PAIS=[(96-330)*31,(52-214)*31,476*31,328*31];/* el país en la misma medida: 1 punto de la silueta = 31 m */
+const PAIS=[(96-330)*31,(52-214)*31,476*31,328*31];/* el país en la misma medida: 1 punto de la silueta = 31 m */
 const mapa={on:0,x:0,z:0,k:.2,tx:0,tz:0,tk:.2,sel:-1,t:0,im:null};let mC,mX;
 function abreMundo(solo){mC=mC||$('mundo');mX=mX||mC.getContext('2d');if(!mapa.im){const v=window.VERSION_P?'?v='+window.VERSION_P:'',f=n=>{const i=new Image();i.src='p/'+n+'.webp'+v;return i};mapa.im=[f('mapa_rd'),f('mapa_sd')]}
   const era=mapa.on&&mapa.solo===!!solo;mapa.on=1;mapa.solo=!!solo;document.body.classList.add('mundo');document.body.classList.toggle('msolo',!!solo);$('mundoC').hidden=false;mide();if(era)return;mapa.sel=-1;fichaMapa();

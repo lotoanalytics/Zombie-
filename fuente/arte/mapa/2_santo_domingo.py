@@ -74,6 +74,9 @@ for _ in range(9000):
 for x,z,t in ru:
     i,b=random.choice(rec[:7] if z>380 else rec[7:]);c=IM[i].crop(b).rotate(random.choice((0,0,90,180)));n=int(t*k);c=c.resize((n,n),1);a=np.asarray(c).astype('f4');a=(a*.80+a.mean(2,keepdims=True)*.14)*np.array([1.,.98,.9]);c=Image.fromarray(np.clip(a,0,255).astype('u1'))
     mk=np.zeros((n,n),'f4');mk[int(n*.06):int(n*.94),int(n*.06):int(n*.94)]=1;mk=gaussian_filter(mk,n*.03)*np.clip((fr(n,n,n*.35,3)-.22)*9,0,1);im.paste(c,(int(x*k-n/2),int(z*k-n/2)),Image.fromarray((mk*255).astype('u1')))
+import json as J_
+g_=10;ny,nx=int(TH//g_)+1,int(TW//g_)+1;sg=np.where(m>.5,dt,-de);SD=[[int(np.clip(round(float(sg[min(H-1,int(j*g_*k)),min(W-1,int(i*g_*k))])/2),-20,35)) for i in range(nx)] for j in range(ny)]
+J_.dump({'P':{i:[round(a),round(b)] for i,(a,b) in P.items()},'RU':RU,'V':[[[round(a,1),round(b,1)] for a,b in v] for v in V],'rio':[[round(a,1),round(b,1)] for a,b in rio[::30]+[rio[-1]]],'ru':[[round(x),round(z),round(t)] for x,z,t in ru],'SD':SD,'g':g_},open('/tmp/mundo.json','w'))
 # monte
 mo=fr(W,H,200*k,4);ar_=[]
 for _ in range(60000):
