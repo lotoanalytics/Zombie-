@@ -69,6 +69,13 @@ for s_,x in(('L',1),('R',-1)):
 # lo de abajo: el ruedo se corta y los zapatos salen de cruzar la silueta de frente con la de lado
 zp=np.zeros((832,1248),'u1');zp[sue-14:]=hay[sue-14:];zf=zp.copy();zf[:,500:]=0;ze=zp.copy();ze[:,:560]=0;ze[:,1010:]=0;zl_=zp.copy();zl_[:,:1010]=0
 hl=smax(smax(mapa(zf,'f'),mapa(ze,'e'),.006),mapa(zl_,'l'),.012);pi=smax(hl,gaussian_filter(db,1.5)-FI.get('suela',.036),.012);pant=smax(dT,ypx(sue)-Y,.003);V=smin(pant,np.where(Y<ypx(sue-14),pi,.2),.004)
+# casco o cabeza tapada entera: sale de cruzar las tres siluetas, para que el filo del casco quede marcado
+yc=FI.get('casco')
+if yc:
+    zc=np.zeros((832,1248),'u1');zc[:yc+10]=hay[:yc+10];q1=zc.copy();q1[:,340:]=0;q1[:,:190]=0;q2=zc.copy();q2[:,:700]=0;q2[:,860:]=0;q3=zc.copy();q3[:,:1060]=0
+    for m_ in(q1,q2,q3):  # tapa agujeritos
+        m_[:]=cv2.morphologyEx(m_,cv2.MORPH_CLOSE,np.ones((9,9),'u1'))
+    hc=smax(smax(mapa(q1,'f'),mapa(q2,'e'),.004),mapa(q3,'l'),.016);hc=smax(hc,gaussian_filter(db,1.5)-FI.get('casco_g',.050),.012);V=np.where(Y>ypx(yc-2),hc,smin(V,np.where(Y>ypx(yc+8),hc,.2),.004))
 eq=np.full(sh,.2,'f4')
 def pega(q,k=.004):
     global V,eq;V=smin(V,q,k);eq=np.minimum(eq,q)

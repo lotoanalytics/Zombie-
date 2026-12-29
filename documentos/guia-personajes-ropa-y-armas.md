@@ -15,8 +15,9 @@ El juego está en https://claude.ai/artifact/Efy8hRbMeSTyDFhJopC2XC
 
 | 81. Don Chelo Marte (granjero, hombre) | Overol con parches, camisa de cuadros, cinturón, bolso, soga, pañuelo y botas | Hecho (28 dic 2026) |
 | 201. Saqueador armado (hombre y mujer) | Venda, pañuelo rojo, chaleco rojo, hombrera, bolsos, rodillera y botas | Hecho (28 dic 2026) |
+| 202. Guardia de la ciudad (hombre y mujer) | Casco, gafas, pasamontañas, camisa gris azul, chaleco con cargadores y radio, hombreras, banda ocre, bolsos, rodilleras y botas | Hecho (28 dic 2026) |
 
-De la 200 en adelante es ropa de gente común. Con `"tambien":"m_NN"` en la ficha, la misma plantilla sale para el otro cuerpo.
+De la 200 en adelante es ropa de gente común. Con `"tambien":"m_NN"` en la ficha, la misma plantilla sale para el otro cuerpo. Con `"casco":142` (la fila donde termina el casco) la cabeza sale tapada entera, y en `VESTUARIO` se pone `casco:1` para que no se asome piel ni pelo.
 
 La ropa nueva siempre se suma. No se borra la anterior.
 

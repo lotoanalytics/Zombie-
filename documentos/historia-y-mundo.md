@@ -48,3 +48,15 @@
 - Traje de plantilla: se agrega a `TRAJES` y se pone con `traje: n` en la ficha (`l:{traje:n}`) de la persona.
 - `2f-vehiculos.js`: carro (4 tipos), jeep, guagua, camión, motor y helicóptero por etapas.
 - Prueba nueva: `fuente/pruebas/gente.py`.
+
+## Cómo se mueve la gente en las ciudades (pedido del 28 dic 2026)
+
+Regla: nadie camina al azar ni se pega de las paredes. Todo va por la red de calles de `fuente/juego/3g-calles.js`.
+
+- **Entradas:** dos guardias firmes en cada puerta de la muralla y dos donde aterriza el helicóptero. No dejan el puesto; miran a un lado, al frente y al otro, y siguen con la vista a quien se acerca.
+- **Esquinas:** cuatro guardias por ciudad. Vigilan una calle y después la otra, y cada medio minuto o más cambian de esquina.
+- **Rondas:** dos parejas que caminan por su lado de la calle. En los cruces a veces se paran, miran a los dos lados y siguen.
+- **Vecinos:** caminan de esquina a esquina, se paran un rato y siguen.
+- En las ciudades de Sobrevivientes usan la ropa 202. En las de Saqueadores hacen lo mismo con la ropa 201.
+
+Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiendo quién se pega o se traba.
