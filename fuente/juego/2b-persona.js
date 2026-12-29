@@ -35,7 +35,8 @@ const peDatos=s=>PE.d[s]||(PE.d[s]=new Promise((ok,no)=>{const e=document.create
 /* trajes completos: tapan todo menos la cara, el cuello y las manos. Se hacen con herramientas/traje.py (ver la guía) */
 const TRAJES={h:[null,{n:'Militar completo',f:'h_comando',t:{traje:['h_comando',[.66,.655,.66]],botas:['h_comando_botas',[.66,.64,.62]]},ancho:.075,lejos:.075}],m:[null]};
 /* ropa propia de cada personaje, hecha con las plantillas del dueño (fuente/ropa-y-armas/ropa.py). El número es el de la lista de personajes */
-const VESTUARIO={h_81:{n:'Don Chelo Marte',f:'h_81',t:{traje:['h_81',[.84,.83,.82]]},ancho:.02,lejos:.02}};
+const VESTUARIO={h_81:{n:'Don Chelo Marte',f:'h_81',t:{traje:['h_81',[.84,.83,.82]]},ancho:.02,lejos:.02},
+  /* de la 200 en adelante: gente común. La misma ropa va en los dos cuerpos */h_201:{n:'Saqueador',f:'h_201',t:{traje:['h_201',[.95,.94,.93]]},ancho:.045,lejos:.03},m_201:{n:'Saqueadora',f:'m_201',t:{traje:['h_201',[.95,.94,.93]]},ancho:.045,lejos:.03}};
 const peTraje=f=>PE.d[f]||(PE.d[f]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=`p/${f}.js${PV}`;e.onload=()=>{const j=window.PERS[f],q=peMalla(j);q.suelo=j.suelo;ok(q)};e.onerror=()=>{PE.d[f]=null;e.remove();no(Error(f))};document.head.append(e)}));
 const peTex=n=>PE.t[n]||(PE.t[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=canvasTex(i,1);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);ok(t)};i.onerror=()=>{PE.t[n]=null;no(Error(n))};i.src=`p/${n}.webp${PV}`}));
 const linC=(h,k=1)=>hex(h).map(v=>v*k);

@@ -14,6 +14,9 @@ El juego está en https://claude.ai/artifact/Efy8hRbMeSTyDFhJopC2XC
 | Mujer | Militar completo | Falta: necesita su propia imagen sobre el maniquí de mujer |
 
 | 81. Don Chelo Marte (granjero, hombre) | Overol con parches, camisa de cuadros, cinturón, bolso, soga, pañuelo y botas | Hecho (28 dic 2026) |
+| 201. Saqueador armado (hombre y mujer) | Venda, pañuelo rojo, chaleco rojo, hombrera, bolsos, rodillera y botas | Hecho (28 dic 2026) |
+
+De la 200 en adelante es ropa de gente común. Con `"tambien":"m_NN"` en la ficha, la misma plantilla sale para el otro cuerpo.
 
 La ropa nueva siempre se suma. No se borra la anterior.
 
