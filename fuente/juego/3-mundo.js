@@ -128,7 +128,7 @@ function rehacerCampo(){ // edificios -> dibujos, choques, luces
   const E=camp;E.items=E.items.filter(i=>i.fijo);E.items.push(E.muro);for(const g of E.gates)E.items.push(g.it);
   E.col=E.colFijo.slice();const w=(MUR-2.5)/1,h=w/2;for(const s of[1,-1])for(const k of[1,-1]){E.col.push({x:k*(2.5+h),z:s*MUR,hx:h,hz:.35},{x:s*MUR,z:k*(2.5+h),hx:.35,hz:h})}for(const k of[-1,1])E.col.push({x:k*4.9,z:MUR+.2,hx:1.45,hz:1.45});for(const g of E.gates)E.col.push(g.col);
   E.lights=E.lucesMur.slice();quitaJeep(E);for(const b of S.b){if(b.oculto)continue;if(b.t==='jeep'&&!E.jeep){ponJeep(E,b.x,b.z,b.r*PI/2);continue}const it=b._it||(Object.defineProperty(b,'_it',{value:{},writable:true,enumerable:false}),b._it);Object.assign(it,{m:mallaEd(b.t,b.l),x:b.x,z:b.z,ry:b.r*PI/2,b});E.items.push(it);const[a,c]=huella(b);if(b.t==='fogata')redondo(E,b.x,b.z,.95,{ed:b});else E.col.push({x:b.x,z:b.z,hx:a/2-.35,hz:c/2-.35,alto:!BD[b.t].deco,ed:b});lucesDe(b,E)}if(!E.jeep)ponJeep(E,3.4,21,0);heliCampo();
-  mapaChoque(E)}
+  mapaChoque(E);caballoCampo(E)}
 
 /* ----- edificios de la ciudad ----- */
 const CASA=['#5fa8a0','#d98a7a','#d9b75a','#86a86a','#8aa3c4','#c9826a','#d6cdb8','#b98fae'];

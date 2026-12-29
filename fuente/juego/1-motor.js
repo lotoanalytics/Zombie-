@@ -320,7 +320,7 @@ function dibujaBichos(scn,u,sh){let n=0;
 const luego=[];function dibujaTapan(u){if(!luego.length)return;gl.uniform1i(u.uSk,1);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,.26);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(const c of luego){gl.uniformMatrix4fv(u.uB,false,c.bones);traza(c.m)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1);luego.length=0}
 function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);
   const pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};
-  for(const c of scn.chars)if(c.per&&c.wm&&c.arma){const k=c.armaD||c.arma;pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
+  for(const c of scn.chars)if(c.per&&(c.wm||c.mont)&&c.arma){const k=c.armaD||c.arma;if(c.wm)pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
   if(!sh||!FLU)for(const c of scn.chars)if(c.acc&&c.per&&c.kb&&!c.tapa&&(c._n||0)<3)for(const a of c.acc){gl.uniformMatrix4fv(u.uM,false,M4.mul(TM,c.kb.subarray(a.h*16,a.h*16+16),a.T));if(!sh)gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);traza(a.m,3)}
   for(const q of scn.tirados||[])pon(q.k,'c',q.M)
 }
