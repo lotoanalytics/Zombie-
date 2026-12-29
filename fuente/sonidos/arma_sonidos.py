@@ -104,6 +104,15 @@ def motor(exps,hz,sd):
     b=w3(x-x.mean(),tubo);b/=np.abs(b).max();c=w3(cl,lambda y:fil(y,[900,3600],'band'));c/=np.abs(c).max();am=w3(x,lambda y:fil(y,30,'low'));am/=am.max();air=w3(g.normal(size=n),lambda y:fil(y,[160,1500],'band'));air/=np.abs(air).max()
     y=np.tanh((b+.42*c+.22*air*(.35+.65*am))*1.7);y=w3(y,lambda y:fil(fil(y,[95,5600],'band'),150,'high'));y=np.tanh(y/np.abs(y).max()*1.6);k=int(.12*r);return np.concatenate([y[-k:],y,y[:k]])
 pon('motor',motor(96,44.,3),.62)
+# helicóptero (hecho aquí): cada pala que pasa golpea el aire (13 por segundo), con la turbina y el viento debajo. Da la vuelta sin costura
+def rotor(pal,hz,sd):
+    g=np.random.default_rng(sd);n=int(round(pal/hz*r));t=np.arange(n)/r;w3=lambda y,fn:fn(np.tile(y,3))[n:2*n];ru=g.normal(size=n);sor=np.zeros(n);aire=np.zeros(n)
+    for i in range(pal):
+        p=int(i/hz*r+g.normal()*.0008*r);a=[1,.90,.97,.86][i%4]*(1+g.normal()*.04);m=int(.060*r);k=np.arange(m)/r;e=np.exp(-k/.013)*np.minimum(1,k/.0022);sor[(p+np.arange(m))%n]+=a*e*np.sin(2*np.pi*(118*k-420*k*k));m=int(.070*r);k=np.arange(m)/r;aire[(p+np.arange(m)-int(.010*r))%n]+=a*np.sin(np.pi*k/.070)**2
+    b=w3(sor,lambda y:fil(y,[70,900],'band'));b/=np.abs(b).max();c=w3(ru*(.20+aire),lambda y:fil(y,[180,1500],'band'));c/=np.abs(c).max();cy=round(1180*n/r)*r/n;c2=round(2360*n/r)*r/n
+    tu=.5*np.sin(2*np.pi*cy*t+.5*np.sin(2*np.pi*(round(6*n/r)*r/n)*t))+.25*np.sin(2*np.pi*c2*t);so=w3(ru,lambda y:fil(y,[900,3400],'band'));so/=np.abs(so).max()
+    y=w3(np.tanh((b*1.0+c*.9+tu*.05+so*.2)*2.8),lambda y:fil(y,150,'high'));y=y/np.abs(y).max();k=int(.12*r);return np.concatenate([y[-k:],y,y[:k]])
+pon('rotor',rotor(26,13.,8),.70)
 # corneta de camión: dos membranas desafinadas con su boca de metal
 n=int(.62*r);t=np.arange(n)/r;y=np.zeros(n)
 for f0,k in((311,1.),(392,.85)):

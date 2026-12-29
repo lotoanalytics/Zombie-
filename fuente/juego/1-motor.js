@@ -270,7 +270,7 @@ const IDM=M4.id(),TM=new Float32Array(16),FR=[];
 function planes(m){for(let i=0;i<6;i++){const s=i%2?-1:1,k=i>>1,p=[m[3]+s*m[k],m[7]+s*m[4+k],m[11]+s*m[8+k],m[15]+s*m[12+k]],l=hyp(p[0],p[1],p[2]);FR[i]=p.map(v=>v/l)}}
 function vis(x,y,z,r){for(let i=0;i<6;i++){const p=FR[i];if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return false}return true}
 function cam(foc,dist,pitch,yaw,fov,asp){const c=Math.cos(pitch);G.eye=[foc[0]+Math.sin(yaw)*c*dist,foc[1]+Math.sin(pitch)*dist,foc[2]+Math.cos(yaw)*c*dist];G.foc=foc;
-  const v=M4.look(G.eye,foc,[0,1,0]);CR[0]=v[0];CR[1]=v[4];CR[2]=v[8];CU[0]=v[1];CU[1]=v[5];CU[2]=v[9];M4.mul(G.vp,M4.persp(fov,asp,G.cielo?.45:1,G.cielo?760:dist*3+90),v);G.fw=[-v[2],-v[6],-v[10]];G.ta=[Math.tan(fov/2)*asp,Math.tan(fov/2)];G.dist=dist}
+  const v=M4.look(G.eye,foc,[0,1,0]);CR[0]=v[0];CR[1]=v[4];CR[2]=v[8];CU[0]=v[1];CU[1]=v[5];CU[2]=v[9];M4.mul(G.vp,M4.persp(fov,asp,G.cielo?(vuelo?.2:.45):1,G.cielo?760:dist*3+90),v);G.fw=[-v[2],-v[6],-v[10]];G.ta=[Math.tan(fov/2)*asp,Math.tan(fov/2)];G.dist=dist}
 function dibujaEsp(scn,time){const l=G.esp;if(!l.length)return;const u=PE1.u;gl.useProgram(PE1.p);commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);gl.uniform4fv(u.uTint,t||NT);traza(m,1)}l.length=0}
 function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length)return;const p=sh?PSA:PA,u=p.u;gl.useProgram(p.p);if(sh){gl.uniformMatrix4fv(u.uVP,false,G.sm);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.uniform1i(u.uA,0)}else commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);gl.disable(gl.CULL_FACE);if(!sh)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
@@ -278,7 +278,7 @@ function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
   const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
-    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&hyp(cx-G.eye[0],cz-G.eye[2])>78||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>390||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2]),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;
+    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&hyp(cx-G.eye[0],cz-G.eye[2])>78||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390)||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2]),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;
     M4.trs(TM,o.x,o.y||0,o.z,o.ry||0);if(o.sy!=null&&o.sy!==1){TM[4]*=o.sy;TM[5]*=o.sy;TM[6]*=o.sy}
     gl.uniformMatrix4fv(u.uM,false,TM);if(!sh)gl.uniform4fv(u.uTint,o.tint||NT);if(sh)traza(m,4);else{traza(m);if(m.ns)G.esp.push([m,TM.slice(),o.tint])}if(m.na&&!(sh&&o.lejos))cal.push([m,TM.slice(),o.tint]);n++}
   return n}
@@ -299,7 +299,7 @@ function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTin
 }
 const NT=[0,0,0,0];
 function commonU(u,scn){gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);
-  G.cielo?gl.uniform2f(u.uFd,40,430):gl.uniform2f(u.uFd,G.dist*.75+12,G.dist*1.5+42);gl.uniform4fv(u.uPL,G.pl);gl.uniform1i(u.uNL,G.nl|0);gl.uniform3fv(u.uPC,G.pc);gl.uniform1f(u.uNight,env.night);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,1);
+  G.cielo?gl.uniform2f(u.uFd,vuelo?80:40,vuelo?540:430):gl.uniform2f(u.uFd,G.dist*.75+12,G.dist*1.5+42);gl.uniform4fv(u.uPL,G.pl);gl.uniform1i(u.uNL,G.nl|0);gl.uniform3fv(u.uPC,G.pc);gl.uniform1f(u.uNight,env.night);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,1);
   gl.uniform1i(u.uA,0);gl.uniform1i(u.uN,1);gl.uniform1i(u.uS,2);gl.uniform1i(u.uS2,7);gl.uniform4fv(u.uD,G.uD)}
 function render(scn,time){
   /* sombras: el mapa de lo quieto salta de 6 en 6 metros y solo se vuelve a pintar cuando salta o cambia algo */
@@ -314,15 +314,15 @@ function render(scn,time){
   ls.sort((a,b)=>a[0]-b[0]);G.pl=new Float32Array(32);G.pc=new Float32Array(24);const nl=G.nl=Math.min(ls.length,FLU?4:8);/* la última luz entra y sale poco a poco: si no, el sitio parpadea al caminar */const cor=ls.length>nl?ls[nl][0]:1e9;for(let i=0;i<nl;i++)if(ls[i][0]>=0)ls[i][6]*=clamp((cor-ls[i][0])/3,0,1);for(let i=0;i<nl;i++){const l=ls[i];G.pl.set([l[1],l[2],l[3],l[4]],i*4);G.pc.set(l[5].map(v=>v*l[6]),i*3)}
   let kl=scn.items.length*7.3,ki=1;for(const o of scn.items){ki=(ki+.618034)%7;if(!o.lejos)kl+=(o.hide?91:0)*ki+(o.sy||0)*ki+(o.x+o.z*1.7+(o.y||0)*3.1+(o.ry||0))*ki+(o.m?o.m.n:0)*.01*ki}const cl=[lx,ly,lz,ext,e[0],e[1],kl,scn.zi??-1].join();let n=0;
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
-  if(cl!==G.clave){G.clave=cl;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh);gl.viewport(0,0,G.sn,G.sn);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);gl.uniform1f(PS.u.uT,0);planes(G.sm);drawItems(scn,PS.u,1,0);dibujaHojas(scn,1,0);dibujaJeep(scn,PS.u,1,1)}
-  {const g=G.sm;G.sm=G.sm2;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh2);gl.viewport(0,0,G.sn2,G.sn2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);planes(G.sm);dibujaBichos(scn,PS.u,1);dibujaArmas(scn,PS.u,1);dibujaJeep(scn,PS.u,1);pePasa(scn,1);G.sm=g}gl.disable(gl.POLYGON_OFFSET_FILL);
+  if(cl!==G.clave){G.clave=cl;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh);gl.viewport(0,0,G.sn,G.sn);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);gl.uniform1f(PS.u.uT,0);planes(G.sm);drawItems(scn,PS.u,1,0);dibujaHojas(scn,1,0);dibujaVehi(scn,PS.u,1,1)}
+  {const g=G.sm;G.sm=G.sm2;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh2);gl.viewport(0,0,G.sn2,G.sn2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);planes(G.sm);dibujaBichos(scn,PS.u,1);dibujaArmas(scn,PS.u,1);dibujaVehi(scn,PS.u,1);pePasa(scn,1);G.sm=g}gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);const fg=env.fog;gl.clearColor(fg[0],fg[1],fg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tN);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.st);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.st2);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,scn.mk);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,scn.dc);gl.activeTexture(gl.TEXTURE5);
-  planes(G.vp);gl.useProgram(P.p);commonU(P.u,scn);gl.uniform1f(P.u.uT,time);n+=drawItems(scn,P.u,0,time);dibujaBichos(scn,P.u,0);dibujaEsp(scn,time);dibujaHojas(scn,0,time);pePasa(scn,0);gl.useProgram(PE1.p);commonU(PE1.u,scn);dibujaArmas(scn,PE1.u,0);dibujaJeep(scn,PE1.u,0);
+  planes(G.vp);gl.useProgram(P.p);commonU(P.u,scn);gl.uniform1f(P.u.uT,time);n+=drawItems(scn,P.u,0,time);dibujaBichos(scn,P.u,0);dibujaEsp(scn,time);dibujaHojas(scn,0,time);pePasa(scn,0);gl.useProgram(PE1.p);commonU(PE1.u,scn);dibujaArmas(scn,PE1.u,0);dibujaVehi(scn,PE1.u,0);
   gl.useProgram(PG.p);commonU(PG.u,scn);gl.uniform1i(PG.u.uMk,3);gl.uniform1i(PG.u.uDc,4);gl.uniform1f(PG.u.uWs,scn.ws);gl.uniform2f(PG.u.uOf,0,0);if(scn.mundo)trazaMundo(PG.u,scn);else traza(scn.ground);
   if(G.cielo){const u=PK.u;gl.useProgram(PK.p);commonU(u,scn);gl.uniform3fv(u.uR,CR);gl.uniform3fv(u.uU,CU);gl.uniform3fv(u.uF,G.fw);gl.uniform2fv(u.uTa,G.ta);gl.uniform1f(u.uT,time);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,G.tC);gl.uniform1i(u.uCi,6);gl.activeTexture(gl.TEXTURE5);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.bindVertexArray(G.nva);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.depthFunc(gl.LESS)} // el cielo va al final: solo pinta donde no hay nada delante
-  gl.useProgram(P.p);dibujaTapan(P.u);peTapan(scn);
+  gl.useProgram(P.p);dibujaTapan(P.u);peTapan(scn);dibujaAspas(scn);
   // partículas
   sprN=0;for(const b of blood){const k=clamp(b.t*4,0,1);spr(b.x,.04+(b.y||0),b.z,b.s*k,.13,.012,.008,.75*(1-sst(30,45,b.t)),2)}
   if(scn.extra)scn.extra(time);
