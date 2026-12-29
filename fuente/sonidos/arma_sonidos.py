@@ -62,7 +62,7 @@ def ken(n,k,v,idx=range(5),tono=1.,eq=(),d=None):
         pon(n,sat(s,2.6),v)
 GR=[(150,-5,.6),(1200,7,.6),(3200,9,.6)];ken('paso','footstep_concrete',.60,eq=GR);ken('hierba','footstep_grass',.60,eq=GR);ken('tabla','footstep_wood',.60,range(4),eq=[(120,-14,.5),(700,10,.6),(2500,8,.6)])
 ken('cuerpo','impact_punch_medium',.62,range(4),1.0,[(1400,10,.6)]);ken('caer','footstep_concrete',.78,(1,2),.68,[(250,3,.6),(1000,8,.6),(2600,6,.6)]);ken('polvo','impact_mining',.40,range(3),1.3,[(120,-16,.6),(1500,12,.6)],.26)
-ken('metal','impact_metal_light',.45,range(3));ken('cascote','impact_metal_light',.22,range(3),2.1,[(5000,4,.8)],.22);ken('carga','impact_plate_light',.45,range(2),.9)
+ken('metal','impact_metal_light',.45,range(3))
 ken('madera','impact_wood_medium',.60,range(3));ken('no','impact_wood_light',.45,range(1),.8);ken('campana','impact_bell_heavy',.50,range(1),1.0,d=1.6);ken('toma','impact_generic_light',.50,range(3))
 # roce de ropa y correa
 def ropa(d,f):

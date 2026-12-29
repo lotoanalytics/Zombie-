@@ -34,6 +34,13 @@ Este repositorio es público, por eso aquí están las medidas y no los videos (
 - Pistola y subfusil no tienen lente. Números de daño amarillos y sello de baja arriba al centro.
 - En el nuestro: `ponIman`, `pasoIman`, `porLente`, `pintaLente`, `reticula`. El diseño de los lentes es propio.
 
+## Disparar en movimiento (302 en 7,2 s, 13,2 s, 15,7 s y 18,2 s)
+- Apretar corriendo: se voltea en 0,08 s y el primer tiro sale en unos 0,25 s.
+- Soltar moviéndose: a los 0,04 s ya baja el arma y **a los 0,15 s va corriendo** hacia donde diga la palanca. Nunca se queda apuntando.
+- En el nuestro: tiro a los 0,08 a 0,12 s, baja el arma en 0,13 s. Un toque corto siempre saca su tiro (`dispara()`). Parado se queda apuntando 0,55 s.
+- Prueba: `fuente/pruebas/combate.py`.
+- Queja del dueño (28 dic, video 1001067337): sonaba a cascabel al disparar. Eran los casquillos cayendo. **No volver a ponerlos.**
+
 ## Sonidos (307)
 - Ráfaga de 62,8 a 63,9 s: un tiro cada **0,10 s**.
 - Reparto del tiro: grave 6 %, medio grave 27 %, **medio (500 a 1500 Hz) 52 %**, medio alto 12 %, brillo 3 %.
