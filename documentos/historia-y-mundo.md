@@ -70,3 +70,11 @@ Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiend
 - **Para que no pese:** solo se dibuja lo que la cámara ve; las hierbas se ven hasta 78 m; los carros botados cambian a una versión liviana a los 95 m; la niebla tapa el final.
 - Motor y corneta: hechos aquí en `fuente/sonidos/arma_sonidos.py`.
 - Se revisa con `fuente/pruebas/jeep.py`.
+
+## El mapa del mundo (pedido del 29 dic 2026)
+
+- Se abre al lado de la lista de viajes y, en las zonas de peligro, con el botón que está junto a la cámara. Código: `fuente/juego/4e-mapa.js`.
+- Un dedo lo arrastra, dos dedos o los botones lo acercan y alejan. Alejado sale el país con su forma; acercado, Santo Domingo con sus lugares.
+- Rojo = Saqueadores, azul = Sobrevivientes, amarillo = zona de peligro. Tocar un lugar lo señala en la lista o enseña a qué distancia queda. La flecha azul es el jugador. El campamento no va en el mapa.
+- Las posiciones están en `SITIO`. Las láminas `mapa_sd.webp` y `mapa_rd.webp` se hacen con `fuente/arte/mapa/` en orden: fotos de arriba, piezas, Santo Domingo, láminas. El Barrio y su carretera son la foto real del juego: si cambian, hay que repetirla.
+- Se revisa con `fuente/pruebas/mapa.py`.

@@ -70,7 +70,7 @@ function disparo(e,tx,tz,w,mul,mio){const a=Math.atan2(tx-e.x,tz-e.z),n=w.n2||1,
 function machetazo(){P1.golpe=.4;SN.machete();const w=W.machete;setTimeout(()=>{let n=0;for(const z of zs){if(z.muerto!=null)continue;const dx=z.x-P1.x,dz=z.z-P1.z,l=hyp(dx,dz);if(l<w.al+z.r&&Math.abs(angD(P1.ry,Math.atan2(dx,dz)))<1.25){herir(z,w.d*(1+.25*(S.w.machete-1))*rr(.9,1.15),dx/l,dz/l,{emp:.4});n++}}if(n)SN.golpe()},130)}
 function explota(x,z){fxBoom(x,z);SN.boom(x,z);sacude=.5;for(const q of zs){const dx=q.x-x,dz=q.z-z,l=hyp(dx,dz);if(l<5.2)herir(q,190*(1-l/7),dx/(l||1),dz/(l||1),{emp:.8})}}
 let sacude=0;
-function danar(d){if(P1.rueda>0||P1.muerto!=null)return;if(manejo)d*=.35;P1.hp-=d;P1.hit=.12;sacude=Math.min(.35,sacude+.15);SN.golpe();fxBlood(P1.x,1.4,P1.z,4);const v=$('dano');v.style.opacity=.85;clearTimeout(danar.t);danar.t=setTimeout(()=>v.style.opacity=0,140);if(P1.hp<=0){P1.hp=0;P1.muerto=0;P1.cae=1;setTimeout(sac?()=>finSalida(false):()=>{P1.muerto=null;P1.hp=vidaMax()*.4;P1.x=-12;P1.z=-3.5;aviso('Te arrastraron hasta el Comando')},1700)}}
+function danar(d){if(P1.rueda>0||P1.muerto!=null)return;if(mapa.on&&mapa.solo)cierraMundo();if(manejo)d*=.35;P1.hp-=d;P1.hit=.12;sacude=Math.min(.35,sacude+.15);SN.golpe();fxBlood(P1.x,1.4,P1.z,4);const v=$('dano');v.style.opacity=.85;clearTimeout(danar.t);danar.t=setTimeout(()=>v.style.opacity=0,140);if(P1.hp<=0){P1.hp=0;P1.muerto=0;P1.cae=1;setTimeout(sac?()=>finSalida(false):()=>{P1.muerto=null;P1.hp=vidaMax()*.4;P1.x=-12;P1.z=-3.5;aviso('Te arrastraron hasta el Comando')},1700)}}
 
 /* --- control --- */
 const tec={},joy={on:0,id:null,x0:0,y0:0,x:0,y:0},toq=new Map();let pin=0,pinZ=1,tapM=0;
@@ -320,8 +320,8 @@ const ARCO=2*PI*45*.75;function balasHud(){const w=W[S.eq],m=w.m||1,q=P1.bal[S.e
   if(re&&c._r!==P1.recT){c._r=P1.recT;const a=c.children[2];a.style.animation='none';a.getBoundingClientRect();a.style.animation=`carga ${P1.rec}s linear forwards`}if(!re&&c._r){c._r=0;c.children[2].style.animation='none'}$('nBal').textContent=re?'':q}
 function hordaHud(){const h=hordaOn;if(!h)return;const v=h.q+zs.reduce((a,z)=>a+(z.muerto==null),0);$('hoT').textContent=`Horda ${h.n}: quedan ${v}`;$('hoB').style.width=(1-v/h.tot)*100+'%'}
 function aviso(t){const a=$('aviso');a.textContent=t;a.classList.remove('on');void a.offsetWidth;a.classList.add('on')}
-function panel(t,h,cls=''){const p=$('panel');p.className=cls;document.body.classList.toggle('per',cls==='lado');$('pT').textContent=t;$('pC').innerHTML=h;p.hidden=false;document.body.classList.add('pan');$('pC').scrollTop=0}
-function cerrarTodo(){$('panel').hidden=true;$('vent').hidden=true;document.body.classList.remove('pan','per');sel=null;if(vista){vista=null;guardar()}}
+function panel(t,h,cls=''){if(cls!=='mundo')cierraMundo();const p=$('panel');p.className=cls;document.body.classList.toggle('per',cls==='lado');$('pT').textContent=t;$('pC').innerHTML=h;p.hidden=false;document.body.classList.add('pan');$('pC').scrollTop=0}
+function cerrarTodo(){cierraMundo();$('panel').hidden=true;$('vent').hidden=true;document.body.classList.remove('pan','per');sel=null;if(vista){vista=null;guardar()}}
 function ventana(t,h){$('vT').textContent=t;$('vC').innerHTML=h;$('vent').hidden=false}
 function abrirEd(b){sel=b;vista=null;const d=BD[b.t],mx=b.l>=5||d.deco,c=mx?null:costo(b.t,b.l+1),pr=d.p?`<div class="dato">${ic(d.p)} <b>${Math.round(d.v*(1+(b.l-1)*.7))}</b> por minuto${mx?'':` <em>luego ${Math.round(d.v*(1+b.l*.7))}</em>`}</div>`:'';
   const ex={helipuerto:`<div class="dato">${ic('mapa')} Helicóptero: ${['','base','fuselaje y cola','cabina','motor','listo para volar'][b.l]}</div>`,generador:`<div class="dato">${ic('subir')} +${b.l*10}% en todo lo que produce la base</div>`,armeria:`<div class="dato">${ic('arma')} Armas hasta nivel ${wMax()}</div>`,cuartel:`<div class="dato">${ic('gente')} ${b.l*2} camas</div>`,almacen:`<div class="dato">${ic('mochila')} +${b.l*400} de espacio</div>`,torre:`<div class="dato">${ic('mira')} Daño ${13+b.l*7}</div>`,enfermeria:`<div class="dato">${ic('vida')} +${b.l*20} de vida</div>`,taller:`<div class="dato">${ic('arma')} Armas hasta nivel ${wMax()}</div>`}[b.t]||'';
@@ -340,7 +340,7 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;co
 document.addEventListener('pointerup',e=>{const q=dedos.get(e.pointerId);dedos.delete(e.pointerId);if(!q||!q.b.isConnected||hyp(e.clientX-q.x,e.clientY-q.y)>16||/^(insta|vX|giB)$/.test(q.b.id))return;yaTocado=performance.now();boton(q.b,e)});
 document.addEventListener('pointercancel',e=>dedos.delete(e.pointerId));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||e.isTrusted&&performance.now()-yaTocado<450)return;boton(b,e)});
-function boton(b,e){audio();const d=b.dataset;if(botonHist(b,d))return;
+function boton(b,e){audio();const d=b.dataset;if(botonMapa(b))return;if(botonHist(b,d))return;
   if(d.n)return({obra:abrirObra,persona:abrirPersona,equipo:abrirEquipo,mapa:abrirMapa,horda:abrirHorda}[d.n])();
   if(d.tab){tabC=+d.tab;return abrirObra()}
   if(d.c){const k=d.c;if(S.b.filter(q=>q.t===k).length>=BD[k].max)return aviso('Ya tienes el máximo');if(bloqEd(k)){SN.no();return aviso(`Primero encuentra a ${bloqEd(k).n}`)}if(!puede(costo(k,1))){SN.no();return aviso('No alcanzan los recursos')}return empezarPoner(k)}
@@ -374,7 +374,7 @@ function cuadro(t){requestAnimationFrame(cuadro);const dt=Math.min(.10,(t-ult)/1
   if(re<.25&&!trans){msc=lerp(msc,re*1000,.04);fps=1000/msc;lento++;
     if(msc>20.5){rapido=0;if(lento>90){lento=0;if(calid>.53){topeN=calid-.05;calid=Math.max(.53,calid-.13);S.nit=calid;medida()}else if(msc>24&&gk>.45)gk-=.18}}
     else if(msc<17.8){if(++rapido>420&&calid<topeN-.01&&lento>90){rapido=lento=0;calid=Math.min(topeN,calid+.13);S.nit=calid;medida()}}else rapido=0}
-  if(!trans){if(dt>.034){actualizar(dt/2);actualizar(dt/2)}else actualizar(dt)}camara(dt);dibujar();acH+=dt;acS+=dt;acM+=dt;if(acM>.08){acM=0;mini()}if(acH>.25){acH=0;hud()}if(acS>15){acS=0;if(!sac)guardar()}}
+  if(!trans){if(dt>.034){actualizar(dt/2);actualizar(dt/2)}else actualizar(dt)}camara(dt);if(!(mapa.on&&mapa.solo))dibujar();pasoMapa(dt);acH+=dt;acS+=dt;acM+=dt;if(acM>.08){acM=0;mini()}if(acH>.25){acH=0;hud()}if(acS>15){acS=0;if(!sac)guardar()}}
 async function arranca(){const pr=async k=>{$('cargaB').style.width=k*100+'%';await new Promise(r=>setTimeout(r,0))};
   try{if(!gl)throw Error('sin-webgl');await pr(.05);FLU=S.gra==null?(matchMedia('(pointer:coarse)').matches?1:0):S.gra?0:1;initGL();shadowMap(FLU?1536:2048);await makeTextures(pr);P1={x:-2,z:9,ry:.6,vel:0,fase:0,off:0,hp:100,rueda:0,rcd:0,golpe:0,retro:0,cd:0,rec:0,bal:{},r:.42,esc:1.04};for(const k in W)P1.bal[k]=W[k].m||0;Object.assign(P1,{base:0,bv:0,nada:false,y:0,vy:0,ag:0,ac:0,aire:0,amort:0,mx:0,mz:1,pit:0});P1.hp=vidaMax();peGL();await Promise.race([Promise.all([nuevoHumano(),peDatos('h'),peDatos('m')]),new Promise(r=>setTimeout(r,12000))]);groundM=sueloMalla();hacerCampo();await pr(.85);fotos();await pr(.97);E0=camp;medida();poblar();cama.d=80;cama.x=P1.x;cama.z=P1.z;hud();mini0();await pr(1);$('cargando').classList.add('ya');setTimeout(()=>$('cargando').remove(),700);requestAnimationFrame(cuadro);nube()}
   catch(e){console.error(e);$('cargaT').textContent=e.message==='sin-webgl'?'Este navegador no puede mostrar juegos en 3D. Prueba con Chrome o Safari actualizado.':'No se pudo iniciar el juego. Cierra y vuelve a abrir la página.'}}
