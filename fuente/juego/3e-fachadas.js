@@ -1,6 +1,6 @@
 /* ===== 3e. FACHADAS: casas y edificios con molduras, aleros, balcones, toldos y vitrinas. Frente hacia +z ===== */
 Object.assign(M,{
-  colonial(B,o){const{w,d,p=1,c}=o,r=B.rnd,H1=3.7,h=H1*p,cp=r.p(PERS),cu=r.p(['#6a4330','#3f6f78','#7a3a2c','#4d6a48']);cuerpo(B,w,h,d,c);techo(B,h+.1,w,1.75,d,'#c9704a',L.teja,c,L.estuco,.55);
+  colonial(B,o){const{w,d,p=1,c}=o,r=B.rnd,H1=3.7,h=H1*p,cp=r.p(PERS),cu=r.p(['#6a4330','#3f6f78','#7a3a2c','#4d6a48']);cuerpo(B,w,h,d,c);techo(B,h+.1,w,1.75,d,'#b0674b',L.teja,c,L.estuco,.55);
     const n=Math.max(2,Math.round(w/3)),pn=n>>1;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*w/n;if(o.let!=null&&i===pn)puer(B,x,.02,d/2,0,Math.min(2.6,w/n-.3),2.75,3,cu);else if(i===pn)puer(B,x,.02,d/2,0,1.75,2.75,0,cu);else{vent(B,x,.95,d/2,0,1.75,1.75,0,cp,r()<.4)}
       if(p>1){if(i===pn)puer(B,x,H1+.05,d/2,0,1.6,2.5,1,cp);else vent(B,x,H1+.95,d/2,0,1.7,1.65,0,cp,r()<.4)}}
     vents(B,w,d,p>1?[1.05,4.75]:[1.05],3.1,1.6,1.6,{t:0,c:cp,sin:[0]});if(p>1){B.box(0,H1-.12,0,w+.22,.2,d+.22,'#ece4d3',L.liso,{j:.02});balcon(B,0,H1+.02,d/2,w*.92,1.15)}

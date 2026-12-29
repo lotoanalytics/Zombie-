@@ -50,7 +50,7 @@ function obra(o){const E=zona=esc(),S=E.S=new Suelo(o.ws),r=RNG(o.sd),T=new Troz
     ocup:(x,z,w,d,m=.6)=>Math.abs(x)+w/2>o.lim-3||Math.abs(z)+d/2>o.lim-3||res.some(q=>Math.abs(x-q[0])<(q[2]+w)/2+m&&Math.abs(z-q[1])<(q[3]+d)/2+m)||S.roads.some(q=>Math.abs(x-q[0])<(q[2]+w)/2+.2&&Math.abs(z-q[1])<(q[3]+d)/2+.2),
     via(x,z,w,d,l=1){S.via(x,z,w,d,l)},paseo(x,z,w,d){S.losa(x,z,w,d);S.roads.push([x,z,w,d])},senda(x,z,w,d){S.roads.push([x,z,w,d])},
     guarda(x,z,w,d){res.push([x,z,w,d])},
-    ed(x,z,ry,w,d,fn,a,q={}){const W=gira(ry)?d:w,D=gira(ry)?w:d;if(q.si&&U.ocup(x,z,W,D,q.m))return false;res.push([x,z,W,D]);if(!q.sinLosa&&!U.sucio)S.losa(x,z,W+2,D+2);S.sombra(x,z,W,D,.8);T.at(x,z,ry,fn,a);if(a&&a.abre){ponCasa(E,x,z,ry,a);const s=Math.sin(ry),k=Math.cos(ry);res.push([x+s*(d/2+1.6),z+k*(d/2+1.6),3,3])}else if(!q.pasa)caja(E,x,z,W+.2,D+.2,{alto:q.bajo?0:1});return true},
+    ed(x,z,ry,w,d,fn,a,q={}){const W=gira(ry)?d:w,D=gira(ry)?w:d;if(q.si&&U.ocup(x,z,W,D,q.m))return false;res.push([x,z,W,D]);if(!q.sinLosa&&!U.sucio)S.losa(x,z,W+2,D+2);S.sombra(x,z,W,D,.8);fn===dibujaCasa?T.casa(x,z,ry,a):T.doble(x,z,ry,fn,a);if(a&&a.abre){ponCasa(E,x,z,ry,a);const s=Math.sin(ry),k=Math.cos(ry);res.push([x+s*(d/2+1.6),z+k*(d/2+1.6),3,3])}else if(!q.pasa)caja(E,x,z,W+.2,D+.2,{alto:q.bajo?0:1});return true},
     cosa(x,z,ry,rad,fn,a){T.at(x,z,ry,fn,a);if(rad)redondo(E,x,z,rad)},
     pt(x,z,n,k,q={}){E.puntos.push(Object.assign({x,z,n,k,r:3.4,y:3.2},q));res.push([x,z,3.4,3.4])},
     per(x,z,ry,nom,rol,dice,look={}){E.fijos.push({x,z,ry,nom,rol,dice,look})},

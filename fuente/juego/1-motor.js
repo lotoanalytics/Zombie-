@@ -27,34 +27,35 @@ const _hc=new Map();
 function hex(c){if(Array.isArray(c))return c;let r=_hc.get(c);if(!r){const n=parseInt(c.length===4?c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(1,7),16);r=[s2l((n>>16)/255),s2l((n>>8&255)/255),s2l((n&255)/255)];_hc.set(c,r)}return r}
 
 /* capas de textura */
-const L={liso:0,hormigon:1,zinc:2,madera:3,ladrillo:4,tela:5,solar:6,estuco:7,pasto:8,tierra:9,asfalto:10,chapa:11,hoja:12,vidrio:13,letra:14,teja:15,piedra:16,roca:17,tablas:18,baldosa:19,vent:20,puerta:21,estucoV:22,tablasV:23,ventV:24,puertaV:25,hojas:26,fronda:27,calca:28,zincV:29};
+const L={liso:0,hormigon:1,zinc:2,madera:3,ladrillo:4,tela:5,solar:6,estuco:7,pasto:8,tierra:9,asfalto:10,chapa:11,hoja:12,vidrio:13,letra:14,teja:15,piedra:16,roca:17,tablas:18,baldosa:19,vent:20,puerta:21,estucoV:22,tablasV:23,ventV:24,puertaV:25,hojas:26,fronda:27,calca:28,zincV:29,hojas2:30};
 /* VEJ=1 mientras se construye un lugar arruinado: cambia cada material por su versión vieja */
 let VEJ=0;const MV={7:22,18:23,20:24,21:25,2:29};let nCaja=0,FINO=0,FINA=0;const fina=(a,b,c)=>(a<.085)+(b<.085)+(c<.085)>1?1:0;/* FINO=1: piezas finas exactas (vehículos y accesorios) */
-const TS=[.25,.25,.25,.25,.25,.9,.5,.25,.25,.25,.25,.3,.3,.35,.25,.25,.25,.07,.4,.25,1,1,.25,.4,1,1,1,1,1,.25];
+const TS=[.25,.25,.25,.25,.25,.9,.5,.25,.25,.25,.25,.3,.3,.35,.25,.25,.25,.07,.4,.25,1,1,.25,.4,1,1,1,1,1,.25,1];
 
 class MB{ // constructor de mallas
   constructor(){this.v=[];this.al=[];this.T=M4.id();this.st=[];this.rnd=RNG(7);this.ex=0;this.k=1}
   push(x,y,z,ry,rx,rz,s){this.st.push(this.T);this.T=M4.mul(new Float32Array(16),this.T,M4.trs(new Float32Array(16),x,y,z,ry,rx,rz,s));return this}
   pop(){this.T=this.st.pop();return this}
-  vt(x,y,z,nx,ny,nz,c,u,v,l,ex){if(VEJ){const m=MV[l];if(m||l===15||!l){const g=(c[0]+c[1]+c[2])/3,k=l===15?.62:l?.80:.60,q=l===7||l===18?.30:l===15?.35:.22;c=[(c[0]+(g-c[0])*q)*k,(c[1]+(g-c[1])*q)*k,(c[2]+(g*.9-c[2])*q)*k];if(m)l=m}if(ex>=6&&ex<7)ex=6.8}const T=this.T;let a=T[0]*nx+T[4]*ny+T[8]*nz,b=T[1]*nx+T[5]*ny+T[9]*nz,d=T[2]*nx+T[6]*ny+T[10]*nz;const q=hyp(a,b,d)||1;
-    (l>25&&l<29?this.al:this.v).push(T[0]*x+T[4]*y+T[8]*z+T[12],T[1]*x+T[5]*y+T[9]*z+T[13],T[2]*x+T[6]*y+T[10]*z+T[14],a/q,b/q,d/q,c[0]*this.k,c[1]*this.k,c[2]*this.k,u,v,l+(FINA?64:0),ex)}
-  quad(p,c,l,us,o={}){c=hex(c);const[a,b,d,e]=p,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=e[0]-a[0],vy=e[1]-a[1],vz=e[2]-a[2];
+  /* leve=2: la versión de lejos. Hace las mismas cuentas, pero no guarda las piecitas que a esa distancia no se ven */
+  vt(x,y,z,nx,ny,nz,c,u,v,l,ex){if(this.no)return;if(VEJ){const m=MV[l];if(m||l===15||!l){const g=(c[0]+c[1]+c[2])/3,k=l===15?.62:l?.80:.60,q=l===7||l===18?.30:l===15?.35:.22;c=[(c[0]+(g-c[0])*q)*k,(c[1]+(g-c[1])*q)*k,(c[2]+(g*.9-c[2])*q)*k];if(m)l=m}if(ex>=6&&ex<7)ex=6.8}const T=this.T;let a=T[0]*nx+T[4]*ny+T[8]*nz,b=T[1]*nx+T[5]*ny+T[9]*nz,d=T[2]*nx+T[6]*ny+T[10]*nz;const q=hyp(a,b,d)||1;
+    (l>25&&l<29||l===30?this.al:this.v).push(T[0]*x+T[4]*y+T[8]*z+T[12],T[1]*x+T[5]*y+T[9]*z+T[13],T[2]*x+T[6]*y+T[10]*z+T[14],a/q,b/q,d/q,c[0]*this.k,c[1]*this.k,c[2]*this.k,u,v,l+(FINA?64:0),ex)}
+  quad(p,c,l,us,o={}){c=hex(c);const[a,b,d,e]=p,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=e[0]-a[0],vy=e[1]-a[1],vz=e[2]-a[2],nn=this.no;if(this.leve===2&&(ux*ux+uy*uy+uz*uz<.01||vx*vx+vy*vy+vz*vz<.01))this.no=1;
     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,q=hyp(nx,ny,nz)||1;nx/=q;ny/=q;nz/=q;
     const s=o.us||TS[l],W=hyp(ux,uy,uz)*s,H=hyp(vx,vy,vz)*s,ou=us?0:this.rnd(),ov=us?0:this.rnd(),ex=o.ex??this.ex;
     const U=us||(o.rot?[[ou,ov],[ou,ov+W],[ou+H,ov+W],[ou+H,ov]]:[[ou,ov],[ou+W,ov],[ou+W,ov+H],[ou,ov+H]]);
     for(const i of[0,1,2,0,2,3])this.vt(p[i][0],p[i][1],p[i][2],nx,ny,nz,c,U[i][0],U[i][1],l,ex);
-    return this}
+    this.no=nn;return this}
   tri(a,b,d,c,l,o={}){c=hex(c);const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,q=hyp(nx,ny,nz)||1;const s=TS[l];
     for(const p of[a,b,d])this.vt(p[0],p[1],p[2],nx/q,ny/q,nz/q,c,(p[0]+p[2])*s,p[1]*s,l,o.ex??this.ex);return this}
   box(x,y,z,w,h,d,c,l=0,o={}){return this.tbox(x,y,z,w,h,d,w,d,c,l,o)}
   tbox(x,y,z,w,h,d,tw,td,c,l=0,o={}){ // caja con techo de otro tamaño; base en y. Cada caja sale unos milímetros distinta para que dos caras nunca queden en el mismo plano (parpadean)
-    const e=(nCaja=(nCaja+1)%17)*(FINO?.0002:.0024);w+=e;d+=e;tw+=e;td+=e;y-=e/2;h+=e;    const ff=FINA;FINA=fina(w,h,d);c=hex(c);const j=1+(this.rnd()-.5)*(o.j??.12);c=[c[0]*j,c[1]*j,c[2]*j];
+    const e=(nCaja=(nCaja+1)%17)*(FINO?.0002:.0024);w+=e;d+=e;tw+=e;td+=e;y-=e/2;h+=e;    const ff=FINA,nn=this.no;if(this.leve===2&&(w<.29)+(h<.29)+(d<.29)>1)this.no=1;FINA=fina(w,h,d);c=hex(c);const j=1+(this.rnd()-.5)*(o.j??.12);c=[c[0]*j,c[1]*j,c[2]*j];
     this.push(x,y+h/2,z,o.ry||0,o.rx||0,o.rz||0);const a=w/2,b=d/2,p=tw/2,q=td/2,k=h/2,ox=o.ox||0,oz=o.oz||0;
     const A=[-a,-k,b],B=[a,-k,b],C=[a,-k,-b],D=[-a,-k,-b],E=[-p+ox,k,q+oz],F=[p+ox,k,q+oz],G=[p+ox,k,-q+oz],H=[-p+ox,k,-q+oz],u=null;
     this.quad([A,B,F,E],c,l,u,o).quad([C,D,H,G],c,l,u,o).quad([B,C,G,F],c,l,u,o).quad([D,A,E,H],c,l,u,o).quad([E,F,G,H],o.top||c,o.tl??l,u,o);
-    if(o.bot)this.quad([D,C,B,A],c,l,u,o);FINA=ff;return this.pop()}
-  cyl(x,y,z,r,h,n,c,l=0,o={}){const ff=FINA;FINA=r<.043&&(o.rt??r)<.043?1:0;c=hex(c);const rt=o.rt??r,ex=o.ex??this.ex,s=TS[l],j=1+(this.rnd()-.5)*.1;c=[c[0]*j,c[1]*j,c[2]*j];
+    if(o.bot)this.quad([D,C,B,A],c,l,u,o);FINA=ff;this.no=nn;return this.pop()}
+  cyl(x,y,z,r,h,n,c,l=0,o={}){const ff=FINA,nn=this.no;if(this.leve===2){if(r<.12||h<.4&&r<.35)this.no=1;n=Math.min(n,6)}FINA=r<.043&&(o.rt??r)<.043?1:0;c=hex(c);const rt=o.rt??r,ex=o.ex??this.ex,s=TS[l],j=1+(this.rnd()-.5)*.1;c=[c[0]*j,c[1]*j,c[2]*j];
     if(o.ax==='x')this.push(x,y,z,0,0,PI/2).push(0,-h/2,0);else if(o.ax==='z')this.push(x,y,z,0,PI/2,0).push(0,-h/2,0);else this.push(x,y,z,o.ry||0,o.rx||0,o.rz||0).push(0,0,0);
     const sl=(r-rt)/h,P=2*PI*r*s;const nu=Math.max(1,Math.round(P));
     for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),ua=i/n*nu,ub=(i+1)/n*nu;
@@ -63,8 +64,8 @@ class MB{ // constructor de mallas
       if(!o.open){const t=o.top?hex(o.top):c,m=o.tl??l;
         for(const q of[[0,0],[cb*rt,sb*rt],[ca*rt,sa*rt]])this.vt(q[0],h,q[1],0,1,0,t,q[0]*s,q[1]*s,m,ex);
         if(o.bot||o.ax)for(const q of[[0,0],[ca*r,sa*r],[cb*r,sb*r]])this.vt(q[0],0,q[1],0,-1,0,t,q[0]*s,q[1]*s,m,ex)}}
-    FINA=ff;return this.pop().pop()}
-  sph(x,y,z,r,c,l=0,o={}){c=hex(c);const n=o.n||8,m=o.m||6,ex=o.ex??this.ex,s=TS[l],jt=o.jit||0,sd=this.rnd()*99,sy=o.sy||1,sz=o.sz||1,sx=o.sx||1;
+    FINA=ff;this.no=nn;return this.pop().pop()}
+  sph(x,y,z,r,c,l=0,o={}){if(this.leve===2&&r<.4){this.rnd();return this}c=hex(c);const n=o.n||8,m=o.m||6,ex=o.ex??this.ex,s=TS[l],jt=o.jit||0,sd=this.rnd()*99,sy=o.sy||1,sz=o.sz||1,sx=o.sx||1;
     const P=(i,k)=>{const a=(i%n)/n*TAU,b=k/m*(o.half?PI/2:PI),q=1+jt*(Math.sin(a*3+sd+b*5)*.5+Math.sin(a*5+b*7+sd*2)*.5),sb=Math.sin(b);return[Math.cos(a)*sb*r*q*sx,Math.cos(b)*r*q*sy,Math.sin(a)*sb*r*q*sz,Math.cos(a)*sb/sx,Math.cos(b)/sy,Math.sin(a)*sb/sz,i/n*TAU*r*s,b*r*s]};
     this.push(x,y,z,o.ry||0,o.rx||0,o.rz||0);
     for(let k=0;k<m;k++)for(let i=0;i<n;i++){const A=P(i,k),B=P(i+1,k),C=P(i+1,k+1),D=P(i,k+1);for(const q of[A,B,C,A,C,D]){const g=jt?.62+.45*sst(-r,r,q[1]):1;this.vt(q[0],q[1],q[2],q[3],q[4],q[5],[c[0]*g,c[1]*g,c[2]*g],q[6],q[7],l,ex)}}
@@ -126,7 +127,13 @@ void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
  vec4 t=texture(uN,vec3(vU,vL));vec3 n=bump(N,vW,vU,t.xyz*2.-1.);
 #endif
 
- vec3 c=a.rgb*vC;bool la=vL>19.5&&vL<25.5||vL>28.5;if(la)c=a.rgb*mix(vec3(1),vC,a.a);
+ vec3 c=a.rgb*vC;
+#ifndef ALFA
+ /* las paredes no son de un solo tono: el sol las gasta, el agua baja y el piso las salpica */
+ if(uSk==0&&vE<.5&&abs(N.y)<.5&&(vL>6.5&&vL<7.5||vL>.5&&vL<1.5||vL>17.5&&vL<18.5)){float hu=abs(N.x)>.6?vW.z:vW.x;float m1=texture(uA,vec3(hu*.045,vW.y*.07,8.)).a,m2=texture(uA,vec3(hu*.31,vW.y*.085,9.)).a;if(vL>6.5&&vL<7.5)c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.84);
+  c*=mix(.80,1.09,smoothstep(.28,.72,m1));c=mix(c,c*vec3(.66,.60,.50),smoothstep(.56,.80,m2)*.36);c=mix(c,c*vec3(.60,.52,.42),(1.-smoothstep(.15,1.5,vW.y+(m2-.5)*2.2))*.5);}
+#endif
+ bool la=vL>19.5&&vL<25.5||vL>28.5;if(la)c=a.rgb*mix(vec3(1),vC,a.a);
 #ifdef ESP
  if(vL>16.5&&vL<17.5){vec4 g=texture(uA,vec3(vW.xz*.11,8.));c=mix(c,g.rgb*vec3(.60,.62,.50),smoothstep(.74,.90,N.y+(g.a-.5)*.4));}
 #endif
@@ -140,6 +147,9 @@ void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
   r=mix(r,mix(uFog*1.05,uSky*1.15,.5),clamp(fr*.40+.03,0.,.36));r+=uSunC*pow(max(dot(m,normalize(uSun+v)),0.),420.)*.8*s;r+=(uSunC*.06+uSky*.08)*smoothstep(.972,.99,h2)*smoothstep(.2,.9,e);O=vec4(fin(r,vW),1.);return;}
 #endif
  vec3 r=lit(c,n,vW,vS,t.w,ao);
+#ifdef ALFA
+ /* la luz pasa a través de las hojas cuando miras hacia el sol */r+=c*uSunC*.30*pow(max(dot(normalize(vW-uEye),uSun),0.),2.);
+#endif
  if(vE>.5&&vE<1.5)r=vC*1.7;else if(vE>1.5&&vE<2.5)r=la?r+c*vec3(2.6,1.7,.8)*uNight*(1.-a.a):mix(r*vec3(.5,.6,.68),vC*2.,uNight);
 #ifdef ESP
  if(vE>5.5&&vE<8.5){vec3 v=normalize(uEye-vW),q=reflect(-v,N);float k=vE<6.95?clamp(1.-(vE-6.)*1.18,0.,1.):1.,fr=pow(1.-max(dot(N,v),0.),4.),so=smoothstep(.985,.999,dot(q,uSun))*max(0.,dot(N,uSun)+.2);vec3 e=mix(uGnd*.55,mix(uFog*1.05,uSky*1.25,smoothstep(.05,.7,q.y)),smoothstep(-.06,.10,q.y));
@@ -220,7 +230,7 @@ const TN=512;
 const imagen=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(u));i.src=u});
 async function makeTextures(prog){ // láminas pintadas con fuente/arte/texturas.py: 5x5 cuadros de 512
   const pv='?v='+(window.VERSION_P||0),[ic,ia,ci]=await Promise.all(['tx_c','tx_a','cielo'].map(n=>imagen('p/'+n+'.webp'+pv)));await prog(.3);
-  const A=gl.createTexture(),N=gl.createTexture(),NT2=30;
+  const A=gl.createTexture(),N=gl.createTexture(),NT2=31;
   for(const[t,f,q]of[[A,gl.SRGB8_ALPHA8,TN],[N,gl.RGBA8,FLU?1:TN]]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(q)+1,f,q,q,NT2)}
   const cc=document.createElement('canvas');cc.width=cc.height=TN;const cx=cc.getContext('2d',{willReadFrequently:true}),lee=(im,l)=>{cx.drawImage(im,l%5*TN,(l/5|0)*TN,TN,TN,0,0,TN,TN);return cx.getImageData(0,0,TN,TN).data};
   const b=new Uint8Array(TN*TN*4),nor=(d,l)=>{if(FLU)return;const h=i=>(d[i*4]+d[i*4+1]*1.4+d[i*4+2]*.6)/765;for(let y=0,i=0;y<TN;y++)for(let x=0;x<TN;x++,i++){const dx=(h(y*TN+(x+511)%TN)-h(y*TN+(x+1)%TN))*2.6,dy=(h((y+511)%TN*TN+x)-h((y+1)%TN*TN+x))*2.6,q=1/Math.sqrt(dx*dx+dy*dy+1);b[i*4]=(dx*q*.5+.5)*255;b[i*4+1]=(dy*q*.5+.5)*255;b[i*4+2]=(q*.5+.5)*255;b[i*4+3]=l===13?200:l===11?70:12}gl.bindTexture(gl.TEXTURE_2D_ARRAY,N);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,TN,TN,1,gl.RGBA,gl.UNSIGNED_BYTE,b)};
@@ -278,7 +288,7 @@ function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
   const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
-    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&hyp(cx-G.eye[0],cz-G.eye[2])>78||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390)||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2]),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;
+    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&hyp(cx-G.eye[0],cz-G.eye[2])>78||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390)||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2]),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80)continue;
     M4.trs(TM,o.x,o.y||0,o.z,o.ry||0);if(o.sy!=null&&o.sy!==1){TM[4]*=o.sy;TM[5]*=o.sy;TM[6]*=o.sy}
     gl.uniformMatrix4fv(u.uM,false,TM);if(!sh)gl.uniform4fv(u.uTint,o.tint||NT);if(sh)traza(m,4);else{traza(m);if(m.ns)G.esp.push([m,TM.slice(),o.tint])}if(m.na&&!(sh&&o.lejos))cal.push([m,TM.slice(),o.tint]);n++}
   return n}

@@ -148,6 +148,122 @@ def matojo(seed,n,alto,c0,c1):
         x=256+r.normal()*70;h=alto*r.uniform(.55,1);b=(x-256)*.9+r.uniform(-70,70);t=np.linspace(0,1,12);w=11*(1-t)+1;cx=np.clip(x+b*t**1.8,8,g-8);cy=g-4-h*t;p=np.concatenate([np.stack([cx-w,cy],1),np.stack([cx+w,cy],1)[::-1]]);lum=r.uniform(0,1);c=tuple(float(v) for v in(np.array(c0)*(1-lum)+np.array(c1)*lum)*255);cv2.fillPoly(im,[np.round(p*16).astype(np.int32)],c,cv2.LINE_AA,4);cv2.fillPoly(al,[np.round(p*16).astype(np.int32)],255,cv2.LINE_AA,4)
     f=np.linspace(1,.55,g)[:,None,None];return (im*f).astype(np.uint8),al
 T[27],A[27]=junta([fronda(),pinoR(),matojo(3,75,470,(.55,.62,.38),(.93,.97,.70)),matojo(8,60,400,(.62,.50,.36),(.95,.80,.62))])
+# ================= TEXTURAS CON MÁS DETALLE (29 dic 2026): menos pincel y más material de verdad =================
+def grano(seed,a=.012):return ru(1.0,seed)[...,None]*a
+def relieve(h,k):return lis(1+np.clip((np.roll(h,2,0)-np.roll(h,-2,0))*-k+(np.roll(h,2,1)-np.roll(h,-2,1))*-k*.7,-.35,.35))
+def rayas_agua(seed,k=1.):return np.clip(ss(.7,2.4,ru(5,seed,110)*.8+ru(14,seed+1,150)*.6)*k,0,1)
+def pelos(seed,n,largo=420): # grietas muy finas
+    im=np.zeros((N*3,N*3),np.uint8);r=np.random.default_rng(seed)
+    for i in range(n):
+        x,y=r.uniform(N,2*N,2);an=r.uniform(0,6.28);l=largo*r.uniform(.4,1)
+        while l>0:st=r.uniform(8,20);nx,ny=x+np.cos(an)*st,y+np.sin(an)*st;cv2.line(im,(int(x),int(y)),(int(nx),int(ny)),255,1,cv2.LINE_AA);x,y=nx,ny;an+=r.uniform(-.55,.55);l-=st
+    q=np.zeros((N,N),np.float32)
+    for i in range(3):
+        for j in range(3):q=np.maximum(q,im[i*N:i*N+N,j*N:j*N+N]/255.)
+    return q
+# 7 estuco pintado: llana, remiendos de otro tono, agua que chorrea, grietas finas y picaduras
+ll=ru(9,401,30)*.6+ru(30,402,9)*.5;h=ll*.5+ru(1.6,403)*.55+fb(7,3,404)*.4;g=lis(.93+fb(75,4,405)*.022+ll*.010)
+r=np.random.default_rng(406)
+for i in range(5):
+    x,y,w,hh=int(r.uniform(0,N)),int(r.uniform(0,N)),int(r.uniform(150,330)),int(r.uniform(90,240));m=np.zeros((N,N),np.float32);m[np.ix_((np.arange(hh)+y)%N,(np.arange(w)+x)%N)]=1;m=ss(.42,.58,gf(m,9,mode='wrap')+ru(9,410+i)*.05);g*=lis(1+m*r.uniform(-.055,.045))
+g=g*relieve(h,.020);ch=rayas_agua(420,.8);g=mz(g,g*np.array([.80,.775,.72]),ch*.55);g*=lis(1-pelos(423,9)*.30);pic=ss(2.5,2.75,ru(3.2,424)+.4*fb(40,3,425));g=mz(g,np.array([.62,.59,.54]),pic*.8);T[7]=np.clip(g*np.array([1,.992,.972])+grano(426),0,1)
+# 1 hormigón: poros, juntas del encofrado y manchas
+h=ru(1.8,431)*.5+fb(9,3,432)*.5;por=ss(2.35,2.6,ru(2.6,433));g=lis(.84+fb(80,5,434)*.040)*relieve(h,.030);g=mz(g,g*np.array([.72,.69,.62]),rayas_agua(435,.9)*.6);g*=lis(1-por*.35-pelos(436,8)*.35);j=((Y%512<4)|(X%512<4));g[j]*=.70;g[(Y%512>=4)&(Y%512<8)]*=1.07;T[1]=np.clip(g*np.array([1,.985,.95])+grano(437,.016),0,1)
+# 2 zinc: onda marcada, solape entre planchas, clavos y óxido que baja de ellos
+fz=X/N*2*np.pi*20;w=np.cos(fz);g=lis(.66+.20*w+.10*np.clip(w,0,1)**6+fb(90,3,441)*.03+ru(60,442,2)*.012);y5=Y%512;g*=lis(1-.45*np.exp(-y5/9.)+.10*np.exp(-((y5-16)/7.)**2));ox=np.zeros((N,N),np.float32);r=np.random.default_rng(443)
+for yy in(30,286,542,798):
+    for c in range(1,20,3):
+        x=int((c)*N/20);cv2.circle(ox,(x,yy),5,1.,-1);
+        if r.uniform()<.75:l=int(r.uniform(40,200));ww=int(r.uniform(3,9));cv2.line(ox,(x,yy),(x,min(N-1,yy+l)),float(r.uniform(.4,.9)),ww)
+ox=np.clip(gf(ox,(9,2.2),mode='wrap')*1.6+ss(1.0,2.3,fb(55,5,444)+.5*ru(3,445,60))*.75+np.exp(-((y5-505)/14.)**2)*.35*ss(-.5,1.,fb(30,3,446)),0,1);T[2]=np.clip(mz(g,np.array([.46,.25,.14])*(.62+.42*(w[...,None]*.5+.5))+fb(12,3,447)[...,None]*.03,ox*.85)+grano(448),0,1)
+for yy in(30,286,542,798):
+    for c in range(1,20,3):cv2.circle(T[2],(int(c*N/20),yy),3,(.80,.78,.74),-1,cv2.LINE_AA)
+# 15 teja de barro: canal y tapa, cada una con su tono, borde, sombra y hongo
+nt=14;fi=9;H=N/fi;f=(Y*fi)//N;y=(Y-f*H)/H;ut=(X*nt/N)%1;ct=(X*nt)//N;r=np.random.default_rng(451);to=r.uniform(.70,1.10,(fi,nt));hu=r.uniform(-1,1,(fi,nt));tap=ut<.60;ur=np.where(tap,ut/.60,(ut-.60)/.40);alt=np.where(tap,np.sin(ur*np.pi),-.55*np.sin(ur*np.pi));lum=np.where(tap,.52+.56*np.sin(np.clip(ur*1.04-.02,0,1)*np.pi)**.8-.16*(ur-.42),.34+.20*np.sin(ur*np.pi));yb=y+.05*np.where(tap,-np.sin(ur*np.pi),np.sin(ur*np.pi));bord=np.exp(-((yb-.055)/.028)**2);somb=np.exp(-np.clip(yb,0,1)/.05)*.75+np.exp(-np.clip(yb,0,1)/.22)*.22
+g=lis(lum*to[f,ct]);g*=np.stack([1+.015*hu[f,ct],.99-.02*hu[f,ct],.95-.035*hu[f,ct]],-1);g*=lis(1-somb*(yb<.5)+bord*.20)+fb(14,4,452)[...,None]*.035;ho=ss(.7,2.0,fb(60,5,453)+.5*ru(4,454))*np.where(tap,.55,.9);g=mz(g,np.array([.30,.29,.22])*lis(.7+.4*lum),ho*.75);T[15]=np.clip(g*1.06+grano(455,.018),0,1)
+# 18 y 3: tablas con veta, clavos y pintura gastada en los bordes
+def tablas2(n,seed,som_,gas):
+    H=N/n;f=(Y*n)//N;y=Y-f*H;r=np.random.default_rng(seed);b=r.uniform(.84,1.05,n)[f];off=r.integers(0,N,n)[f];xo=(X+off)%N
+    v=ru(3.2,seed+1,.7) if 0 else gf(np.random.default_rng(seed+1).standard_normal((N,N)).astype(np.float32),(.9,42),mode='wrap');v=(v-v.mean())/v.std();v=v[(Y+f*37)%N,xo];v2=gf(np.random.default_rng(seed+2).standard_normal((N,N)).astype(np.float32),(3.5,90),mode='wrap');v2=(v2/v2.std())[(Y+f*91)%N,xo];g=lis(b*(.90+v*.030+v2*.045));g*=np.array([1,.975,.94])
+    g*=lis(1-som_*np.exp(-y/(H*.05))-.14*ss(H*.72,H,y)+.12*np.exp(-((y-H*.15)/(H*.045))**2));g[xo<5]*=.5
+    pe=ss(.9,1.5,fb(26,5,seed+3)+v*.35+1.3*np.exp(-(H-y)/(H*.10)))*gas;g=mz(g,np.array([.66,.60,.52])*lis(b*(.80+v*.05)),pe)
+    for i in range(n):
+        for x in range(64,N,256):cv2.circle(g,(int((x-off[int(i*H)+2,0])%N),int(i*H+H*.5)),4,(.42,.38,.34),-1,cv2.LINE_AA)
+    return np.clip(g+grano(seed+5),0,1),pe
+T[18],_=tablas2(9,461,.62,.75);T[3],_=tablas2(12,471,.50,.25)
+# 4, 16 y 19: más grano y relieve sobre los bloques
+for i,s_,k in((4,481,.030),(16,484,.040),(19,487,.026)):T[i]=np.clip(T[i]*relieve(ru(2.2,s_)*.6+fb(10,3,s_+1)*.6,k)*(1-rayas_agua(s_+2,.6)[...,None]*.12)+grano(s_+2,.018),0,1)
+# 12 corteza: grietas hondas a lo largo
+a1=ru(5.5,491,46)+.5*ru(2.4,492,20)+.35*ru(14,493,9);cr=np.exp(-(np.abs(a1)/.30)**1.4);pl=ru(2.0,494,14);g=lis(.80+a1*.05+pl*.045-cr*.42);g*=np.array([1,.94,.86]);g=mz(g,np.array([.52,.55,.40]),ss(.9,2.2,fb(60,4,495))*.35);T[12]=np.clip(g*relieve(-cr*2+pl*.4,.05)+grano(496,.02),0,1)
+# 20 ventanas: un poco de polvo y agua debajo, sin tocar lo que se pinta
+pv=ss(.4,2.2,fb(40,4,498)+ru(6,499,60)*.6);T[20]=np.clip(mz(T[20],T[20]*np.array([.80,.76,.68]),pv*.35),0,1);T[21]=np.clip(mz(T[21],T[21]*np.array([.80,.76,.68]),np.roll(pv,300,1)*.35),0,1)
+g=N//2
+# --- follaje: ramitas con hojas pequeñas, más oscuras adentro y abajo ---
+def hoja2(im,al,x,y,l,w,an,c,cur=0.):
+    t=np.linspace(0,1,9);pe=np.sin(np.pi*t**.75)*w/2;ej=np.stack([t*l,cur*l*(t*t)],1);a=ej+np.stack([0*t,pe],1);b=(ej-np.stack([0*t,pe],1))[::-1];ca,sa=np.cos(an),np.sin(an);R_=np.array([[ca,sa],[-sa,ca]]);o=np.array([x,y]);P=lambda q:np.round((q@R_+o)*16).astype(np.int32)
+    cv2.fillPoly(im,[P(np.concatenate([a,b]))],tuple(float(v) for v in c),cv2.LINE_AA,4);cv2.fillPoly(al,[P(np.concatenate([a,b]))],255,cv2.LINE_AA,4);cv2.fillPoly(im,[P(np.concatenate([ej,b]))],tuple(float(v*.80) for v in c),cv2.LINE_AA,4);cv2.polylines(im,[P(ej)],False,tuple(float(min(255,v*1.22+8)) for v in c),1,cv2.LINE_AA,4)
+def follaje(seed,ramas,largo,ancho,osc,cla,caida=.25,rad=238,paso=.55,flor=None,amar=(.92,.88,.52)):
+    im=np.zeros((g2,g2,3),np.uint8);al=np.zeros((g2,g2),np.uint8);im[:]=np.array(osc)*255*.8;r=np.random.default_rng(seed);cx,cy=256,262;L=[]
+    for k in range(ramas):
+        an=r.uniform(0,6.283);R1=rad*r.uniform(.62,1.0);q0=r.uniform(0,.35)*rad;x,y=cx+np.cos(an)*q0*.6,cy+np.sin(an)*q0*.6;d=an+r.uniform(-.5,.5);n=int(R1/(largo*paso));pr=k/ramas;pts=[(x,y)]
+        for i in range(n):
+            d+=r.uniform(-.16,.16)+caida*.10*np.cos(d);x+=np.cos(d)*largo*paso;y+=np.sin(d)*largo*paso
+            if np.hypot(x-cx,y-cy)>rad:break
+            pts.append((x,y))
+        L.append((pr,pts,d))
+    for pr,pts,_ in L:
+        cv2.polylines(im,[np.round(np.array(pts)*16).astype(np.int32)],False,(84,70,52),3,cv2.LINE_AA,4);cv2.polylines(al,[np.round(np.array(pts)*16).astype(np.int32)],False,255,3,cv2.LINE_AA,4)
+        for i,(x,y) in enumerate(pts):
+            d=np.arctan2(y-pts[i-1][1],x-pts[i-1][0]) if i else np.arctan2(pts[-1][1]-y,pts[-1][0]-x)
+            for s in((-1,1) if i<len(pts)-1 else(-1,0,1)):
+                l=largo*r.uniform(.75,1.15);a=d+s*r.uniform(.65,1.15)+r.uniform(-.2,.2);ex,ey=x+np.cos(a)*l,y+np.sin(a)*l
+                if not(6<ex<g2-6 and 6<ey<g2-6):continue
+                lum=np.clip(.10+.62*pr+(cy-y)/rad*.22+i/len(pts)*.16+r.uniform(-.13,.13),0,1);c=np.array(osc)*(1-lum)+np.array(cla)*lum;c=c*(1-(am:=max(0,r.uniform(-.9,.35))))+np.array(amar)*am;hoja2(im,al,x,y,l,l*ancho*r.uniform(.85,1.1),a,c*255,r.uniform(-.12,.12))
+        if flor and pr>.25:
+            for i in range(flor[1]):
+                x,y=pts[int(r.integers(0,len(pts)))];x+=r.uniform(-24,24);y+=r.uniform(-24,24)
+                if not(20<x<g2-20 and 20<y<g2-20):continue
+                b=np.array(flor[0][int(r.integers(0,len(flor[0])))])*(.62+.38*np.clip(pr+(cy-y)/rad*.3,0,1))*255
+                for q in range(5):a=q*1.257+r.uniform(0,.6);hoja2(im,al,x,y,flor[2]*r.uniform(.8,1.2),flor[2]*.72,a,b)
+    return im,al
+g2=512
+T[26],A[26]=junta([follaje(501,46,34,.50,(.20,.26,.14),(.78,.84,.50)),follaje(502,54,28,.46,(.19,.25,.15),(.72,.80,.48)),follaje(503,40,40,.40,(.17,.23,.13),(.70,.78,.44),.6),follaje(504,34,34,.44,(.22,.30,.15),(.66,.78,.40),.2,215,.6,([(.95,.93,.86),(.93,.62,.70),(.95,.80,.35)],3,12))])
+def coco(seed=511,n=78,dens=1.): # hoja de palma: hojillas finas, algunas dobladas o partidas
+    im=np.zeros((g2,g2,3),np.uint8);al=np.zeros((g2,g2),np.uint8);im[:]=(74,84,48);r=np.random.default_rng(seed)
+    for i in range(n):
+        t=i/(n-1);x=10+t*486
+        for s in(-1,1):
+            if r.uniform()<.05:continue
+            an=s*(1.22-.80*t+r.uniform(-.09,.09));l=(70+178*np.sin(np.pi*min(1,t*.84+.13)))*(1-.45*t**4)*r.uniform(.86,1.04);l=min(l,244/max(.2,abs(np.sin(an))));lum=np.clip(.42+.34*t+r.uniform(-.16,.16)+(.10 if s<0 else 0),0,1);c=np.array([.30,.36,.17])*(1-lum)+np.array([.84,.88,.54])*lum
+            if r.uniform()<.10:c=c*.5+np.array([.80,.68,.40])*.5
+            hoja2(im,al,x,256,l,11.5*dens,an,c*255,-s*.10*r.uniform(.4,1.4))
+    cv2.line(im,(2,256),(506,256),(196,186,120),8,cv2.LINE_AA);cv2.line(im,(2,253),(506,254),(226,218,160),2,cv2.LINE_AA);cv2.line(al,(2,256),(506,256),255,7,cv2.LINE_AA);return im,al
+def pino2():
+    im=np.zeros((g2,g2,3),np.uint8);al=np.zeros((g2,g2),np.uint8);im[:]=(46,58,38);r=np.random.default_rng(521);F=[]
+    for b in range(13):
+        y=22+b*35;Lb=(46+b*14.5)*1.0
+        for s in(-1,1):
+            q=Lb*r.uniform(.82,1.08);F.append((y+r.uniform(-9,9),s,q))
+    for y,s,q in F:
+        m=max(4,int(q/9));cv2.line(im,(256,int(y)),(int(256+s*q),int(y+q*.40)),(92,74,54),4,cv2.LINE_AA);cv2.line(al,(256,int(y)),(int(256+s*q),int(y+q*.40)),255,4,cv2.LINE_AA)
+        for i in range(m*9):
+            u=r.uniform(.04,1.03);x=256+s*q*u;yy=y+q*u*.40;a=(0 if s>0 else np.pi)+s*.38+r.uniform(-1.25,1.25);l=r.uniform(17,30);ex,ey=x+np.cos(a)*l,yy+np.sin(a)*l
+            if not(4<ex<g2-4 and 4<ey<g2-6):continue
+            lum=np.clip(.16+.58*u+r.uniform(-.18,.20)-(.18 if np.sin(a)>.4 else 0),0,1);c=np.array([.20,.28,.16])*(1-lum)+np.array([.66,.78,.46])*lum;hoja2(im,al,x,yy,l,4.2,a,c*255)
+    cv2.line(im,(256,8),(256,490),(88,70,50),7);cv2.line(al,(256,8),(256,490),255,7);return im,al
+T[27],A[27]=junta([coco(),pino2(),matojo(3,130,470,(.34,.40,.18),(.86,.90,.56)),matojo(8,105,400,(.44,.34,.22),(.93,.80,.58))])
+def platano():
+    im=np.zeros((g2,g2,3),np.uint8);al=np.zeros((g2,g2),np.uint8);im[:]=(80,96,44);r=np.random.default_rng(531);x=np.arange(6,506);t=(x-6)/500.
+    for s in(-1,1):
+        w=(238*np.sin(np.pi*np.clip(t*.93+.05,0,1))**.55);corte=np.zeros(500)
+        for k in range(17):c0=int(r.uniform(20,480));wd=int(r.uniform(3,9));corte[c0:c0+wd]=np.maximum(corte[c0:c0+wd],r.uniform(.35,.92))
+        for i,xx in enumerate(x):
+            q=w[i]*(1-corte[i]*1.0)*(1+.02*np.sin(i*.6));sl=.32
+            lum=.58+.20*np.sin(i*.42)+.10*np.sin(i*1.7)+(.10 if s<0 else -.04);c=np.clip(np.array([.40,.50,.18])*(1-lum)+np.array([.78,.86,.42])*lum,0,1)*255
+            p0=(int(xx),256);p1=(int(min(508,xx+q*sl)),int(256+s*q));cv2.line(im,p0,p1,tuple(float(v) for v in c),2,cv2.LINE_AA);cv2.line(al,p0,p1,255,2,cv2.LINE_AA)
+    e=ss(200,240,np.abs(np.mgrid[0:g2,0:g2][0]-256));im=(im*(1-.25*e[...,None])+np.array([150,120,60])*.25*e[...,None]).astype(np.uint8);cv2.line(im,(0,256),(508,256),(206,210,140),9,cv2.LINE_AA);cv2.line(al,(0,256),(508,256),255,9,cv2.LINE_AA);return im,al
+# 30: flamboyán en flor, almendro o mango de hoja grande, trinitaria morada, hoja de plátano
+T[30],A[30]=junta([follaje(541,50,22,.34,(.22,.28,.12),(.66,.76,.38),.2,238,.62,([(.92,.20,.08),(.97,.27,.08),(.78,.10,.06)],22,17)),follaje(542,30,62,.42,(.13,.20,.10),(.60,.72,.36),.5,232,.42),follaje(543,46,24,.52,(.20,.28,.13),(.62,.74,.38),.5,232,.6,([(.86,.22,.58),(.94,.36,.68),(.72,.14,.48)],6,13)),platano()])
 # ================= LO VIEJO Y ARRUINADO (zonas de peligro) =================
 def grie(seed,n,largo=520):
     im=np.zeros((N*3,N*3),np.uint8);r=np.random.default_rng(seed)
@@ -226,7 +342,7 @@ def basu():
     return im,al
 T[28],A[28]=junta([enre(),graf(),hoyo(),basu()])
 # hoja de láminas de 5 a lo ancho y 6 a lo alto, de 512
-nl=30;c=np.zeros((3072,2560,3),np.uint8);a=np.full((3072,2560),128,np.uint8)
+nl=31;c=np.zeros((3584,2560,3),np.uint8);a=np.full((3584,2560),128,np.uint8)
 LISO=set(range(20))|{22,23,29}
 for i in range(nl):
     if i not in T:continue
@@ -236,5 +352,5 @@ for i in range(nl):
     c[y:y+512,x:x+512]=t*255+.5
     if i in A:a[y:y+512,x:x+512]=cv2.resize(np.clip(A[i][::-1] if i in LISO else A[i],0,1).astype(np.float32),(512,512),interpolation=cv2.INTER_AREA)*255
 from PIL import Image
-Image.fromarray(c).save(P+'tx_c.webp',quality=86,method=6);Image.fromarray(a).save(P+'tx_a.webp',quality=80,method=6)
+Image.fromarray(c).save(P+'tx_c.webp',quality=88,method=6);Image.fromarray(a).save(P+'tx_a.webp',quality=80,method=6)
 cv2.imwrite('/tmp/tx.jpg',c[...,::-1])
