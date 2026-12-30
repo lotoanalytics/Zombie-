@@ -179,8 +179,8 @@ const NIVEL=[
   {n:'Alto',t:'Más nítido, más luces de noche y sombras más finas.',tope:900,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:6,cua:60},
   {n:'Máximo',t:'Relieve en paredes y suelo, y brillos. Pide un chip muy fuerte.',tope:1440,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:8,cua:60}];
 const MAXN=NIVEL.length-1,mano=()=>matchMedia('(pointer:coarse)').matches;
-const CLG='calle-zombi-graficos';let GF={v:2,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
-try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==2){g.v=2;if(g.nivel===3)g.nivel=4;g.op={}}GF=Object.assign(GF,g)}}catch(e){}
+const CLG='calle-zombi-graficos';let GF={v:3,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
+try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==3){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=3;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
 const guardaGra=()=>{try{localStorage.setItem(CLG,JSON.stringify(GF));return localStorage.getItem(CLG)!=null}catch(e){return false}};
 /* GPU: nombre del chip que dibuja. RARA: los que pintaron mal los colores con los dibujadores completos */
 let GPU='',RARA=false,GQ=null,NIV=2,SEG=false,SOM=1,COMP=null;
@@ -220,7 +220,7 @@ const FILTRO=[['Clásico',[0,0,0,0]],['Brillante',[.10,.13,0,.01]],['Vivo',[.38,
 
 /* 2) la medida: dibuja el campamento como se ve jugando y espera a que el chip termine cada cuadro.
    REL: cuánto pesa cada nivel comparado con Medio. LUGAR: los sitios más cargados pesan más que el campamento */
-const REL=[.42,.72,1,1.30,2.7],LUGAR=1.35;
+const REL=[.42,.72,1,1.30,2.7],LUGAR=1.15;
 function decide(ms,act,sup,seguro){const base=Math.max(.5,ms-1.5)*LUGAR/REL[act];let n=0;for(let i=0;i<=MAXN;i++)if(base*REL[i]<=(i===MAXN?11:14.5))n=i;return Math.max(0,Math.min(MAXN,Math.max(sup-seguro,Math.min(sup+seguro,n))))}
 function cronometra(){const px=new Uint8Array(4),T=[],as=cv.width/cv.height;G.cielo=true;G.fov=.94;setSky(.42);for(let i=0;i<14;i++){const a=(i%4)*PI/2+.6,t=performance.now();cam([0,1.7,0],4.2,.16,a,.94,as);render(camp,i*.1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>3)T.push(performance.now()-t);if(i>6&&performance.now()-cronometra.t0>2500)break}T.sort((a,b)=>a-b);return T[T.length>>1]||16}
 /* devuelve true si hay que volver a cargar con otros dibujadores */
@@ -231,13 +231,17 @@ function mideTelefono(){const{r,seguro}=supone();if(GF.med&&GF.med.g===GPU&&GF.m
 
 /* 3) jugando: primero cede la nitidez y, si no alcanza, baja un nivel. Si le sobra por un buen rato, sube uno al entrar a otro lugar; si no lo aguanta, no lo vuelve a intentar */
 let calid=.85,topeN=1,rapido=0,lento=0,msc=16,fps=0,sobra=0,HZ=60,hzL=[];
-function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;lento++;if(GQ.cua===30)return;const pi=GQ.alta?.78:.62;
-  if(msc>20.5){rapido=sobra=0;if(lento>90){lento=0;if(calid>pi+.01){topeN=calid-.05;calid=Math.max(pi,calid-.12);GF.nit=calid;medida()}else if(msc>23&&gk>GKN()*.6)gk-=.2;else if(msc>22)bajaNivel()}}
+function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;lento++;if(GQ.cua===30)return;const pi=GQ.alta?.78:.62,chip=!(MIDE.gpu>0&&MIDE.gpu<9);/* si al chip le sobra tiempo, bajar la nitidez no ayuda: lo que pesa es el cálculo */
+  if(msc>20.5){rapido=sobra=0;if(lento>90){lento=0;if(calid>pi+.01&&chip){topeN=calid-.05;calid=Math.max(pi,calid-.12);GF.nit=calid;medida()}else if(msc>23&&gk>GKN()*.6)gk-=.2;else if(msc>22)bajaNivel()}}
   else if(msc<17.9){sobra+=re;if(++rapido>900&&calid<topeN-.01&&lento>90){rapido=lento=0;calid=Math.min(topeN,calid+.12);GF.nit=calid;medida()}}else rapido=0}
 function bajaNivel(){if(GF.nivel>=0||NIV<=0)return;const n=NIV-1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n,tope:n});calid=GF.nit=.85;topeN=1;guardaGra();
   if(clase(n)===COMP.c)poneGraficos();else{/* con estos dibujadores no se puede del todo: se aligera ya, y al abrir otra vez entra completo */NIV=n;const q=opcDe(GF);aplicaGraficos();q.som||(SOM=0,limpiaSombra());GQ.bor=COMP.bor;gk=GKN();medida()}
   aviso('Bajé los gráficos a '+NIVEL[n].n+' para que corra bien')}
 function subeNivel(){if(GF.nivel>=0||sobra<75||calid<.97||NIV<1||NIV>=MAXN-1||NIV>=(GF.med&&GF.med.tope!=null?GF.med.tope:MAXN-1)||SEG)return;sobra=0;const n=NIV+1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n});calid=GF.nit=.8;topeN=1;guardaGra();poneGraficos()}
+/* cuánto tarda cada parte de un cuadro, en milésimas: cálculo del teléfono, chip de gráficos y piezas mandadas */
+const MIDE={cpu:0,gpu:0,ext:null,q:null,n:0,
+  ini(){if(MIDE.ext===null)MIDE.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;if(!MIDE.ext||MIDE.q||++MIDE.n%12)return;MIDE.q=gl.createQuery();MIDE.ab=1;gl.beginQuery(MIDE.ext.TIME_ELAPSED_EXT,MIDE.q)},
+  fin(){if(MIDE.ab){gl.endQuery(MIDE.ext.TIME_ELAPSED_EXT);MIDE.ab=0;return}if(MIDE.q&&gl.getQueryParameter(MIDE.q,gl.QUERY_RESULT_AVAILABLE)){if(!gl.getParameter(MIDE.ext.GPU_DISJOINT_EXT)){const v=gl.getQueryParameter(MIDE.q,gl.QUERY_RESULT)/1e6;if(v>0&&v<200)MIDE.gpu=MIDE.gpu?lerp(MIDE.gpu,v,.2):v}gl.deleteQuery(MIDE.q);MIDE.q=null}}};
 /* ===== 1. MOTOR: matemática, texturas, mallas, luces y sombras ===== */
 const PI=Math.PI,TAU=PI*2,$=i=>document.getElementById(i);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -322,6 +326,14 @@ const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:bordeIni()===1,alpha:false
 const GLSL='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 /* FLU = gráficos fluidos: menos texturas por punto, pocas luces y sombras livianas. Es lo normal en el teléfono */
 let FLU=1;if(gl)escogeGraficos(gl);
+/* ----- órdenes repetidas -----
+   Cada orden al chip pasa por el navegador y en un teléfono cuesta. Si el dato es igual al que ya tenía, no se manda (video del dueño, 29 dic 2026: 41 cuadros en su A71). */
+if(gl){const P=WebGL2RenderingContext.prototype,G1=(n,k)=>{const f=P[n].bind(gl);gl[n]=k===1?(l,a)=>{if(!l||l._v===a)return;l._v=a;f(l,a)}:k===2?(l,a,b)=>{if(!l||l._v===a&&l._w===b)return;l._v=a;l._w=b;f(l,a,b)}:(l,v)=>{if(!l)return;const c=l._c,n=v.length;if(c&&c.length===n){let i=0;while(i<n&&c[i]===v[i])i++;if(i===n)return;for(;i<n;i++)c[i]=v[i]}else l._c=Float64Array.from(v);f(l,v)}};
+  G1('uniform1f',1);G1('uniform1i',1);G1('uniform2f',2);G1('uniform2fv',0);G1('uniform3fv',0);G1('uniform4fv',0);const v3=[0,0,0],v4=[0,0,0,0];gl.uniform3f=(l,a,b,c)=>{v3[0]=a;v3[1]=b;v3[2]=c;gl.uniform3fv(l,v3)};gl.uniform4f=(l,a,b,c,d)=>{v4[0]=a;v4[1]=b;v4[2]=c;v4[3]=d;gl.uniform4fv(l,v4)};
+  {const f=P.uniformMatrix4fv.bind(gl);gl.uniformMatrix4fv=(l,t,v)=>{if(!l)return;if(v.length===16){const c=l._c;if(c){let i=0;while(i<16&&c[i]===v[i])i++;if(i===16)return;for(;i<16;i++)c[i]=v[i]}else l._c=Float32Array.from(v)}f(l,t,v)}}
+  let pr=-1,va=-1,un=0,tx={};const limpia=()=>{pr=va=-1;tx={}};{const f=P.useProgram.bind(gl);gl.useProgram=p=>{if(p!==pr)f(pr=p)}}{const f=P.bindVertexArray.bind(gl);gl.bindVertexArray=v=>{if(v!==va)f(va=v)}}{const f=P.activeTexture.bind(gl);gl.activeTexture=u=>{if(u!==un)f(un=u)}}
+  {const f=P.bindTexture.bind(gl);gl.bindTexture=(t,x)=>{const k=un*65536+t;if(tx[k]===x)return;tx[k]=x;f(t,x)}}for(const n of['deleteTexture','deleteVertexArray','deleteProgram']){const f=P[n].bind(gl);gl[n]=x=>{f(x);limpia()}}}
+const MD=gl&&gl.getExtension('WEBGL_multi_draw');
 function prog(vs,fs,def=''){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,GLSL+(FLU?'#define FLU 1\n':'')+(SEG?'#define SEG 1\n':SOM?'':'#define NOSOM 1\n')+def+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}return{p,u}}
@@ -480,10 +492,26 @@ let mesh=function(b,hueso){const V=[b.v,b.al||[]],N=(V[0].length+V[1].length)/13
   const nf=I[3].length,n=nf+I[0].length,ns=I[1].length,na=I[2].length,T=nv<65536?Uint16Array:Uint32Array,X=new T(n+ns+na);X.set(I[3]);X.set(I[0],nf);X.set(I[1],n);X.set(I[2],n+ns);
   const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,U8.subarray(0,nv*32),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,X,gl.STATIC_DRAW);
   for(const[i,k,t,r,o]of[[0,3,gl.FLOAT,false,0],[1,3,gl.BYTE,true,12],[2,3,gl.HALF_FLOAT,false,16],[3,2,gl.FLOAT,false,24],[4,2,gl.UNSIGNED_BYTE,false,22]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,t,r,32,o)}gl.bindVertexArray(null);
-  return{va,vb,ib,n,nf,ns,na,it:T===Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,ib2:T.BYTES_PER_ELEMENT,c:[(x0+x1)/2,y1/2,(z0+z1)/2],r:N?hyp(x1-x0,y1,z1-z0)/2:0,h:y1}};
+  return{va,vb,ib,X,nv,o:0,n,nf,ns,na,it:T===Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,ib2:T.BYTES_PER_ELEMENT,c:[(x0+x1)/2,y1/2,(z0+z1)/2],r:N?hyp(x1-x0,y1,z1-z0)/2:0,h:y1}};
 /* dibuja una parte de la malla: 0 normal, 1 especial, 2 hojas, 3 normal y especial juntas (sombras) */
-const traza=(m,p=0)=>{const n=p===4?m.n-m.nf+m.ns:p===3?m.n+m.ns:p===2?m.na:p?m.ns:m.n;if(!n)return;gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,n,m.it,(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0)*m.ib2)};
-const freeMesh=m=>{if(m){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib)}};
+const traza=(m,p=0)=>{const n=p===4?m.n-m.nf+m.ns:p===3?m.n+m.ns:p===2?m.na:p?m.ns:m.n;if(!n)return;gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,n,m.it,(m.o+(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0))*m.ib2)};
+/* ----- lo fijo de un lugar, todo junto -----
+   Las piezas que no se mueven se guardan en un solo sitio del chip: cientos de órdenes de dibujar pasan a ser tres o cuatro. atr: cómo está escrita cada punta; paso: cuántos bytes ocupa */
+const ATR=[[0,3,'FLOAT',false,0],[1,3,'BYTE',true,12],[2,3,'HALF_FLOAT',false,16],[3,2,'FLOAT',false,24],[4,2,'UNSIGNED_BYTE',false,22]];
+function almacen(L,paso=32,atr=ATR){L=[...new Set(L)].filter(m=>m&&m.X&&m.nv&&!m.alm);if(L.length<2)return null;let nv=0,ni=0;for(const m of L){nv+=m.nv;ni+=m.X.length}
+  const A={va:gl.createVertexArray(),vb:gl.createBuffer(),ib:gl.createBuffer()},I=new Uint32Array(ni);gl.bindBuffer(gl.COPY_WRITE_BUFFER,A.vb);gl.bufferData(gl.COPY_WRITE_BUFFER,nv*paso,gl.STATIC_DRAW);let v=0,o=0;
+  for(const m of L){gl.bindBuffer(gl.COPY_READ_BUFFER,m.vb);gl.copyBufferSubData(gl.COPY_READ_BUFFER,gl.COPY_WRITE_BUFFER,0,v*paso,m.nv*paso);const X=m.X;for(let i=0;i<X.length;i++)I[o+i]=X[i]+v;m.o=o;v+=m.nv;o+=X.length;m.X=null;gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);m.alm=A;m.va=A.va;m.vb=m.ib=null;m.it=gl.UNSIGNED_INT;m.ib2=4}
+  gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);gl.bindVertexArray(A.va);gl.bindBuffer(gl.ARRAY_BUFFER,A.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,A.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);for(const[i,k,t,r,q]of atr){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl[t],r,paso,q)}gl.bindVertexArray(null);return A}
+const sueltaAlm=A=>{if(A){gl.deleteVertexArray(A.va);gl.deleteBuffer(A.vb);gl.deleteBuffer(A.ib)}};
+/* junta las piezas fijas de un lugar y sus partes: E.alm */
+function juntaFijo(E){E.alm=almacen(E.items.filter(quietoI).map(o=>o.m));for(const o of E.items)if(o.m&&o.m.X)o.m.X=null;return E}
+const quietoI=o=>o.fijo&&!o.x&&!o.z&&!o.y&&!o.ry&&(o.sy==null||o.sy===1)&&!o.tint;
+/* listas de pedazos por dibujar */
+class Tanda{constructor(){this.c=new Int32Array(2048);this.d=new Int32Array(2048);this.n=0;this.va=null}
+  pon(m,p){const n=p===4?m.n-m.nf+m.ns:p===2?m.na:p===1?m.ns:m.n;if(!n)return;if(this.n>=2048)this.sale();this.va=m.va;this.c[this.n]=n;this.d[this.n++]=(m.o+(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0))*4}
+  sale(){const n=this.n;if(!n)return;this.n=0;gl.bindVertexArray(this.va);if(MD)MD.multiDrawElementsWEBGL(gl.TRIANGLES,this.c,0,gl.UNSIGNED_INT,this.d,0,n);else for(let i=0;i<n;i++)gl.drawElements(gl.TRIANGLES,this.c[i],gl.UNSIGNED_INT,this.d[i])}}
+const TNn=new Tanda(),TNe=new Tanda(),TNh=new Tanda(),TNs=new Tanda();
+const freeMesh=m=>{if(m&&!m.alm){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib)}};
 
 /* ----- texturas procedurales ----- */
 let TN=512;
@@ -541,17 +569,18 @@ function planes(m){for(let i=0;i<6;i++){const s=i%2?-1:1,k=i>>1,p=[m[3]+s*m[k],m
 function vis(x,y,z,r){for(let i=0;i<6;i++){const p=FR[i];if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return false}return true}
 function cam(foc,dist,pitch,yaw,fov,asp){const c=Math.cos(pitch);G.eye=[foc[0]+Math.sin(yaw)*c*dist,foc[1]+Math.sin(pitch)*dist,foc[2]+Math.cos(yaw)*c*dist];G.foc=foc;
   const v=M4.look(G.eye,foc,[0,1,0]);CR[0]=v[0];CR[1]=v[4];CR[2]=v[8];CU[0]=v[1];CU[1]=v[5];CU[2]=v[9];M4.mul(G.vp,M4.persp(fov,asp,G.cielo?(vuelo?.2:.45):1,G.cielo?760:dist*3+90),v);G.fw=[-v[2],-v[6],-v[10]];G.ta=[Math.tan(fov/2)*asp,Math.tan(fov/2)];G.dist=dist}
-function dibujaEsp(scn,time){const l=G.esp;if(!l.length)return;const u=PE1.u;gl.useProgram(PE1.p);commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);gl.uniform4fv(u.uTint,t||NT);traza(m,1)}l.length=0}
-function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length)return;const p=sh?PSA:PA,u=p.u;gl.useProgram(p.p);if(sh){gl.uniformMatrix4fv(u.uVP,false,G.sm);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.uniform1i(u.uA,0)}else commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);gl.disable(gl.CULL_FACE);if(!sh)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
+function dibujaEsp(scn,time){const l=G.esp;if(!l.length&&!TNe.n)return;const u=PE1.u;gl.useProgram(PE1.p);commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);if(TNe.n){gl.uniformMatrix4fv(u.uM,false,IDM);gl.uniform4fv(u.uTint,NT);TNe.sale()}for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);gl.uniform4fv(u.uTint,t||NT);traza(m,1)}l.length=0}
+function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length&&!TNh.n)return;const p=sh?PSA:PA,u=p.u;gl.useProgram(p.p);if(sh){gl.uniformMatrix4fv(u.uVP,false,G.sm);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.uniform1i(u.uA,0)}else commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);gl.disable(gl.CULL_FACE);if(!sh)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  if(TNh.n){gl.uniformMatrix4fv(u.uM,false,IDM);if(!sh)gl.uniform4fv(u.uTint,NT);TNh.sale()}for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
 function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
   const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
     if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&(!GQ.hie||hyp(cx-G.eye[0],cz-G.eye[2])>(GQ.hie<2?42:78))||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390*LEJOS())||!sh&&LEJOS()<1&&!vuelo&&!o.lejos&&hyp(cx-G.eye[0],cz-G.eye[2])-m.r>400*LEJOS()||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2])*DET(),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80*LEJOS())continue;
+    if(m.alm===scn.alm&&m.alm&&quietoI(o)){n++;if(sh)TNn.pon(m,4);else{TNn.pon(m,0);if(m.ns)TNe.pon(m,1)}if(m.na&&!(sh&&o.lejos))TNh.pon(m,2);continue}
     M4.trs(TM,o.x,o.y||0,o.z,o.ry||0);if(o.sy!=null&&o.sy!==1){TM[4]*=o.sy;TM[5]*=o.sy;TM[6]*=o.sy}
     gl.uniformMatrix4fv(u.uM,false,TM);if(!sh)gl.uniform4fv(u.uTint,o.tint||NT);if(sh)traza(m,4);else{traza(m);if(m.ns)G.esp.push([m,TM.slice(),o.tint])}if(m.na&&!(sh&&o.lejos))cal.push([m,TM.slice(),o.tint]);n++}
-  return n}
+  if(TNn.n){gl.uniformMatrix4fv(u.uM,false,IDM);if(!sh)gl.uniform4fv(u.uTint,NT);TNn.sale()}return n}
 function dibujaBichos(scn,u,sh){let n=0;
   gl.uniform1i(u.uSk,1);
   for(const c of scn.chars){if(c.per||!c.bones||c.pb||!vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4)||sh&&FLU&&hyp(c.x-G.foc[0],c.z-G.foc[2])>14)continue;gl.uniformMatrix4fv(u.uB,false,c.bones);
@@ -1567,7 +1596,7 @@ function hacerCampo(){
   for(let i=0;i<30;i++){const x=r.r(-24,24),z=r.r(-24,24);if(Math.abs(x)>4&&Math.abs(z)>4)T.at(x,z,0,B=>V.roca(B,0,0,r.r(.12,.3)))}
   for(const ax of[0,1])for(const s of[1,-1])for(let a=-23;a<=23;a+=r.r(2.6,4.4)){if(Math.abs(a)<8)continue;const p=s*r.r(23.9,24.6),x=ax?p:a,z=ax?a:p,q=r(),ry=ax?PI/2:0;if(Math.abs(x)>23&&Math.abs(z)>23)continue;
     T.at(x,z,ry,B=>{if(q<.22){K.caja(B,0,0,0,.9,.2);K.caja(B,1,0,.1,.75,-.3);if(r()<.6)K.caja(B,.3,.72,0,.65,.5)}else if(q<.42){K.barril(B,0,0,r.p([C.azul,C.oxi,C.verde]));K.barril(B,.8,.1,r.p([C.azul,C.oxi,C.verde]))}else if(q<.58){for(let i=0;i<5;i++)B.beam([i*.3-.6,0,s*-.5*(ax?1:1)],[i*.3-.7,2.3,s*.35],.13,i%2?C.mad:C.madO,L.madera)}else if(q<.72){K.llanta(B,0,0,0);K.llanta(B,.05,.25,0);K.llanta(B,.9,0,.1)}else if(q<.86){V.mata(B,0,0,1);V.mata(B,.8,.1,.7)}else K.saco(B,0,0,2.4,2)})}
-  E.alt=T.altura(E.lim);E.items=T.fin();Object.assign(E,S.fin());E.ground=groundM;
+  E.alt=T.altura(E.lim);E.items=T.fin();juntaFijo(E);Object.assign(E,S.fin());E.ground=groundM;
   E.colFijo=E.col;E.gates=[];
   for(const[ax,s]of[[0,1],[0,-1],[1,1],[1,-1]]){const g={x:ax?s*MUR:0,z:ax?0:s*MUR,ry:ax?PI/2:0,hp:1,max:1};g.it={m:null,x:g.x,z:g.z,ry:g.ry};g.col={x:g.x,z:g.z,hx:ax?.4:2.6,hz:ax?2.6:.4,gate:g};E.gates.push(g)}
   E.muro={m:null,x:0,z:0};E.lucesMur=[];for(const g of E.gates)E.lucesMur.push({x:g.x*.985,y:4,z:g.z*.985,r:10,c:[1.8,1.3,.75],hs:.8});for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])E.lucesMur.push({x:a*25.3,y:4.4,z:b*25.3,r:11,c:[1.6,1.5,1.2],hs:.9});
@@ -1610,7 +1639,7 @@ const ZONAS=[
   {id:'puerto',n:'El Puerto',dif:4,req:3,t:'Contenedores repletos de material, vigilados por un Bruto.',da:['metal','madera','monedas'],col:'#a4452f'}
 ];
 let zona;
-function hacerZona(zi,int){const v=zi>3?0:1;VEJ=v;try{const E=v?hacerZona1(zi,int):hacerLugar(zi);VEJ=1;return afueras(E,ZONAS[zi].id)}finally{VEJ=0}}
+function hacerZona(zi,int){const v=zi>3?0:1;VEJ=v;try{const E=v?hacerZona1(zi,int):hacerLugar(zi);VEJ=1;return juntaFijo(afueras(E,ZONAS[zi].id))}finally{VEJ=0}}
 function hacerZona1(zi,int){
   const Zo=ZONAS[zi],E=zona=esc(),r=RNG(4100+zi*977+(int||0)*13);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
@@ -1647,7 +1676,7 @@ function hacerZona1(zi,int){
   E.loot=E.loot.filter(l=>{let ok=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(alcanza(l.x+a,l.z+b))ok=true;if(!ok){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return ok});
   if(E.loot.length<12&&(int||0)<5){borrarZona();return hacerZona1(zi,(int||0)+1)}return E}
 const alcanza=(x,z)=>{const i=Math.floor(x-F0),j=Math.floor(z-F0);return i>=0&&j>=0&&i<FN&&j<FN&&flow.d[j*FN+i]<65535};
-function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);if(zona.mundo)borraMundo(zona.mundo);zona=null}
+function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);sueltaAlm(zona.alm);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);if(zona.mundo)borraMundo(zona.mundo);zona=null}
 /* ===== 3a. CASAS CON INTERIOR: puerta abierta, ventanas de verdad, cuartos, muebles y escalera =====
    planoCasa() decide paredes, huecos y muebles; con eso mismo se dibuja (dibujaCasa) y se ponen los choques (ponCasa).
    Frente hacia +z. Alto de cada piso: HC. Una ventana se salta; una puerta se cruza. */
@@ -2469,7 +2498,7 @@ function afueras(E,id){const W=mundoSD(),[sx,sz]=SITIO[id],pl=W.PL[id],cj=W.caja
   const mallaH2=(x,z)=>{const a=clamp((x-gx)/c,0,nx-1.001),b=clamp((z-gz)/c,0,nz-1.001),i=a|0,j=b|0,u=a-i,v=b-j,q=j*nx+i,h0=H[q],h1=H[q+1],h2=H[q+nx],h3=H[q+nx+1];return u+v<=1?h0+(h1-h0)*u+(h2-h0)*v:h3+(h2-h3)*(1-u)+(h1-h3)*(1-v)};
   const piso=(x,z)=>{const m=mallaH2(x,z),v=via(x,z);if(v[0]>AN+2.2)return m;const y=viaY(v[1],v[2])+.05*Math.max(0,1-v[0]/AN);/* la calle es más alta en el medio */return v[0]<AN+.3?y:Math.max(m,lerp(y,y-.36,(v[0]-AN-.3)/1.9))};
   /* cuadros del terreno: finos de 5 m donde se anda, gruesos de 20 m hasta el horizonte */
-  const SU=[],subeM=(P,I,cx,cy,cz,r)=>{const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,P,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.bindVertexArray(null);SU.push({va,vb,ib,n:I.length,nf:0,ns:0,na:0,it:gl.UNSIGNED_SHORT,ib2:2,c:[cx,cy,cz],r})};
+  const SU=[],subeM=(P,I,cx,cy,cz,r)=>{const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,P,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);const X=new Uint16Array(I);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,X,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.bindVertexArray(null);SU.push({va,vb,ib,X,nv:P.byteLength/16,o:0,n:I.length,nf:0,ns:0,na:0,it:gl.UNSIGNED_SHORT,ib2:2,c:[cx,cy,cz],r})};
   const cuadro1=(HH,NX,NZ,ox,oz,s,i0,j0,n,salta)=>{const P=new ArrayBuffer((n+1)*(n+1)*16),F=new Float32Array(P),B=new Int8Array(P),I=[];let y1=0,k=0;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const a=i0+i,b=j0+j,y=HH[b*NX+a],g=(o,p)=>HH[clamp(b+p,0,NZ-1)*NX+clamp(a+o,0,NX-1)];F[k*4]=ox+a*s;F[k*4+1]=y;F[k*4+2]=oz+b*s;const q=[g(-1,0)-g(1,0),2*s,g(0,-1)-g(0,1)],l=hyp(...q);for(let e=0;e<3;e++)B[k*16+12+e]=Math.round(q[e]/l*127);y1=Math.max(y1,y);k++}
       const w=n+1;for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(salta(ox+(i0+i)*s,oz+(j0+j)*s))continue;const q=j*w+i;I.push(q,q+w,q+1,q+1,q+w,q+w+1)}if(I.length){const L=n*s;subeM(P,I,ox+i0*s+L/2,y1/2,oz+j0*s+L/2,hyp(L,y1,L)/2)}};
   for(let j=0;j+T10<nz;j+=T10)for(let i=0;i+T10<nx;i+=T10)cuadro1(H,nx,nz,gx,gz,c,i,j,T10,(x,z)=>x>=-pl&&x+c<=pl&&z>=-pl&&z+c<=pl);
@@ -2526,12 +2555,12 @@ function afueras(E,id){const W=mundoSD(),[sx,sz]=SITIO[id],pl=W.PL[id],cj=W.caja
   /* las calles sueltas de los lugares viejos terminan en el monte: tierra encima y algo atravesado */
   if(VIEJOS.includes(id)){const r=RNG(5150);TR.rnd=RNG(77);for(const a of[-40,0,40])for(const[x,z]of[[a,-pl-1],[a,pl+1],[-pl-1,a],[pl+1,a]]){if(via(x,z)[0]<9)continue;for(let i=0;i<5;i++){man(x+r.r(-5,5)+Math.sign(Math.abs(x)>pl?x:0)*r.r(0,8),z+r.r(-5,5)+Math.sign(Math.abs(z)>pl?z:0)*r.r(0,8),r.r(5,8),'g',1)}
     const q=r(),ry=Math.abs(x)>pl?PI/2:0;if(q<.45){TR.at(x,z,ry,B=>{for(const k of[-2.6,0,2.6])K.erizo(B,k,0)});for(const k of[-2.6,0,2.6])redondo(E,x+(ry?0:k),z+(ry?k:0),.9)}else carroV(x,z,ry+r.r(-.4,.4)+PI/2,0,r)}}
-  const a=TR.fin(),b=HI.fin();for(const o of b){o.hierba=1;o.lejos2=1}for(const o of a)o.afu=1;const ab=parLejos(AR,AL,78,500);for(const o of ab)o.afu=1;E.items.push(...a,...b,...parLejos(CA,CL,56,330),...ab);const f=S2.fin();MU.mk=f.mk;MU.dc=f.dc;MU.ws=f.ws;E._re=null;E.loot.forEach((l,k)=>l.ix=k);return E}
+  const a=TR.fin(),b=HI.fin();for(const o of b){o.hierba=1;o.lejos2=1}for(const o of a)o.afu=1;const ab=parLejos(AR,AL,78,500);for(const o of ab)o.afu=1;E.items.push(...a,...b,...parLejos(CA,CL,56,330),...ab);MU.alm=almacen(SU,16,[[0,3,'FLOAT',false,0],[1,3,'BYTE',true,12]]);const f=S2.fin();MU.mk=f.mk;MU.dc=f.dc;MU.ws=f.ws;E._re=null;E.loot.forEach((l,k)=>l.ix=k);return E}
 /* montañas del fondo: abiertas hacia el sur donde hay mar */
 const montes=new Map(),montesM=M=>{const w=hyp(M.x1-M.x0,M.z1-M.z0)/2,k=Math.ceil((w+330)/60)*60,m=M.mar?1:0,q=k+'_'+m;let e=montes.get(q);if(!e)montes.set(q,e=mallaLejos(k-250,m,1));return e};
-const borraMundo=M=>{for(const m of M.su)freeMesh(m);freeMesh(M.inter);gl.deleteTexture(M.mk);gl.deleteTexture(M.dc)};
+const borraMundo=M=>{for(const m of M.su)freeMesh(m);sueltaAlm(M.alm);freeMesh(M.inter);gl.deleteTexture(M.mk);gl.deleteTexture(M.dc)};
 /* dibuja el terreno de afuera con el mismo pincel del piso */
-function trazaMundo(u,scn){const M=scn.mundo;traza(M.inter);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,M.mk);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,M.dc);gl.uniform1f(u.uWs,M.ws);gl.uniform2f(u.uOf,M.ox,M.oz);gl.uniform1f(u.uAr,1);const e=G.eye;for(const m of M.su)if(hyp(m.c[0]-e[0],m.c[2]-e[2])<520+m.r*.3&&vis(m.c[0],m.c[1],m.c[2],m.r))traza(m);gl.uniform2f(u.uOf,0,0);gl.activeTexture(gl.TEXTURE5)}
+function trazaMundo(u,scn){const M=scn.mundo;traza(M.inter);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,M.mk);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,M.dc);gl.uniform1f(u.uWs,M.ws);gl.uniform2f(u.uOf,M.ox,M.oz);gl.uniform1f(u.uAr,1);const e=G.eye;for(const m of M.su)if(hyp(m.c[0]-e[0],m.c[2]-e[2])<520+m.r*.3&&vis(m.c[0],m.c[1],m.c[2],m.r))m.alm?TNs.pon(m,0):traza(m);TNs.sale();gl.uniform2f(u.uOf,0,0);gl.activeTexture(gl.TEXTURE5)}
 /* ===== 4a. SONIDO: grabaciones reales de dominio público en un solo archivo (p/son.mp3); el índice SONES lo escribe fuente/sonidos ===== */
 let AC,master,SB=null,sonM=0,vivas=0;const ultS={},ultI={};
 /* se baja desde el principio; se abre con el primer toque, que es cuando el teléfono deja sonar */
@@ -2935,8 +2964,9 @@ function fotos(){setSky(.45);for(const k in BD){const m=mallaEd(k,1),d=BD[k],s=M
 /* ====== ARRANQUE ====== */
 let ult=0,acH=0,acS=0,acM=0;
 function cuadro(t){requestAnimationFrame(cuadro);if(hzL){if(cuadro.a)hzL.push(t-cuadro.a);cuadro.a=t;if(hzL.length>90){hzL.sort((a,b)=>a-b);const z=1000/hzL[30];HZ=z>132?144:z>105?120:z>78?90:60;hzL=null}}if(t-ult<(GQ.cua===30?30:GQ.cua===60&&HZ>100?12.4:0))return;const dt=Math.min(.10,(t-ult)/1000||.016),re=(t-ult)/1000;ult=t;if(document.hidden)return;
+  /* con los ajustes abiertos no se ve la calle: no se dibuja, y el teléfono descansa */const aj=!$('vent').hidden&&$('vent').classList.contains('aj'),t0=performance.now();if(aj){if(acS>15){acS=0;if(!sac)guardar()}acS+=dt;return}
   if(re<.25&&!trans)mideCuadro(re);else if(trans){lento=0;subeNivel()}
-  if(!trans){if(dt>.034){actualizar(dt/2);actualizar(dt/2)}else actualizar(dt)}camara(dt);if(!(mapa.on&&mapa.solo))dibujar();pasoMapa(dt);acH+=dt;acS+=dt;acM+=dt;if(acM>(NIV?.08:.18)){acM=0;mini()}if(acH>.25){acH=0;hud();if(GF.ver||elVel)marcaVel()}if(acS>15){acS=0;if(!sac)guardar()}}
+  if(!trans){if(dt>.034){actualizar(dt/2);actualizar(dt/2)}else actualizar(dt)}camara(dt);if(!(mapa.on&&mapa.solo)){MIDE.ini();dibujar();MIDE.fin()}MIDE.cpu=lerp(MIDE.cpu,performance.now()-t0,.05);pasoMapa(dt);acH+=dt;acS+=dt;acM+=dt;if(acM>(NIV?.08:.18)){acM=0;mini()}if(acH>.25){acH=0;hud();if(GF.ver||elVel)marcaVel()}if(acS>15){acS=0;if(!sac)guardar()}}
 async function arranca(){const pr=async k=>{$('cargaB').style.width=k*100+'%';await new Promise(r=>setTimeout(r,0))};
   try{if(!gl)throw Error('sin-webgl');await pr(.05);FLU=NIV===MAXN&&!SEG?0:1;gk=GKN();initGL();shadowMap(NIV<3?1536:2048);peGL();if(!pruebaColor()&&!SEG){/* este chip pinta mal: se queda con los dibujadores sencillos */const antes=PRUEBA;GF.mal=1;guardaGra();SEG=true;FLU=1;SOM=0;aplicaGraficos();COMP.c='s';COMP.som=0;PE.P=null;initGL();shadowMap(4);peGL();pruebaColor();PRUEBA=antes+' → '+PRUEBA}await makeTextures(pr);P1={x:-2,z:9,ry:.6,vel:0,fase:0,off:0,hp:100,rueda:0,rcd:0,golpe:0,retro:0,cd:0,rec:0,bal:{},r:.42,esc:1.04};for(const k in W)P1.bal[k]=W[k].m||0;Object.assign(P1,{base:0,bv:0,nada:false,y:0,vy:0,ag:0,ac:0,aire:0,amort:0,mx:0,mz:1,pit:0});P1.hp=vidaMax();peGL();await Promise.race([Promise.all([nuevoHumano(),peDatos('h'),peDatos('m')]),new Promise(r=>setTimeout(r,12000))]);groundM=sueloMalla();hacerCampo();await pr(.85);fotos();await pr(.97);E0=camp;medida();if(!(GF.med&&GF.med.g===GPU)&&supone().seguro){$('cargaT').textContent='Midiendo tu teléfono para poner los gráficos ideales…';await new Promise(r=>setTimeout(r,60));if(mideTelefono()){location.reload();return}medida()}poblar();cama.d=80;cama.x=P1.x;cama.z=P1.z;hud();mini0();await pr(1);$('cargando').classList.add('ya');setTimeout(()=>$('cargando').remove(),700);requestAnimationFrame(cuadro);nube()}
   catch(e){console.error(e);$('cargaT').textContent=e.message==='sin-webgl'?'Este navegador no puede mostrar juegos en 3D. Prueba con Chrome o Safari actualizado.':'No se pudo iniciar el juego. Cierra y vuelve a abrir la página.'}}
@@ -3557,7 +3587,7 @@ function abrirAjustes(t){if(t)tabA=t;borra=0;const nuevo=$('vent').hidden||!$('v
     con:()=>T('Cámara')+fila('Vista','',dos('cam',S.cam,'Desde arriba','De cerca'))+fila('Sensibilidad','Qué tan rápido gira al deslizar',tres('sen',S.sen??2,['Muy baja','Baja','Normal','Alta','Muy alta']),'cin')+fila('Sensibilidad apuntando','',tres('senM',S.senM??2,['Muy baja','Baja','Normal','Alta','Muy alta']),'cin')+T('Cómo se juega')+'<p class="nota">De cerca: el dedo izquierdo camina y el derecho mira. Deja apretado el botón de disparar y muévelo para apuntar. Desde arriba: desliza el dedo en cualquier parte para moverte y usa dos dedos para acercar.</p><p class="nota">En computadora: teclas W A S D; de cerca, F dispara, espacio salta, mayúsculas corre, C agacha, Z acuesta y X apunta.</p>',
     son:()=>T('Sonido')+fila('Sonido','',dos('snd',S.snd))+(S.snd?fila('Volumen','',tres('vol',S.vol??2,['Bajo','Medio','Alto'])):''),
     jue:()=>T('Partida')+fila('Modo libre','Todo abierto para recorrerlo',dos('libre',S.libre))+(S.libre?fila('Almacén','','<button data-s="llena">Llenar</button>'):'')+fila('Hora del día','',`<button data-s="noche">Pasar a ${env.night>.5?'la mañana':'la noche'}</button>`)+(window.botonInstalar?.()?fila('Aplicación','Queda en tu teléfono y abre sin internet',window.botonInstalar()):'')+fila('Empezar de cero','Borra toda la partida','<button data-s="borra" class="rojo">Borrar</button>'),
-    tel:()=>{const m=GF.med&&GF.med.g===GPU?GF.med:null;return T('Tu teléfono')+[['Chip de gráficos',GPU||'no lo dice'],['Memoria',navigator.deviceMemory?(navigator.deviceMemory>=8?'8 GB o más':navigator.deviceMemory+' GB más o menos'):'no lo dice'],['Pantalla',`${Math.round(innerWidth*devicePixelRatio)} × ${Math.round(innerHeight*devicePixelRatio)}, ${HZ} veces por segundo`],['El juego dibuja a',`${cv.width} × ${cv.height}`],['Nivel ideal',NIVEL[id].n],['Medida',m&&m.ms?`${m.ms} milésimas por cuadro`:'todavía no'],['Ahora corre a',`${Math.round(fps)} cuadros por segundo`],['Prueba de color',(PRUEBA||'no se hizo')+(SEG?', dibujo sencillo':'')]].map(([a,b])=>`<div class="ajD"><span>${a}</span><b>${b}</b></div>`).join('')+fila('Medir otra vez','Por si cambió algo o lo sientes lento','<button data-ao="mide" data-av="1">Medir</button>')}};
+    tel:()=>{const m=GF.med&&GF.med.g===GPU?GF.med:null;return T('Tu teléfono')+[['Chip de gráficos',GPU||'no lo dice'],['Memoria',navigator.deviceMemory?(navigator.deviceMemory>=8?'8 GB o más':navigator.deviceMemory+' GB más o menos'):'no lo dice'],['Pantalla',`${Math.round(innerWidth*devicePixelRatio)} × ${Math.round(innerHeight*devicePixelRatio)}, ${HZ} veces por segundo`],['El juego dibuja a',`${cv.width} × ${cv.height}`],['Nivel ideal',NIVEL[id].n],['Medida',m&&m.ms?`${m.ms} milésimas por cuadro`:'todavía no'],['Ahora corre a',`${Math.round(fps)} cuadros por segundo`],['Cada cuadro',`cálculo ${MIDE.cpu.toFixed(1)}, chip ${MIDE.gpu?MIDE.gpu.toFixed(1):'no lo dice'} (milésimas)`],['Prueba de color',(PRUEBA||'no se hizo')+(SEG?', dibujo sencillo':'')]].map(([a,b])=>`<div class="ajD"><span>${a}</span><b>${b}</b></div>`).join('')+fila('Medir otra vez','Por si cambió algo o lo sientes lento','<button data-ao="mide" data-av="1">Medir</button>')}};
   ventana('Ajustes',`<nav>${TABS.map(([k,n])=>bt(`data-at="${k}"`,tabA===k,n)).join('')}</nav><div id="ajL">${H[tabA]()}</div>`);$('vent').classList.add('aj');$('vX').innerHTML=ic('cerrar');$('vX').setAttribute('aria-label','Cerrar');$('ajL').scrollTop=t?0:pos;if(tabA==='pan')pintaFiltros(nuevo||t)}
 /* muestras de los filtros: la vista de verdad que tienes delante */
 let fotF=null;function pintaFiltros(otra){if(otra||!fotF){const a=GF.fil;fotF=FILTRO.map((f,i)=>{GF.fil=i;const c=document.createElement('canvas');c.width=200;c.height=112;try{dibujar();const w=cv.height*200/112;c.getContext('2d').drawImage(cv,(cv.width-w)/2,0,w,cv.height,0,0,200,112)}catch(e){}return c});GF.fil=a}for(const c of document.querySelectorAll('[data-fi]'))c.getContext('2d').drawImage(fotF[+c.dataset.fi],0,0)}

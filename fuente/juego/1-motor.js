@@ -82,6 +82,14 @@ const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:bordeIni()===1,alpha:false
 const GLSL='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 /* FLU = gráficos fluidos: menos texturas por punto, pocas luces y sombras livianas. Es lo normal en el teléfono */
 let FLU=1;if(gl)escogeGraficos(gl);
+/* ----- órdenes repetidas -----
+   Cada orden al chip pasa por el navegador y en un teléfono cuesta. Si el dato es igual al que ya tenía, no se manda (video del dueño, 29 dic 2026: 41 cuadros en su A71). */
+if(gl){const P=WebGL2RenderingContext.prototype,G1=(n,k)=>{const f=P[n].bind(gl);gl[n]=k===1?(l,a)=>{if(!l||l._v===a)return;l._v=a;f(l,a)}:k===2?(l,a,b)=>{if(!l||l._v===a&&l._w===b)return;l._v=a;l._w=b;f(l,a,b)}:(l,v)=>{if(!l)return;const c=l._c,n=v.length;if(c&&c.length===n){let i=0;while(i<n&&c[i]===v[i])i++;if(i===n)return;for(;i<n;i++)c[i]=v[i]}else l._c=Float64Array.from(v);f(l,v)}};
+  G1('uniform1f',1);G1('uniform1i',1);G1('uniform2f',2);G1('uniform2fv',0);G1('uniform3fv',0);G1('uniform4fv',0);const v3=[0,0,0],v4=[0,0,0,0];gl.uniform3f=(l,a,b,c)=>{v3[0]=a;v3[1]=b;v3[2]=c;gl.uniform3fv(l,v3)};gl.uniform4f=(l,a,b,c,d)=>{v4[0]=a;v4[1]=b;v4[2]=c;v4[3]=d;gl.uniform4fv(l,v4)};
+  {const f=P.uniformMatrix4fv.bind(gl);gl.uniformMatrix4fv=(l,t,v)=>{if(!l)return;if(v.length===16){const c=l._c;if(c){let i=0;while(i<16&&c[i]===v[i])i++;if(i===16)return;for(;i<16;i++)c[i]=v[i]}else l._c=Float32Array.from(v)}f(l,t,v)}}
+  let pr=-1,va=-1,un=0,tx={};const limpia=()=>{pr=va=-1;tx={}};{const f=P.useProgram.bind(gl);gl.useProgram=p=>{if(p!==pr)f(pr=p)}}{const f=P.bindVertexArray.bind(gl);gl.bindVertexArray=v=>{if(v!==va)f(va=v)}}{const f=P.activeTexture.bind(gl);gl.activeTexture=u=>{if(u!==un)f(un=u)}}
+  {const f=P.bindTexture.bind(gl);gl.bindTexture=(t,x)=>{const k=un*65536+t;if(tx[k]===x)return;tx[k]=x;f(t,x)}}for(const n of['deleteTexture','deleteVertexArray','deleteProgram']){const f=P[n].bind(gl);gl[n]=x=>{f(x);limpia()}}}
+const MD=gl&&gl.getExtension('WEBGL_multi_draw');
 function prog(vs,fs,def=''){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,GLSL+(FLU?'#define FLU 1\n':'')+(SEG?'#define SEG 1\n':SOM?'':'#define NOSOM 1\n')+def+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}return{p,u}}
@@ -240,10 +248,26 @@ let mesh=function(b,hueso){const V=[b.v,b.al||[]],N=(V[0].length+V[1].length)/13
   const nf=I[3].length,n=nf+I[0].length,ns=I[1].length,na=I[2].length,T=nv<65536?Uint16Array:Uint32Array,X=new T(n+ns+na);X.set(I[3]);X.set(I[0],nf);X.set(I[1],n);X.set(I[2],n+ns);
   const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,U8.subarray(0,nv*32),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,X,gl.STATIC_DRAW);
   for(const[i,k,t,r,o]of[[0,3,gl.FLOAT,false,0],[1,3,gl.BYTE,true,12],[2,3,gl.HALF_FLOAT,false,16],[3,2,gl.FLOAT,false,24],[4,2,gl.UNSIGNED_BYTE,false,22]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,t,r,32,o)}gl.bindVertexArray(null);
-  return{va,vb,ib,n,nf,ns,na,it:T===Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,ib2:T.BYTES_PER_ELEMENT,c:[(x0+x1)/2,y1/2,(z0+z1)/2],r:N?hyp(x1-x0,y1,z1-z0)/2:0,h:y1}};
+  return{va,vb,ib,X,nv,o:0,n,nf,ns,na,it:T===Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,ib2:T.BYTES_PER_ELEMENT,c:[(x0+x1)/2,y1/2,(z0+z1)/2],r:N?hyp(x1-x0,y1,z1-z0)/2:0,h:y1}};
 /* dibuja una parte de la malla: 0 normal, 1 especial, 2 hojas, 3 normal y especial juntas (sombras) */
-const traza=(m,p=0)=>{const n=p===4?m.n-m.nf+m.ns:p===3?m.n+m.ns:p===2?m.na:p?m.ns:m.n;if(!n)return;gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,n,m.it,(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0)*m.ib2)};
-const freeMesh=m=>{if(m){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib)}};
+const traza=(m,p=0)=>{const n=p===4?m.n-m.nf+m.ns:p===3?m.n+m.ns:p===2?m.na:p?m.ns:m.n;if(!n)return;gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,n,m.it,(m.o+(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0))*m.ib2)};
+/* ----- lo fijo de un lugar, todo junto -----
+   Las piezas que no se mueven se guardan en un solo sitio del chip: cientos de órdenes de dibujar pasan a ser tres o cuatro. atr: cómo está escrita cada punta; paso: cuántos bytes ocupa */
+const ATR=[[0,3,'FLOAT',false,0],[1,3,'BYTE',true,12],[2,3,'HALF_FLOAT',false,16],[3,2,'FLOAT',false,24],[4,2,'UNSIGNED_BYTE',false,22]];
+function almacen(L,paso=32,atr=ATR){L=[...new Set(L)].filter(m=>m&&m.X&&m.nv&&!m.alm);if(L.length<2)return null;let nv=0,ni=0;for(const m of L){nv+=m.nv;ni+=m.X.length}
+  const A={va:gl.createVertexArray(),vb:gl.createBuffer(),ib:gl.createBuffer()},I=new Uint32Array(ni);gl.bindBuffer(gl.COPY_WRITE_BUFFER,A.vb);gl.bufferData(gl.COPY_WRITE_BUFFER,nv*paso,gl.STATIC_DRAW);let v=0,o=0;
+  for(const m of L){gl.bindBuffer(gl.COPY_READ_BUFFER,m.vb);gl.copyBufferSubData(gl.COPY_READ_BUFFER,gl.COPY_WRITE_BUFFER,0,v*paso,m.nv*paso);const X=m.X;for(let i=0;i<X.length;i++)I[o+i]=X[i]+v;m.o=o;v+=m.nv;o+=X.length;m.X=null;gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);m.alm=A;m.va=A.va;m.vb=m.ib=null;m.it=gl.UNSIGNED_INT;m.ib2=4}
+  gl.bindBuffer(gl.COPY_READ_BUFFER,null);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null);gl.bindVertexArray(A.va);gl.bindBuffer(gl.ARRAY_BUFFER,A.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,A.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);for(const[i,k,t,r,q]of atr){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl[t],r,paso,q)}gl.bindVertexArray(null);return A}
+const sueltaAlm=A=>{if(A){gl.deleteVertexArray(A.va);gl.deleteBuffer(A.vb);gl.deleteBuffer(A.ib)}};
+/* junta las piezas fijas de un lugar y sus partes: E.alm */
+function juntaFijo(E){E.alm=almacen(E.items.filter(quietoI).map(o=>o.m));for(const o of E.items)if(o.m&&o.m.X)o.m.X=null;return E}
+const quietoI=o=>o.fijo&&!o.x&&!o.z&&!o.y&&!o.ry&&(o.sy==null||o.sy===1)&&!o.tint;
+/* listas de pedazos por dibujar */
+class Tanda{constructor(){this.c=new Int32Array(2048);this.d=new Int32Array(2048);this.n=0;this.va=null}
+  pon(m,p){const n=p===4?m.n-m.nf+m.ns:p===2?m.na:p===1?m.ns:m.n;if(!n)return;if(this.n>=2048)this.sale();this.va=m.va;this.c[this.n]=n;this.d[this.n++]=(m.o+(p===2?m.n+m.ns:p===1?m.n:p===4?m.nf:0))*4}
+  sale(){const n=this.n;if(!n)return;this.n=0;gl.bindVertexArray(this.va);if(MD)MD.multiDrawElementsWEBGL(gl.TRIANGLES,this.c,0,gl.UNSIGNED_INT,this.d,0,n);else for(let i=0;i<n;i++)gl.drawElements(gl.TRIANGLES,this.c[i],gl.UNSIGNED_INT,this.d[i])}}
+const TNn=new Tanda(),TNe=new Tanda(),TNh=new Tanda(),TNs=new Tanda();
+const freeMesh=m=>{if(m&&!m.alm){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib)}};
 
 /* ----- texturas procedurales ----- */
 let TN=512;
@@ -301,17 +325,18 @@ function planes(m){for(let i=0;i<6;i++){const s=i%2?-1:1,k=i>>1,p=[m[3]+s*m[k],m
 function vis(x,y,z,r){for(let i=0;i<6;i++){const p=FR[i];if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return false}return true}
 function cam(foc,dist,pitch,yaw,fov,asp){const c=Math.cos(pitch);G.eye=[foc[0]+Math.sin(yaw)*c*dist,foc[1]+Math.sin(pitch)*dist,foc[2]+Math.cos(yaw)*c*dist];G.foc=foc;
   const v=M4.look(G.eye,foc,[0,1,0]);CR[0]=v[0];CR[1]=v[4];CR[2]=v[8];CU[0]=v[1];CU[1]=v[5];CU[2]=v[9];M4.mul(G.vp,M4.persp(fov,asp,G.cielo?(vuelo?.2:.45):1,G.cielo?760:dist*3+90),v);G.fw=[-v[2],-v[6],-v[10]];G.ta=[Math.tan(fov/2)*asp,Math.tan(fov/2)];G.dist=dist}
-function dibujaEsp(scn,time){const l=G.esp;if(!l.length)return;const u=PE1.u;gl.useProgram(PE1.p);commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);gl.uniform4fv(u.uTint,t||NT);traza(m,1)}l.length=0}
-function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length)return;const p=sh?PSA:PA,u=p.u;gl.useProgram(p.p);if(sh){gl.uniformMatrix4fv(u.uVP,false,G.sm);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.uniform1i(u.uA,0)}else commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);gl.disable(gl.CULL_FACE);if(!sh)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
+function dibujaEsp(scn,time){const l=G.esp;if(!l.length&&!TNe.n)return;const u=PE1.u;gl.useProgram(PE1.p);commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);if(TNe.n){gl.uniformMatrix4fv(u.uM,false,IDM);gl.uniform4fv(u.uTint,NT);TNe.sale()}for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);gl.uniform4fv(u.uTint,t||NT);traza(m,1)}l.length=0}
+function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length&&!TNh.n)return;const p=sh?PSA:PA,u=p.u;gl.useProgram(p.p);if(sh){gl.uniformMatrix4fv(u.uVP,false,G.sm);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.uniform1i(u.uA,0)}else commonU(u,scn);gl.uniform1f(u.uT,time);gl.uniform1i(u.uSk,0);gl.disable(gl.CULL_FACE);if(!sh)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  if(TNh.n){gl.uniformMatrix4fv(u.uM,false,IDM);if(!sh)gl.uniform4fv(u.uTint,NT);TNh.sale()}for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
 function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
   const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
     if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&(!GQ.hie||hyp(cx-G.eye[0],cz-G.eye[2])>(GQ.hie<2?42:78))||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390*LEJOS())||!sh&&LEJOS()<1&&!vuelo&&!o.lejos&&hyp(cx-G.eye[0],cz-G.eye[2])-m.r>400*LEJOS()||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2])*DET(),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80*LEJOS())continue;
+    if(m.alm===scn.alm&&m.alm&&quietoI(o)){n++;if(sh)TNn.pon(m,4);else{TNn.pon(m,0);if(m.ns)TNe.pon(m,1)}if(m.na&&!(sh&&o.lejos))TNh.pon(m,2);continue}
     M4.trs(TM,o.x,o.y||0,o.z,o.ry||0);if(o.sy!=null&&o.sy!==1){TM[4]*=o.sy;TM[5]*=o.sy;TM[6]*=o.sy}
     gl.uniformMatrix4fv(u.uM,false,TM);if(!sh)gl.uniform4fv(u.uTint,o.tint||NT);if(sh)traza(m,4);else{traza(m);if(m.ns)G.esp.push([m,TM.slice(),o.tint])}if(m.na&&!(sh&&o.lejos))cal.push([m,TM.slice(),o.tint]);n++}
-  return n}
+  if(TNn.n){gl.uniformMatrix4fv(u.uM,false,IDM);if(!sh)gl.uniform4fv(u.uTint,NT);TNn.sale()}return n}
 function dibujaBichos(scn,u,sh){let n=0;
   gl.uniform1i(u.uSk,1);
   for(const c of scn.chars){if(c.per||!c.bones||c.pb||!vis(c.x,1+(c.base||0)+(c.y||0),c.z,2.4)||sh&&FLU&&hyp(c.x-G.foc[0],c.z-G.foc[2])>14)continue;gl.uniformMatrix4fv(u.uB,false,c.bones);

@@ -118,7 +118,7 @@ function hacerCampo(){
   for(let i=0;i<30;i++){const x=r.r(-24,24),z=r.r(-24,24);if(Math.abs(x)>4&&Math.abs(z)>4)T.at(x,z,0,B=>V.roca(B,0,0,r.r(.12,.3)))}
   for(const ax of[0,1])for(const s of[1,-1])for(let a=-23;a<=23;a+=r.r(2.6,4.4)){if(Math.abs(a)<8)continue;const p=s*r.r(23.9,24.6),x=ax?p:a,z=ax?a:p,q=r(),ry=ax?PI/2:0;if(Math.abs(x)>23&&Math.abs(z)>23)continue;
     T.at(x,z,ry,B=>{if(q<.22){K.caja(B,0,0,0,.9,.2);K.caja(B,1,0,.1,.75,-.3);if(r()<.6)K.caja(B,.3,.72,0,.65,.5)}else if(q<.42){K.barril(B,0,0,r.p([C.azul,C.oxi,C.verde]));K.barril(B,.8,.1,r.p([C.azul,C.oxi,C.verde]))}else if(q<.58){for(let i=0;i<5;i++)B.beam([i*.3-.6,0,s*-.5*(ax?1:1)],[i*.3-.7,2.3,s*.35],.13,i%2?C.mad:C.madO,L.madera)}else if(q<.72){K.llanta(B,0,0,0);K.llanta(B,.05,.25,0);K.llanta(B,.9,0,.1)}else if(q<.86){V.mata(B,0,0,1);V.mata(B,.8,.1,.7)}else K.saco(B,0,0,2.4,2)})}
-  E.alt=T.altura(E.lim);E.items=T.fin();Object.assign(E,S.fin());E.ground=groundM;
+  E.alt=T.altura(E.lim);E.items=T.fin();juntaFijo(E);Object.assign(E,S.fin());E.ground=groundM;
   E.colFijo=E.col;E.gates=[];
   for(const[ax,s]of[[0,1],[0,-1],[1,1],[1,-1]]){const g={x:ax?s*MUR:0,z:ax?0:s*MUR,ry:ax?PI/2:0,hp:1,max:1};g.it={m:null,x:g.x,z:g.z,ry:g.ry};g.col={x:g.x,z:g.z,hx:ax?.4:2.6,hz:ax?2.6:.4,gate:g};E.gates.push(g)}
   E.muro={m:null,x:0,z:0};E.lucesMur=[];for(const g of E.gates)E.lucesMur.push({x:g.x*.985,y:4,z:g.z*.985,r:10,c:[1.8,1.3,.75],hs:.8});for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])E.lucesMur.push({x:a*25.3,y:4.4,z:b*25.3,r:11,c:[1.6,1.5,1.2],hs:.9});
@@ -161,7 +161,7 @@ const ZONAS=[
   {id:'puerto',n:'El Puerto',dif:4,req:3,t:'Contenedores repletos de material, vigilados por un Bruto.',da:['metal','madera','monedas'],col:'#a4452f'}
 ];
 let zona;
-function hacerZona(zi,int){const v=zi>3?0:1;VEJ=v;try{const E=v?hacerZona1(zi,int):hacerLugar(zi);VEJ=1;return afueras(E,ZONAS[zi].id)}finally{VEJ=0}}
+function hacerZona(zi,int){const v=zi>3?0:1;VEJ=v;try{const E=v?hacerZona1(zi,int):hacerLugar(zi);VEJ=1;return juntaFijo(afueras(E,ZONAS[zi].id))}finally{VEJ=0}}
 function hacerZona1(zi,int){
   const Zo=ZONAS[zi],E=zona=esc(),r=RNG(4100+zi*977+(int||0)*13);E.zi=zi;E.lim=60;const S=E.S=new Suelo(150),T=new Trozos();T.rnd=RNG(r.i(1,9e6));
   for(const a of[-40,0,40]){S.via(a,0,8,150);S.via(0,a,150,8)}for(const a of[-40,0,40])for(const b of[-40,0,40]){S.d.clearRect(a-4,b-4,8,8);for(const[x,z,w,d]of[[0,5,7,1.4],[0,-5,7,1.4],[5,0,1.4,7],[-5,0,1.4,7]])S.cruce(a+x,b+z,w,d)}
@@ -198,4 +198,4 @@ function hacerZona1(zi,int){
   E.loot=E.loot.filter(l=>{let ok=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(alcanza(l.x+a,l.z+b))ok=true;if(!ok){l.it.hide=1;E.col=E.col.filter(c=>!(c.x===l.x&&c.z===l.z&&c.r===.5))}return ok});
   if(E.loot.length<12&&(int||0)<5){borrarZona();return hacerZona1(zi,(int||0)+1)}return E}
 const alcanza=(x,z)=>{const i=Math.floor(x-F0),j=Math.floor(z-F0);return i>=0&&j>=0&&i<FN&&j<FN&&flow.d[j*FN+i]<65535};
-function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);if(zona.mundo)borraMundo(zona.mundo);zona=null}
+function borrarZona(){if(!zona)return;for(const i of zona.items)if(i.fijo)freeMesh(i.m);sueltaAlm(zona.alm);gl.deleteTexture(zona.mk);gl.deleteTexture(zona.dc);if(zona.mundo)borraMundo(zona.mundo);zona=null}
