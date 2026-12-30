@@ -10,8 +10,8 @@ const NIVEL=[
   {n:'Alto',t:'Más nítido, más luces de noche y sombras más finas.',tope:900,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:6,cua:60},
   {n:'Máximo',t:'Relieve en paredes y suelo, y brillos. Pide un chip muy fuerte.',tope:1440,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:8,cua:60}];
 const MAXN=NIVEL.length-1,mano=()=>matchMedia('(pointer:coarse)').matches;
-const CLG='calle-zombi-graficos';let GF={v:4,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
-try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==4){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=4;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
+const CLG='calle-zombi-graficos';let GF={v:5,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
+try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v===4){/* la medida de entrada salía distinta cada vez: se repite */g.v=5;g.med=null}if(g.v!==5){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=5;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
 const guardaGra=()=>{try{localStorage.setItem(CLG,JSON.stringify(GF));return localStorage.getItem(CLG)!=null}catch(e){return false}};
 /* GPU: nombre del chip que dibuja. RARA: los que pintaron mal los colores con los dibujadores completos */
 let GPU='',RARA=false,GQ=null,NIV=2,SEG=false,SOM=1,COMP=null;
@@ -53,10 +53,10 @@ const FILTRO=[['Clásico',[0,0,0,0]],['Brillante',[.10,.13,0,.01]],['Vivo',[.38,
    REL: cuánto pesa cada nivel comparado con Medio. LUGAR: los sitios más cargados pesan más que el campamento */
 const REL=[.42,.72,1,1.30,2.7],LUGAR=1.15;
 function decide(ms,act,sup,seguro){const base=Math.max(.5,ms-1.5)*LUGAR/REL[act];let n=0;for(let i=0;i<=MAXN;i++)if(base*REL[i]<=(i===MAXN?11:14.5))n=i;return Math.max(0,Math.min(MAXN,Math.max(sup-seguro,Math.min(sup+seguro,n))))}
-function cronometra(){const px=new Uint8Array(4),T=[],as=cv.width/cv.height;G.cielo=true;G.fov=.94;setSky(.42);for(let i=0;i<14;i++){const a=(i%4)*PI/2+.6,t=performance.now();cam([0,1.7,0],4.2,.16,a,.94,as);render(camp,i*.1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>3)T.push(performance.now()-t);if(i>6&&performance.now()-cronometra.t0>2500)break}T.sort((a,b)=>a-b);return T[T.length>>1]||16}
+function cronometra(){const px=new Uint8Array(4),T=[],as=cv.width/cv.height;G.cielo=true;G.fov=.94;setSky(.42);for(let i=0;i<90;i++){const a=(i%4)*PI/2+.6,t=performance.now();cam([0,1.7,0],4.2,.16,a,.94,as);render(camp,i*.1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>3)T.push(performance.now()-t);if(i>9&&performance.now()-cronometra.t0>1100)break}T.sort((a,b)=>a-b);/* al abrir, el teléfono está ocupado y con el chip dormido: valen los cuadros buenos, no el promedio */return T[T.length*.2|0]||16}
 /* devuelve true si hay que volver a cargar con otros dibujadores */
 function mideTelefono(){const{r,seguro}=supone();if(GF.med&&GF.med.g===GPU&&GF.med.n!=null||!seguro)return false;cronometra.t0=performance.now();let ms;try{ms=cronometra()}catch(e){return false}
-  GF.med={g:GPU,ms:+ms.toFixed(1),n:decide(ms,NIV,r,seguro)};GF.nit=.85;if(!guardaGra())return false;if(GF.nivel>=0)return false;
+  GF.med={g:GPU,ms:+ms.toFixed(1),n:0};/* si el chip se conoce, esta medida solo sirve para subir; para bajar manda lo que pase jugando (en su A71 dio 9.4 una vez y 26.9 otra) */{const n=decide(ms,NIV,r,seguro);GF.med.n=seguro===1?Math.max(r,n):n}GF.nit=.85;if(!guardaGra())return false;if(GF.nivel>=0)return false;
   let ya=0;try{ya=+sessionStorage.getItem('cz-med')||0;sessionStorage.setItem('cz-med','1')}catch(e){ya=1}
   if(!ya&&clase(GF.med.n)!==COMP.c)return true;poneGraficos();return false}
 

@@ -179,8 +179,8 @@ const NIVEL=[
   {n:'Alto',t:'Más nítido, más luces de noche y sombras más finas.',tope:900,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:6,cua:60},
   {n:'Máximo',t:'Relieve en paredes y suelo, y brillos. Pide un chip muy fuerte.',tope:1440,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:8,cua:60}];
 const MAXN=NIVEL.length-1,mano=()=>matchMedia('(pointer:coarse)').matches;
-const CLG='calle-zombi-graficos';let GF={v:4,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
-try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==4){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=4;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
+const CLG='calle-zombi-graficos';let GF={v:5,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
+try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v===4){/* la medida de entrada salía distinta cada vez: se repite */g.v=5;g.med=null}if(g.v!==5){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=5;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
 const guardaGra=()=>{try{localStorage.setItem(CLG,JSON.stringify(GF));return localStorage.getItem(CLG)!=null}catch(e){return false}};
 /* GPU: nombre del chip que dibuja. RARA: los que pintaron mal los colores con los dibujadores completos */
 let GPU='',RARA=false,GQ=null,NIV=2,SEG=false,SOM=1,COMP=null;
@@ -222,10 +222,10 @@ const FILTRO=[['Clásico',[0,0,0,0]],['Brillante',[.10,.13,0,.01]],['Vivo',[.38,
    REL: cuánto pesa cada nivel comparado con Medio. LUGAR: los sitios más cargados pesan más que el campamento */
 const REL=[.42,.72,1,1.30,2.7],LUGAR=1.15;
 function decide(ms,act,sup,seguro){const base=Math.max(.5,ms-1.5)*LUGAR/REL[act];let n=0;for(let i=0;i<=MAXN;i++)if(base*REL[i]<=(i===MAXN?11:14.5))n=i;return Math.max(0,Math.min(MAXN,Math.max(sup-seguro,Math.min(sup+seguro,n))))}
-function cronometra(){const px=new Uint8Array(4),T=[],as=cv.width/cv.height;G.cielo=true;G.fov=.94;setSky(.42);for(let i=0;i<14;i++){const a=(i%4)*PI/2+.6,t=performance.now();cam([0,1.7,0],4.2,.16,a,.94,as);render(camp,i*.1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>3)T.push(performance.now()-t);if(i>6&&performance.now()-cronometra.t0>2500)break}T.sort((a,b)=>a-b);return T[T.length>>1]||16}
+function cronometra(){const px=new Uint8Array(4),T=[],as=cv.width/cv.height;G.cielo=true;G.fov=.94;setSky(.42);for(let i=0;i<90;i++){const a=(i%4)*PI/2+.6,t=performance.now();cam([0,1.7,0],4.2,.16,a,.94,as);render(camp,i*.1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>3)T.push(performance.now()-t);if(i>9&&performance.now()-cronometra.t0>1100)break}T.sort((a,b)=>a-b);/* al abrir, el teléfono está ocupado y con el chip dormido: valen los cuadros buenos, no el promedio */return T[T.length*.2|0]||16}
 /* devuelve true si hay que volver a cargar con otros dibujadores */
 function mideTelefono(){const{r,seguro}=supone();if(GF.med&&GF.med.g===GPU&&GF.med.n!=null||!seguro)return false;cronometra.t0=performance.now();let ms;try{ms=cronometra()}catch(e){return false}
-  GF.med={g:GPU,ms:+ms.toFixed(1),n:decide(ms,NIV,r,seguro)};GF.nit=.85;if(!guardaGra())return false;if(GF.nivel>=0)return false;
+  GF.med={g:GPU,ms:+ms.toFixed(1),n:0};/* si el chip se conoce, esta medida solo sirve para subir; para bajar manda lo que pase jugando (en su A71 dio 9.4 una vez y 26.9 otra) */{const n=decide(ms,NIV,r,seguro);GF.med.n=seguro===1?Math.max(r,n):n}GF.nit=.85;if(!guardaGra())return false;if(GF.nivel>=0)return false;
   let ya=0;try{ya=+sessionStorage.getItem('cz-med')||0;sessionStorage.setItem('cz-med','1')}catch(e){ya=1}
   if(!ya&&clase(GF.med.n)!==COMP.c)return true;poneGraficos();return false}
 
@@ -578,7 +578,7 @@ function dibujaHojas(scn,sh,time){const l=G.cal;if(!l.length&&!TNh.n)return;cons
   if(TNh.n){gl.uniformMatrix4fv(u.uM,false,IDM);if(!sh)gl.uniform4fv(u.uTint,NT);TNh.sale()}for(const[m,M,t]of l){gl.uniformMatrix4fv(u.uM,false,M);if(!sh)gl.uniform4fv(u.uTint,t||NT);traza(m,2)}gl.enable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);l.length=0}
 function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
-  const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
+  /* el orden de cerca a lejos se rehace solo cuando uno se movió unos pasos */const I=scn.items,O=G.ord,viejo=sh||O&&O.n===I.length&&O.a===I[0]&&hyp(O.x-G.eye[0],O.z-G.eye[2])<4;const li=sh?I:viejo?O.l:I.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);if(!viejo)G.ord={l:li,n:I.length,a:I[0],x:G.eye[0],z:G.eye[2]};
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
     if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&(!GQ.hie||hyp(cx-G.eye[0],cz-G.eye[2])>(GQ.hie<2?42:78))||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390*LEJOS())||!sh&&LEJOS()<1&&!vuelo&&!o.lejos&&hyp(cx-G.eye[0],cz-G.eye[2])-m.r>400*LEJOS()||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2])*DET(),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80*LEJOS())continue;
     if(m.alm===scn.alm&&m.alm&&quietoI(o)){n++;if(sh)TNn.pon(m,4);else{TNn.pon(m,0);if(m.ns)TNe.pon(m,1)}if(m.na&&!(sh&&o.lejos))TNh.pon(m,2);continue}
