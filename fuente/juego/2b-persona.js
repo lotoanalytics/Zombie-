@@ -157,7 +157,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     AW=mm4(T2,W)}
   else{mano.L=suelta(1);mano.R=suelta(-1);
     if(c.zombi&&!c.saq&&c.muerto==null){const gz=c.golpe>0?Math.sin((1-c.golpe/.4)*PI):0,o=c.off||0;for(const g of[1,-1]){const u=g>0?hl:hr,b=Math.sin(t*1.9+o+g)*.05;mano[g>0?'L':'R']={p:H(u[0]*.72+Math.sin(t*1.1+o*2)*.03,u[1]-(g>0?.02:.13)+b+gz*.10,u[2]+.40+gz*.10),d:v3.n(H(-g*.12,-.18+b*2+gz*.5,1)),n:v3.n(H(-g*.25,-1,-.1)),e:H(g*.9,-.7,-.3)}}}
-    else if(mt){for(const g of[1,-1])mano[g>0?'L':'R']={p:mP(iAT,H(g*.075,.255+mt.man,.335)),d:v3.n(mD(iAT,v3.n(H(-g*.42,-.10,1)))),n:v3.n(mD(iAT,v3.n(H(-g*.75,-.65,-.05)))),e:H(g*.75,-1,-.55)}}
+    else if(mt){for(const g of[1,-1])mano[g>0?'L':'R']={p:mP(iAT,H(g*.075,.255+mt.man,.335+mt.ade)),d:v3.n(mD(iAT,v3.n(H(-g*.42,-.10,1)))),n:v3.n(mD(iAT,v3.n(H(-g*.75,-.65,-.05)))),e:H(g*.75,-1,-.55)}}
     else if(c.sent){for(const g of[1,-1])mano[g>0?'L':'R']={p:H(g*.155,.075+(g>0?0:.01),.285),d:v3.n(H(-g*.18,-.12,1)),n:v3.n(H(-g*.1,-1,-.1)),e:H(g*.8,.1,-1)}}
     else if(c.pose==='alto'){mano.R={p:H(hr[0]-.05,hr[1]+.47,hr[2]+.09),d:v3.n(H(.05,1,.12)),n:H(0,0,1),e:H(-1,-.2,0)}}
     else if(c.pose==='jarra'){for(const g of[1,-1]){const u=g>0?hl:hr;mano[g>0?'L':'R']={p:H(u[0]*.92+g*.04,.20,.10),d:v3.n(H(-g*.75,-.25,.45)),n:v3.n(H(-g*.5,-.2,-.8)),e:H(g,.05,-.35)}}}

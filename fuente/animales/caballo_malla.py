@@ -52,12 +52,13 @@ HU=[('pelvis',(0,1.26,-.38),(0,1.26,-.60),.22),('pecho',(0,1.24,.38),(0,1.24,.60
 for s in(1,-1):HU+=[('hombro',(s*.165,1.20,.44),(s*.162,.98,.47),.090),('antebrazo',(s*.158,.84,.480),(s*.150,.62,.475),.062),('canaD',(s*.150,.50,.476),(s*.150,.26,.474),.044),('cascoD',(s*.150,.150,.500),(s*.150,.05,.555),.050),
     ('muslo',(s*.150,1.16,-.52),(s*.158,1.00,-.45),.110),('pierna',(s*.156,.86,-.55),(s*.150,.64,-.675),.066),('canaT',(s*.150,.51,-.738),(s*.150,.26,-.706),.046),('cascoT',(s*.150,.150,-.668),(s*.150,.05,-.612),.050)]
 CO=np.array(FG_COLA)
-for i in range(4):HU.append(('cola%d'%(i+1),tuple(CO[[0,3,7,11][i]]),tuple(CO[[3,7,11,15][i]]),.04))
+NC=[0,2,4,6,8,10,12,15]
+for i in range(7):HU.append(('cola%d'%(i+1),tuple(CO[NC[i]]),tuple(CO[NC[i+1]]),.04))
 HU+=[('estriboI',(.306,1.03,.045),(.306,.80,.045),.03),('estriboD',(-.306,1.03,.045),(-.306,.80,.045),.03)]
 NH=len(HU);H={n:i for i,(n,*_) in enumerate(HU)}
 def pesos(V,F=None,mat=None):
     d=np.stack([np.maximum(np.linalg.norm(V-(np.array(a)+np.clip((V-np.array(a))@(np.array(b)-np.array(a))/np.sum((np.array(b)-np.array(a))**2),0,1)[:,None]*(np.array(b)-np.array(a))),axis=1)-r,0) for _,a,b,r in HU],1)
-    d[:,-6:]+=9;or_=(V[:,1]>1.985)&(V[:,2]>.99);d[:,[H['orejaI'],H['orejaD']]]+=np.where(or_,0,.10)[:,None]
+    d[:,-9:]+=9;or_=(V[:,1]>1.985)&(V[:,2]>.99);d[:,[H['orejaI'],H['orejaD']]]+=np.where(or_,0,.10)[:,None]
     w=(.030/(d+.030))**4;w/=w.sum(1)[:,None]
     if F is not None:
         E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);E=np.concatenate([E,E[:,::-1]]);n=np.zeros(len(V));np.add.at(n,E[:,0],1)
@@ -98,10 +99,8 @@ def suelto(P,N,F,k,W,T=None,vi=0,ao=1.):
     U=np.zeros((n,4));U[:,vi]=1;return dict(P=P,N=np.array(N,float),W=np.array(W),U=U,ao=np.broadcast_to(np.array(ao,float),(n,)).copy(),T=P.copy() if T is None else np.array(T,float),k=np.full(n,k),F=np.array(F,int))
 def pcola(t):
     """a cuál hueso de la cola va cada punto (t de 0 a 1)"""
-    n=[0,3,7,11,15];s=t*15;w=np.zeros((len(t),NH))
-    for i in range(4):
-        a,b=n[i],n[i+1];m=(a+b)/2;pm=(n[i-1]+a)/2 if i else -1;sm=(b+n[i+2])/2 if i<3 else 99
-        w[:,NH-6+i]=np.clip(np.minimum((s-pm)/(m-pm) if i else 1.,(sm-s)/(sm-m) if i<3 else 1.),0,1)
+    n=NC;s=t*15;w=np.zeros((len(t),NH));m=[(n[i]+n[i+1])/2 for i in range(7)]
+    for i in range(7):w[:,H['cola1']+i]=np.clip(np.minimum((s-m[i-1])/(m[i]-m[i-1]) if i else 1.,(m[i+1]-s)/(m[i+1]-m[i]) if i<6 else 1.),0,1)
     w/=w.sum(1)[:,None];b=np.clip(1-s/1.6,0,1)[:,None];w*=1-b;w[:,0]+=b[:,0];return w
 def cola(n=22):
     """centro macizo más fino que el dibujo, y encima tiras con los pelos recortados del diseño, en varias direcciones"""
@@ -138,6 +137,20 @@ def riendas3d(n):
         for i in range(n):
             for j in range(5):a,b=o+i*5+j,o+i*5+(j+1)%5;F+=[[a,b,b+5],[a,b+5,a+5]]
     return suelto(P,np.tile((0,1.,0),(len(P),1)),F,5,0)
+def melena():
+    """crin suelta por los dos lados: nace en el filo del cuello y las puntas se mueven solas en el juego"""
+    C=curva(FG.CRIN,25)[1:];P,T,U,F=[],[],[],[];X=np.arange(0,.32,.003)
+    for s in(1,-1):
+        for i,(y0,z0) in enumerate(C):
+            a=i/(len(C)-1);la=(.135+.115*np.sin(np.pi*min(1,a*.95+.05))**.7)*1.12
+            for j in range(5):
+                v=j/4;y=y0+.012-v*la;z=z0-.012*v;d=cuerpo_crin(np.stack([X,np.full_like(X,y),np.full_like(X,z)],1).astype('f4'));k=np.where(d<0)[0];x=(X[k.max()] if len(k) else 0)+.006+.016*v**.6
+                P.append((s*x if j else 0,y+(.014 if not j else 0),z));T.append((s*x,max(y,y0-la*.80),z));U.append((1-v,v,0,0))
+        o=0 if s>0 else len(C)*5
+        for i in range(len(C)-1):
+            for j in range(4):a=o+i*5+j;F+=[[a,a+5,a+6],[a,a+6,a+1]]
+    P=np.array(P);m=suelto(P,np.stack([np.sign(P[:,0])*.85,np.full(len(P),.5),0*P[:,0]],1),F,6,pesos(P),T,0,.92);m['U']=np.array(U);return m
+def cuerpo_crin(p):return forma(p)
 def detalles():
     L=cola();Q=[[0,1,2],[0,2,3]]
     # pelitos sueltos del filo de la crin
@@ -145,7 +158,7 @@ def detalles():
     for a in z:
         Y=np.arange(1.45,2.1,.002);d=forma(np.stack([np.zeros_like(Y),Y,np.full_like(Y,a)],1).astype('f4'));t=Y[np.where(d<0)[0].max()];P+=[(0,t-.020,a),(0,t+.035,a)]
     P=np.array(P);F=[f for i in range(len(z)-1) for f in([2*i,2*i+2,2*i+3],[2*i,2*i+3,2*i+1])];m=cinta(P,F,0);m['W']=pesos(P);L.append(m)
-    L.append(riendas3d(16));
+    L.append(melena());L.append(riendas3d(16));
     # estribos: tira de cuero y aro de metal
     X=.306;tira=lambda p:cono(sim(p),(X-.006,1.035,.045),(X,.935,.045),.014,.012);R=[(X,.940,.045),(X,.900,-.018),(X,.800,-.026),(X,.782,.045),(X,.800,.116),(X,.900,.108),(X,.940,.045)]
     def aro(p):
