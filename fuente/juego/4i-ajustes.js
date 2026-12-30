@@ -29,7 +29,7 @@ function botonAjustes(b,d){if(d.ag!=null){$('avG').hidden=true;const f=avG;avG=n
   if(k==='mide'){GF.med=null;GF.nivel=-1;guardaGra();try{sessionStorage.removeItem('cz-med')}catch(e){}if(sac||hordaOn)aviso('Lo mido la próxima vez que abras el juego');else recarga('Midiendo tu teléfono…');return true}
   const pon=()=>{if(k==='auto'){GF.nivel=v?-1:nivelDe(GF.nivel);if(v)GF.op={}}else if(k==='niv'){GF.nivel=v;GF.op={}}else if(k==='fil')GF.fil=v;else if(k==='map'){GF.map=v;mini()}else if(k==='ver')GF.ver=v;
       else{const b=NIVEL[nivelDe(GF.nivel)];if((b[k]||0)===v||k==='gen'&&Math.min(2,b.gen)===v)delete GF.op[k];else GF.op[k]=v}
-      if(k!=='fil'&&k!=='map'&&k!=='ver'){calid=GF.nit=.9;topeN=otra=1;malas=bien=0;espera=2;poneGraficos()}guardaGra();marcaVel();abrirAjustes()};
+      if(k!=='fil'&&k!=='map'&&k!=='ver'){topeN=otra=1;malas=bien=0;espera=2;poneGraficos();calid=GF.nit=nitIni();if(k==='niv'&&clase(v)!==COMP.c)GF.nit=clamp(.9*Math.sqrt(Math.min(1,REL[ideal()]/REL[v])),.38,.9);medida()}guardaGra();marcaVel();abrirAjustes()};
   if(k==='niv'&&v>ideal()){avisaG(`<b>${NIVEL[v].n}</b> es más de lo que tu teléfono aguanta bien; el ideal es <b>${NIVEL[ideal()].n}</b>. <em>Puede calentarse o ir lento.</em>`,pon);return true}
   if(k==='alta'&&v&&nivelDe(GF.nivel)>=ideal()){avisaG('Con alta resolución <em>el teléfono puede calentarse o ir lento.</em>',pon);return true}
   if(k==='cua'&&v>60){avisaG(`A ${v} cuadros por segundo se siente más suave, pero <em>gasta mucha más batería.</em>`,pon);return true}

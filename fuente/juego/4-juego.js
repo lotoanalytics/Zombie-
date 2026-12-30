@@ -232,7 +232,7 @@ function actualizar(dt){
 function tiraNpc(n,al,d){let m=null,ml=al;for(const z of zs){if(z.muerto!=null)continue;const l=hyp(z.x-n.x,z.z-n.z);if(l<ml&&libreTiro(E0,n.x,n.z,z.x,z.z)){ml=l;m=z}}n.apunta=!!m;if(m){n.ry+=angD(n.ry,Math.atan2(m.x-n.x,m.z-n.z))*.2;if(n.cd<=0){n.cd=rr(.3,.55);n.retro=1;disparo(n,m.x,m.z,{d,al,sp:.05},1);tiroAj(n,'rifle',.45)}}}
 
 /* ====== DIBUJAR ====== */
-const ov=$('ov'),ox=ov.getContext('2d');let DP=1;calid=clamp(+GF.nit||.85,.62,1);
+const ov=$('ov'),ox=ov.getContext('2d');let DP=1;calid=clamp(+GF.nit||.85,.38,1);
 function medida(){if(typeof ter!=='undefined')ter.em=undefined;DP=Math.min(devicePixelRatio||1,2);const dq=Math.min(devicePixelRatio||1,3),h=innerHeight*dq,k=Math.min(1,GQ.tope/h)*calid;cv.width=Math.max(1,innerWidth*dq*k|0);cv.height=Math.max(1,h*k|0);if(FLU)DP=Math.min(DP,NIV?1.5:1.15);ov.width=innerWidth*DP;ov.height=innerHeight*DP;$('sombra').hidden=!!FLU}
 addEventListener('resize',medida);
 function camara(dt){if(vuelo)return camVuelo(dt);const as=innerWidth/innerHeight,por=as<1,C=cerca();if(manejo&&C)giraCam(dt);let fx,fy=1,fz,d=(por?52:33)*S.zoom,pt=.72,an=PI/4,fv=.5;const em=porLente();if(C)pasoIman(dt);

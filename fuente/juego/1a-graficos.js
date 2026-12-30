@@ -62,13 +62,17 @@ function mideTelefono(){const{r,seguro}=supone();if(GF.med&&GF.med.g===GPU&&GF.m
 
 /* 3) jugando: primero cede la nitidez y, si no alcanza, baja un nivel. Si le sobra por un buen rato, sube uno al entrar a otro lugar; si no lo aguanta, no lo vuelve a intentar */
 let calid=.85,topeN=1,msc=16,fps=0,sobra=0,HZ=60,hzL=[];
-let ven=[],malas=0,bien=0,otra=1,espera=5;
+let ven=[],venT=0,malas=0,bien=0,otra=1,espera=5;
 /* Se decide con 150 cuadros juntos y sin contar los peores: un tironcito suelto (llega gente, carga una pintura) no es un teléfono lento. En su A71 eso le bajaba los gráficos sin razón (29 dic 2026) */
-function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;if(GQ.cua===30)return;if(espera>0){espera-=re;ven.length=0;return}ven.push(re*1000);if(ven.length<150)return;ven.sort((a,b)=>a-b);let m=0;for(let i=0;i<142;i++)m+=ven[i]/142;ven=[];
-  const pi=GQ.alta?.78:.62,chip=!(MIDE.gpu>0&&MIDE.gpu<9);/* si al chip le sobra tiempo, bajar la nitidez no ayuda: lo que pesa es el cálculo */
-  if(m>20.2){bien=sobra=0;if(++malas<2)return;if(calid>pi+.01&&chip){topeN=calid-.05;calid=Math.max(pi,calid-.12);GF.nit=calid;medida()}else if(gk>GKN()*.6)gk-=.2;else if(m>21)bajaNivel()}
-  else{malas=0;if(m>=18)return;const t=m*.15;bien+=t;sobra+=t;if(gk<GKN()&&bien>15){bien=0;gk=Math.min(GKN(),gk+.2)}
+function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;if(GQ.cua===30)return;if(espera>0){espera-=re;ven.length=venT=0;return}ven.push(re*1000);venT+=re;if(ven.length<150&&!(venT>2.4&&ven.length>=36))return;const nv=ven.length,du=venT;venT=0;ven.sort((a,b)=>a-b);let m=0;const nb=Math.floor(nv*.947);for(let i=0;i<nb;i++)m+=ven[i]/nb;ven=[];
+  const pi=nitMin(),chip=!(MIDE.gpu>0&&MIDE.gpu<9);/* si al chip le sobra tiempo, bajar la nitidez no ayuda: lo que pesa es el cálculo */
+  if(m>20.2){bien=sobra=0;if(++malas<2&&m<26)return;if(calid>pi+.01&&chip){topeN=calid-.05;/* cede de una vez lo que hace falta, en vez de poquito a poco */calid=Math.max(pi,Math.min(calid-.08,calid*Math.sqrt(17/m)));GF.nit=calid;medida()}else if(gk>GKN()*.6)gk-=.2;else if(m>21)bajaNivel()}
+  else{malas=0;if(m>=18)return;const t=du;bien+=t;sobra+=t;if(gk<GKN()&&bien>15){bien=0;gk=Math.min(GKN(),gk+.2)}
     else if(calid<.995&&(calid<topeN-.01?bien>10:bien>30*otra)){/* la nitidez vuelve sola; si ya se probó y no aguantó, espera cada vez más */if(calid>=topeN-.01){topeN=1;otra*=2}bien=0;calid=Math.min(topeN,calid+.12);GF.nit=calid;medida()}}}
+/* la nitidez más baja permitida: unas 430 líneas, sea cual sea el nivel */
+const nitMin=()=>clamp((GQ.alta?560:430)/Math.min(GQ.tope,innerHeight*Math.min(devicePixelRatio||1,3)),.38,.9);
+/* al escoger un nivel más pesado que el ideal, empieza con la nitidez que ese teléfono puede mover */
+const nitIni=()=>clamp(.9*Math.sqrt(Math.min(1,REL[ideal()]/REL[NIV])),nitMin(),.9);
 function bajaNivel(){if(GF.nivel>=0||NIV<=0)return;const n=NIV-1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n,tope:n,tt:Date.now()});calid=GF.nit=.85;topeN=1;guardaGra();
   if(clase(n)===COMP.c)poneGraficos();else{/* con estos dibujadores no se puede del todo: se aligera ya, y al abrir otra vez entra completo */NIV=n;const q=opcDe(GF);aplicaGraficos();q.som||(SOM=0,limpiaSombra());GQ.bor=COMP.bor;gk=GKN();medida()}
   aviso('Bajé los gráficos a '+NIVEL[n].n+' para que corra bien')}
