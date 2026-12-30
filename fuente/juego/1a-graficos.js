@@ -10,8 +10,8 @@ const NIVEL=[
   {n:'Alto',t:'Más nítido, más luces de noche y sombras más finas.',tope:900,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:6,cua:60},
   {n:'Máximo',t:'Relieve en paredes y suelo, y brillos. Pide un chip muy fuerte.',tope:1440,som:1,dis:2,gen:3,hie:2,bor:1,tex:1,efe:1,luz:8,cua:60}];
 const MAXN=NIVEL.length-1,mano=()=>matchMedia('(pointer:coarse)').matches;
-const CLG='calle-zombi-graficos';let GF={v:3,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
-try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==3){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=3;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
+const CLG='calle-zombi-graficos';let GF={v:4,nivel:-1,op:{},ver:0,fil:0,map:0,med:null,nit:.8};
+try{const g=JSON.parse(localStorage.getItem(CLG)||'null');if(g){if(g.v!==4){/* el motor cambió: todos vuelven a automático y se miden otra vez */g.v=4;g.nivel=-1;g.op={};g.med=null}GF=Object.assign(GF,g)}}catch(e){}
 const guardaGra=()=>{try{localStorage.setItem(CLG,JSON.stringify(GF));return localStorage.getItem(CLG)!=null}catch(e){return false}};
 /* GPU: nombre del chip que dibuja. RARA: los que pintaron mal los colores con los dibujadores completos */
 let GPU='',RARA=false,GQ=null,NIV=2,SEG=false,SOM=1,COMP=null;
@@ -61,14 +61,18 @@ function mideTelefono(){const{r,seguro}=supone();if(GF.med&&GF.med.g===GPU&&GF.m
   if(!ya&&clase(GF.med.n)!==COMP.c)return true;poneGraficos();return false}
 
 /* 3) jugando: primero cede la nitidez y, si no alcanza, baja un nivel. Si le sobra por un buen rato, sube uno al entrar a otro lugar; si no lo aguanta, no lo vuelve a intentar */
-let calid=.85,topeN=1,rapido=0,lento=0,msc=16,fps=0,sobra=0,HZ=60,hzL=[];
-function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;lento++;if(GQ.cua===30)return;const pi=GQ.alta?.78:.62,chip=!(MIDE.gpu>0&&MIDE.gpu<9);/* si al chip le sobra tiempo, bajar la nitidez no ayuda: lo que pesa es el cálculo */
-  if(msc>20.5){rapido=sobra=0;if(lento>90){lento=0;if(calid>pi+.01&&chip){topeN=calid-.05;calid=Math.max(pi,calid-.12);GF.nit=calid;medida()}else if(msc>23&&gk>GKN()*.6)gk-=.2;else if(msc>22)bajaNivel()}}
-  else if(msc<17.9){sobra+=re;if(++rapido>900&&calid<topeN-.01&&lento>90){rapido=lento=0;calid=Math.min(topeN,calid+.12);GF.nit=calid;medida()}}else rapido=0}
-function bajaNivel(){if(GF.nivel>=0||NIV<=0)return;const n=NIV-1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n,tope:n});calid=GF.nit=.85;topeN=1;guardaGra();
+let calid=.85,topeN=1,msc=16,fps=0,sobra=0,HZ=60,hzL=[];
+let ven=[],malas=0,bien=0,otra=1,espera=5;
+/* Se decide con 150 cuadros juntos y sin contar los peores: un tironcito suelto (llega gente, carga una pintura) no es un teléfono lento. En su A71 eso le bajaba los gráficos sin razón (29 dic 2026) */
+function mideCuadro(re){msc=lerp(msc,re*1000,.04);fps=1000/msc;if(GQ.cua===30)return;if(espera>0){espera-=re;ven.length=0;return}ven.push(re*1000);if(ven.length<150)return;ven.sort((a,b)=>a-b);let m=0;for(let i=0;i<142;i++)m+=ven[i]/142;ven=[];
+  const pi=GQ.alta?.78:.62,chip=!(MIDE.gpu>0&&MIDE.gpu<9);/* si al chip le sobra tiempo, bajar la nitidez no ayuda: lo que pesa es el cálculo */
+  if(m>20.2){bien=sobra=0;if(++malas<2)return;if(calid>pi+.01&&chip){topeN=calid-.05;calid=Math.max(pi,calid-.12);GF.nit=calid;medida()}else if(gk>GKN()*.6)gk-=.2;else if(m>21)bajaNivel()}
+  else{malas=0;if(m>=18)return;const t=m*.15;bien+=t;sobra+=t;if(gk<GKN()&&bien>15){bien=0;gk=Math.min(GKN(),gk+.2)}
+    else if(calid<.995&&(calid<topeN-.01?bien>10:bien>30*otra)){/* la nitidez vuelve sola; si ya se probó y no aguantó, espera cada vez más */if(calid>=topeN-.01){topeN=1;otra*=2}bien=0;calid=Math.min(topeN,calid+.12);GF.nit=calid;medida()}}}
+function bajaNivel(){if(GF.nivel>=0||NIV<=0)return;const n=NIV-1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n,tope:n,tt:Date.now()});calid=GF.nit=.85;topeN=1;guardaGra();
   if(clase(n)===COMP.c)poneGraficos();else{/* con estos dibujadores no se puede del todo: se aligera ya, y al abrir otra vez entra completo */NIV=n;const q=opcDe(GF);aplicaGraficos();q.som||(SOM=0,limpiaSombra());GQ.bor=COMP.bor;gk=GKN();medida()}
   aviso('Bajé los gráficos a '+NIVEL[n].n+' para que corra bien')}
-function subeNivel(){if(GF.nivel>=0||sobra<75||calid<.97||NIV<1||NIV>=MAXN-1||NIV>=(GF.med&&GF.med.tope!=null?GF.med.tope:MAXN-1)||SEG)return;sobra=0;const n=NIV+1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n});calid=GF.nit=.8;topeN=1;guardaGra();poneGraficos()}
+function subeNivel(){if(GF.nivel>=0||sobra<75||calid<.97||NIV<1||NIV>=MAXN-1||NIV>=(GF.med&&GF.med.tope!=null&&Date.now()-(GF.med.tt||0)<72e6?GF.med.tope:MAXN-1)||SEG)return;sobra=0;const n=NIV+1;GF.med=Object.assign({ms:0},GF.med,{g:GPU,n});calid=GF.nit=.8;topeN=1;guardaGra();poneGraficos()}
 /* cuánto tarda cada parte de un cuadro, en milésimas: cálculo del teléfono, chip de gráficos y piezas mandadas */
 const MIDE={cpu:0,gpu:0,ext:null,q:null,n:0,
   ini(){if(MIDE.ext===null)MIDE.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;if(!MIDE.ext||MIDE.q||++MIDE.n%12)return;MIDE.q=gl.createQuery();MIDE.ab=1;gl.beginQuery(MIDE.ext.TIME_ELAPSED_EXT,MIDE.q)},
