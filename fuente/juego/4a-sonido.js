@@ -2,9 +2,8 @@
 let AC,master,SB=null,sonM=0,vivas=0;const ultS={},ultI={};
 /* se baja desde el principio; se abre con el primer toque, que es cuando el teléfono deja sonar */
 const sonBaja=fetch('p/son.mp3'+(window.VERSION_P?'?v='+window.VERSION_P:'')).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-function audio(){if(AC){if(AC.state==='suspended')AC.resume();return}if(!S.snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=VOL;const c=AC.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=8;c.ratio.value=6;c.attack.value=.002;c.release.value=.14;master.connect(c).connect(AC.destination);
+function audio(){if(AC){if(AC.state==='suspended')AC.resume();return}if(!S.snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=VOLU();const c=AC.createDynamicsCompressor();c.threshold.value=-13;c.knee.value=8;c.ratio.value=6;c.attack.value=.002;c.release.value=.14;master.connect(c).connect(AC.destination);
   sonBaja.then(b=>b&&new Promise((si,no)=>{const p=AC.decodeAudioData(b.slice(0),si,no);p&&p.catch&&p.catch(no)})).then(a=>{if(!a)return;const d=a.getChannelData(0),n=Math.min(d.length,a.sampleRate*.5|0);for(let i=0;i<n;i++)if(d[i]>.3){sonM=i/a.sampleRate;break}SB=a}).catch(e=>console.warn('sonido',e))}catch(e){AC=null}}
-const VOL=.95;
 /* k: cuál; v: fuerza; t: tono; d: cuánto espera; x,z: de dónde viene (baja, se apaga y se va para su lado con la distancia); min: segundos sin repetirse */
 function suena(k,o={}){if(!AC||!SB||!S.snd||vivas>(o.pri?34:20))return;const L=SONES[k];if(!L)return;const c=AC.currentTime,at=c+(o.d||0);if(o.min){if(at-(ultS[k]??-9)<o.min)return;ultS[k]=at}
   let v=(o.v??1)*rr(.88,1),pan=0,ap=0;if(o.x!=null&&P1){const dx=o.x-P1.x,dz=o.z-P1.z,l=hyp(dx,dz);v/=1+Math.pow(l/(o.al||9),1.5);if(v<.012)return;if(l>.5){const a=cama.a;pan=(dx*Math.cos(a)-dz*Math.sin(a))/l*.8*Math.min(1,l/4)}if(l>9)ap=Math.max(900,15000*Math.exp(-l/22))}

@@ -137,7 +137,7 @@ function botonHist(b,d){if(d.cp){compra(+d.cp);return true}if(d.en){const n=conQ
   if(d.tc){const[c]=PRE[d.tc];if(S.res.monedas<c){SN.no();aviso('No alcanzan las monedas')}else if(S.res[d.tc]>=tope())aviso('No te cabe más');else{S.res.monedas-=c;da(d.tc,20);SN.toma()}hud();guardar(1);abrirTienda();return true}
   if(d.tv){if(S.res[d.tv]<20){SN.no();aviso('No tienes suficiente')}else{S.res[d.tv]-=20;S.res.monedas+=PRE[d.tv][1];SN.toma()}hud();guardar(1);abrirTienda();return true}
   if(d.pt){if(S.res.monedas<18){SN.no();aviso('No alcanzan las monedas')}else{S.res.monedas-=18;S[d.pt]++;SN.toma()}hud();guardar(1);abrirTienda();return true}
-  if(d.s==='libre'){S.libre=S.libre?0:1;guardar(1);abrirAjustes();return true}if(d.s==='llena'){for(const k of['comida','agua','madera','metal'])S.res[k]=tope();S.res.monedas+=1000;hud();guardar(1);$('vent').hidden=true;aviso('Almacén lleno');return true}
+  if(d.s==='llena'){for(const k of['comida','agua','madera','metal'])S.res[k]=tope();S.res.monedas+=1000;hud();guardar(1);$('vent').hidden=true;aviso('Almacén lleno');return true}
   if(b.id==='mision'){lista()?cobrar():dialogo();return true}return false}
 function cobrarLibre(){const o=mision()[3];if(o.k==='paga'){for(const k in o.c)S.res[k]=Math.max(S.res[k],o.c[k])}cobrar()}
 function misHud(){const m=mision(),b=$('mision');b.hidden=!!hordaOn||!!(sac&&sac.fin);if(!m){b.className='';b.innerHTML='<b>Nivel 80</b><small>Historia completa</small>';return}const l=lista();b.className=l?'lista':'';b.innerHTML=l?`<b>¡Misión cumplida!</b><small>Toca para cobrar</small>`:`<b>${m[1]}</b><small>${objTxt(m)}</small>`}

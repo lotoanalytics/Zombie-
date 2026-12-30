@@ -6,8 +6,8 @@ vec3 pun(vec4 L,vec3 C,vec3 w,vec3 n){vec3 q=L.xyz-w;float r=length(q)+.001,f=cl
 vec3 luzV(vec3 w,vec3 n,float ao){return uSunC*max(dot(n,uSun),0.)*mix(.82,1.,ao)+mix(uGnd,uSky,n.y*.5+.5)*ao+pun(uPL[0],uPC[0],w,n)+pun(uPL[1],uPC[1],w,n)+pun(uPL[2],uPC[2],w,n);}
 float nie(vec3 w){return smoothstep(uFd.x,uFd.y,distance(w.xz,uFoc.xz))*.92;}
 `;
-const LUZF=`uniform vec3 uFog;uniform vec4 uTint;uniform float uAl;uniform float uNight;uniform vec3 uSky,uSunC;out vec4 O;
-vec3 finS(vec3 c,float f){c=mix(c,uFog,f)*.98;c=max(c+(c-dot(c,vec3(.3,.55,.15)))*.16,vec3(0.));vec3 a=c*(2.51*c+.03),b=c*(2.43*c+.59)+.14;c=sqrt(clamp(a/b,0.,1.));return mix(c,uTint.rgb,uTint.a);}
+const LUZF=`uniform vec3 uFog;uniform vec4 uTint,uFi;uniform float uAl;uniform float uNight;uniform vec3 uSky,uSunC;out vec4 O;
+vec3 finS(vec3 c,float f){c=mix(c,uFog,f)*.98;c=max(c+(c-dot(c,vec3(.3,.55,.15)))*.16,vec3(0.));vec3 a=c*(2.51*c+.03),b=c*(2.43*c+.59)+.14;c=sqrt(clamp(a/b,0.,1.));float g=dot(c,vec3(.3,.59,.11));c+=(c-g)*uFi.x+c*uFi.y+(c-.5)*uFi.z+vec3(uFi.w,0.,-uFi.w);return mix(clamp(c,0.,1.),uTint.rgb,uTint.a);}
 `;
 const VSs=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aU;layout(location=4)in vec2 aLr;
 uniform mat4 uVP,uM;uniform mat4 uB[11];uniform int uSk;uniform float uT;`+LUZV+`out vec4 vA,vB,vD;
