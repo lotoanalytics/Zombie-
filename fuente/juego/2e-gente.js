@@ -1,6 +1,6 @@
 /* ===== 2e. GENTE, ZOMBIS, SAQUEADORES Y ESTATUAS: todos con los dos cuerpos (hombre y mujer) =====
    Nadie usa ya el muñeco de bloques. De lejos se dibuja el mismo cuerpo con menos puntos. */
-let gk=1;/* gk: detalle; baja solo si el teléfono va lento */const VESTIDOS=new Map();
+let gk=1;const GKN=()=>[.55,.75,1,1][GQ.gen];/* gk: detalle; baja solo si el teléfono va lento */const VESTIDOS=new Map();
 /* --- accesorios: se construyen sobre el cuerpo en reposo y siguen al hueso (4 cabeza, 2 pecho, 0 cadera) --- */
 const TORSO={h:[[-.20,.235,.150,.115],[-.06,.225,.155,.120],[.06,.205,.152,.112],[.20,.172,.158,.095],[.32,.168,.160,.086],[.44,.178,.170,.094],[.54,.190,.172,.098],[.62,.150,.150,.090]],m:[[-.30,.215,.140,.115],[-.14,.205,.142,.118],[-.02,.180,.138,.110],[.10,.140,.136,.080],[.20,.118,.140,.045],[.30,.124,.166,.050],[.38,.140,.192,.066],[.46,.140,.160,.074],[.51,.120,.120,.070]]};
 const corte=(s,y)=>{const T=TORSO[s];let i=0;while(i<T.length-2&&y>T[i+1][0])i++;const a=T[i],b=T[i+1],k=clamp((y-a[0])/(b[0]-a[0]),0,1);return[lerp(a[1],b[1],k),lerp(a[2],b[2],k),lerp(a[3],b[3],k)]};
@@ -35,8 +35,8 @@ function vesteLook(o,zo,saqu){const k=JSON.stringify([o.cuerpo,o.piel,o.pelo,o.p
     q.acc=zo?null:A.flatMap(a=>accesorio(a,sx));q.per=Object.assign({},p,{M,extra:ex,ancho:o.gordo||1,zo:zo?1:0,cara,est:es})}).catch(e=>{console.warn('gente',e);q.mal=1;setTimeout(()=>VESTIDOS.delete(k),6000)});return q}
 /* calcula la postura de cada uno. Los lejanos se mueven a saltitos de 2 o 3 cuadros, que a esa distancia no se nota */
 let nCuadro=0;const visteC=c=>(c._look=c.m.o,c._ves=vesteLook(c.m.o,!!c.zombi&&!c.saq,!!c.saq||!!c.m.o.chaleco&&c.arma==='rifle'));
-function poseGente(l,t){nCuadro++;const z=G.cielo?1:.8,k=(FLU?.75:1.15)*gk*z;for(let n=0;n<l.length;n++){const c=l[n];c._d=hyp(c.x-G.eye[0],c.z-G.eye[2]);if(c.animal)continue;const q=c._look===c.m.o?c._ves:visteC(c);if(q.mal)c._look=null;if(!q.per){c.nada=1;c.per=null;continue}c.nada=0;if(c.per!==q.per){c.per=q.per;c.acc=q.acc}
-    c._n=c._d<11*k?0:c._d<26*k?2:3;const cada=c._d<13*k?1:c._d<30*k?2:3;if(!vis(c.x,1+(c.base||0),c.z,3)){if(c.kb)continue}
+function poseGente(l,t){nCuadro++;const z=G.cielo?1:.8,k=(FLU?1:1.15)*gk*z,k3=GQ.gen>1?1.5:1.15;for(let n=0;n<l.length;n++){const c=l[n];c._d=hyp(c.x-G.eye[0],c.z-G.eye[2]);if(c.animal)continue;const q=c._look===c.m.o?c._ves:visteC(c);if(q.mal)c._look=null;if(!q.per){c.nada=1;c.per=null;continue}c.nada=0;if(c.per!==q.per){c.per=q.per;c.acc=q.acc}
+    {/* con margen al cambiar de detalle: si no, el que está justo en la raya parpadea */const n0=c._n,q1=n0===0?1.18:1,q2=n0===0||n0===2?1.15:1;c._n=c._d<11*k*q1?0:c._d<26*k*k3*q2?2:3}const cada=c._d<18*k?1:c._d<40*k?2:3;if(!vis(c.x,1+(c.base||0),c.z,3)){if(c.kb)continue}
     if(c.kb&&cada>1&&(nCuadro+n)%cada){const dx=c.x-c._kx,dz=c.z-c._kz,dy=(c.base||0)-c._ky;if(dx||dz||dy){for(let i=0;i<19;i++){c.kb[i*16+12]+=dx;c.kb[i*16+13]+=dy;c.kb[i*16+14]+=dz}for(const w of[c.wm,c.wc])if(w){w[12]+=dx;w[13]+=dy;w[14]+=dz}c._kx=c.x;c._kz=c.z;c._ky=c.base||0}continue}
     c._kx=c.x;c._kz=c.z;c._ky=c.base||0;const dt=clamp(t-(c._t??t),0,.15);c._t=t;const vx=c.x-(c._x??c.x),vz=c.z-(c._z??c.z);c._x=c.x;c._z=c.z;const re=dt>0?hyp(vx,vz)/dt:0,v0=c.vel,f0=c.fase;c._v=lerp(c._v||0,Math.min(re,6.5),1-Math.exp(-dt*8));const vh=c._v/(1.2*(c.esc||1));if(vh>.05)c._f=((c._f??c.fase)+dt*TAU*vh/paso(vh).L)%TAU;
     if(re>.2){const ca=Math.cos(c.ry),sa=Math.sin(c.ry),L=hyp(vx,vz)||1,k=1-Math.exp(-dt*9);c.mx=lerp(c.mx||0,(vx*ca-vz*sa)/L,k);c.mz=lerp(c.mz??1,(vx*sa+vz*ca)/L,k)}c.vel=c._v;c.fase=c._f??c.fase;posePer(c,t);c.vel=v0;c.fase=f0;

@@ -1,4 +1,3 @@
-'use strict';
 /* ===== 1. MOTOR: matemática, texturas, mallas, luces y sombras ===== */
 const PI=Math.PI,TAU=PI*2,$=i=>document.getElementById(i);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -79,11 +78,11 @@ class MB{ // constructor de mallas
 }
 
 /* ----- WebGL ----- */
-const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:(GF.op.bor??(GF.nivel===0||GF.nivel<0&&GF.flo?0:1))===1,alpha:false,powerPreference:'high-performance'});
 const GLSL='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 /* FLU = gráficos fluidos: menos texturas por punto, pocas luces y sombras livianas. Es lo normal en el teléfono */
-let FLU=1;
-function prog(vs,fs,def=''){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,GLSL+(FLU?'#define FLU 1\n':'')+def+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+let FLU=1;if(gl)escogeGraficos(gl);
+function prog(vs,fs,def=''){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,GLSL+(FLU?'#define FLU 1\n':'')+(SEG?'#define SEG 1\n':SOM?'':'#define NOSOM 1\n')+def+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}return{p,u}}
 const VS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aU;layout(location=4)in vec2 aLr;
@@ -97,14 +96,18 @@ void main(){vec4 p;vec3 n;vE=0.;
  vW=p.xyz;vN=normalize(n);vC=aC;vU=aU;vL=aL.x;vS=uSM*vec4(p.xyz+vN*.07,1.);gl_Position=uVP*p;}`;
 const LIT=`uniform sampler2DArray uA,uN;uniform sampler2DShadow uS,uS2;uniform vec4 uD;uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uEye,uFoc;uniform vec2 uFd;uniform vec4 uPL[8];uniform vec3 uPC[8];uniform float uNight;uniform vec4 uTint;uniform float uAl;uniform int uNL;
 out vec4 O;
-float shad(vec4 s){vec3 p=s.xyz/s.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;p.z-=.0006;float t=1./float(textureSize(uS,0).x),r;
+float shad(vec4 s){
+#ifdef NOSOM
+ return 1.;
+#endif
+ vec3 p=s.xyz/s.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;p.z-=.0006;float t=1./float(textureSize(uS,0).x),r;
 #ifdef FLU
  r=mix((texture(uS,p+vec3(-.6,-.35,0)*t)+texture(uS,p+vec3(.6,.35,0)*t))*.5,1.,smoothstep(.40,.49,max(abs(p.x-.5),abs(p.y-.5))));
 #else
  r=(texture(uS,p+vec3(-.7,-.4,0)*t)+texture(uS,p+vec3(.7,-.6,0)*t)+texture(uS,p+vec3(-.5,.8,0)*t)+texture(uS,p+vec3(.6,.6,0)*t))*.25;
 #endif
  /* sombra de la gente, en su mapa chico */
- vec2 q=(p.xy-.5)*uD.x+uD.yz;if(uD.w>0.&&q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.)r=min(r,textureLod(uS2,vec3(q,p.z),0.));return r;}
+ vec2 q=(p.xy-.5)*uD.x+uD.yz;if(uD.w>0.&&q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.)r=min(r,mix(textureLod(uS2,vec3(q,p.z),0.),1.,smoothstep(.41,.49,max(abs(q.x-.5),abs(q.y-.5)))));return r;}
 vec3 lit(vec3 a,vec3 n,vec3 w,vec4 sh,float gl,float ao){float d=max(dot(n,uSun),0.);float s=d>0.?shad(sh):0.;vec3 v=normalize(uEye-w);
  vec3 c=a*(uSunC*d*s+mix(uGnd,uSky,n.y*.5+.5)*ao);
 #ifndef FLU
@@ -217,16 +220,16 @@ void main(){vec3 d=normalize(uF+uR*vP.x*uTa.x+uU*vP.y*uTa.y);float h=max(d.y,0.)
 const G={vp:M4.id(),eye:[0,0,0],foc:[0,0,0],sh:null,draws:0,cal:[],esp:[]};
 let P,PE1,PG,PP,PS,PK,PA,PSA;
 function initGL(){
-  P=prog(VS,FS);PE1=prog(VS,FS,'#define ESP 1\n');PG=prog(GVS,GFS);PP=prog(PVS,PFS);PK=prog(KVS,KFS);G.nva=gl.createVertexArray();PS=prog(VS,'in vec3 vW;void main(){}');PA=prog(VS,FS,'#define ALFA 1\n');PSA=prog(VS,'in vec2 vU;flat in float vL;uniform sampler2DArray uA;void main(){if(texture(uA,vec3(vU,vL)).a<.38)discard;}');
+  const v=SEG?VSs:VS,f=SEG?FSs:FS;P=prog(v,f);PE1=prog(v,f,'#define ESP 1\n');PG=prog(SEG?GVSs:GVS,SEG?GFSs:GFS);PP=prog(PVS,PFS);PK=prog(KVS,SEG?KFSs:KFS);G.nva=gl.createVertexArray();PA=prog(v,f,'#define ALFA 1\n');if(!SOM)PS=PSA=null;else {PS=prog(VS,'in vec3 vW;void main(){}');PSA=prog(VS,'in vec2 vU;flat in float vL;uniform sampler2DArray uA;void main(){if(texture(uA,vec3(vU,vL)).a<.38)discard;}');}
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
   G.pb=gl.createBuffer();G.pva=gl.createVertexArray();gl.bindVertexArray(G.pva);gl.bindBuffer(gl.ARRAY_BUFFER,G.pb);
   [[0,3,0],[1,2,12],[2,4,20]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});
 }
-function shadowMap(n){for(const k of['','2'])if(G['sh'+k]){gl.deleteTexture(G['st'+k]);gl.deleteFramebuffer(G['sh'+k])}
+function shadowMap(n){if(!SOM)n=SEG?4:16;for(const k of['','2'])if(G['sh'+k]){gl.deleteTexture(G['st'+k]);gl.deleteFramebuffer(G['sh'+k])}
   const haz=(k,n)=>{G['sn'+k]=n;const t=G['st'+k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);
     for(const[a,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,v);
     G['sh'+k]=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,G['sh'+k]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
-  haz('',n);haz('2',FLU?768:1024);G.clave=''}
+  haz('',n);haz('2',!SOM?n:FLU?768:1024);G.clave=''}
 /* Los puntos repetidos se guardan una sola vez y ocupan 32 bytes: el teléfono lee tres veces menos datos por cuadro.
    Orden de los índices: [normal][especial: agua, pintura, vidrio, cromo y roca][hojas]. hueso: el último número es un hueso, no un brillo */
 const HF=new Float32Array(1),HI=new Int32Array(HF.buffer),mitad=v=>{HF[0]=v;const x=HI[0],s=x>>>16&0x8000,e=(x>>>23&255)-112;if(e<=0)return s;if(e>30)return s|0x7bff;return s|e<<10|x>>>13&1023};
@@ -243,24 +246,24 @@ const traza=(m,p=0)=>{const n=p===4?m.n-m.nf+m.ns:p===3?m.n+m.ns:p===2?m.na:p?m.
 const freeMesh=m=>{if(m){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib)}};
 
 /* ----- texturas procedurales ----- */
-const TN=512;
+let TN=512;
 const imagen=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(u));i.src=u});
 async function makeTextures(prog){ // láminas pintadas con fuente/arte/texturas.py: 5x5 cuadros de 512
-  const pv='?v='+(window.VERSION_P||0),[ic,ia,ci]=await Promise.all(['tx_c','tx_a','cielo'].map(n=>imagen('p/'+n+'.webp'+pv)));await prog(.3);
+  if(SEG)TN=256;const TF=512,pv='?v='+(window.VERSION_P||0),[ic,ia,ci]=await Promise.all(['tx_c','tx_a','cielo'].map(n=>imagen('p/'+n+'.webp'+pv)));await prog(.3);
   const A=gl.createTexture(),N=gl.createTexture(),NT2=31;
-  for(const[t,f,q]of[[A,gl.SRGB8_ALPHA8,TN],[N,gl.RGBA8,FLU?1:TN]]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(q)+1,f,q,q,NT2)}
-  const cc=document.createElement('canvas');cc.width=cc.height=TN;const cx=cc.getContext('2d',{willReadFrequently:true}),lee=(im,l)=>{cx.drawImage(im,l%5*TN,(l/5|0)*TN,TN,TN,0,0,TN,TN);return cx.getImageData(0,0,TN,TN).data};
+  for(const[t,f,q]of[[A,SEG?gl.RGBA8:gl.SRGB8_ALPHA8,TN],[N,gl.RGBA8,FLU?1:TN]]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(q)+1,f,q,q,NT2)}
+  const cc=document.createElement('canvas');cc.width=cc.height=TN;const cx=cc.getContext('2d',{willReadFrequently:true}),lee=(im,l)=>{cx.drawImage(im,l%5*TF,(l/5|0)*TF,TF,TF,0,0,TN,TN);return cx.getImageData(0,0,TN,TN).data};
   const b=new Uint8Array(TN*TN*4),nor=(d,l)=>{if(FLU)return;const h=i=>(d[i*4]+d[i*4+1]*1.4+d[i*4+2]*.6)/765;for(let y=0,i=0;y<TN;y++)for(let x=0;x<TN;x++,i++){const dx=(h(y*TN+(x+511)%TN)-h(y*TN+(x+1)%TN))*2.6,dy=(h((y+511)%TN*TN+x)-h((y+1)%TN*TN+x))*2.6,q=1/Math.sqrt(dx*dx+dy*dy+1);b[i*4]=(dx*q*.5+.5)*255;b[i*4+1]=(dy*q*.5+.5)*255;b[i*4+2]=(q*.5+.5)*255;b[i*4+3]=l===13?200:l===11?70:12}gl.bindTexture(gl.TEXTURE_2D_ARRAY,N);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,TN,TN,1,gl.RGBA,gl.UNSIGNED_BYTE,b)};
   for(let l=0;l<NT2;l++){if(l===14)continue;const d=lee(ic,l),e=lee(ia,l);for(let i=3;i<d.length;i+=4)d[i]=e[i-3];gl.bindTexture(gl.TEXTURE_2D_ARRAY,A);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,TN,TN,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));nor(d,l);if(l%4===3)await prog(.3+.4*l/NT2)}
   G.tC=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,G.tC);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,ci);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   { // letreros de las calles
-    const c=document.createElement('canvas');c.width=c.height=TN;const x=c.getContext('2d');const T=[['COLMADO EL PRIMO','#e8b52c','#8c1f16'],['FARMACIA','#e9e6da','#23784a'],['HOSPITAL','#e9e6da','#1f4e86'],['BOMBA DE GAS','#c03423','#f4ead0'],['ALMACÉN 7','#4b5a63','#e6e0cc'],['BANCA LA SUERTE','#1f5b93','#f4d64a'],['SALÓN YUDELKA','#b9467c','#fbe9f0'],['NO HAY AGUA','#cfc7b2','#9b1d14']];
-    T.forEach((t,i)=>{const y=i*64;x.fillStyle=t[1];x.fillRect(0,y,TN,64);x.fillStyle=t[2];x.fillRect(0,y,TN,4);x.fillRect(0,y+60,TN,4);x.font='900 44px Impact,"Arial Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t[0],TN/2,y+34,TN-36)});
+    const c=document.createElement('canvas');c.width=c.height=TN;const x=c.getContext('2d');x.scale(TN/TF,TN/TF);const T=[['COLMADO EL PRIMO','#e8b52c','#8c1f16'],['FARMACIA','#e9e6da','#23784a'],['HOSPITAL','#e9e6da','#1f4e86'],['BOMBA DE GAS','#c03423','#f4ead0'],['ALMACÉN 7','#4b5a63','#e6e0cc'],['BANCA LA SUERTE','#1f5b93','#f4d64a'],['SALÓN YUDELKA','#b9467c','#fbe9f0'],['NO HAY AGUA','#cfc7b2','#9b1d14']];
+    T.forEach((t,i)=>{const y=i*64;x.fillStyle=t[1];x.fillRect(0,y,TF,64);x.fillStyle=t[2];x.fillRect(0,y,TF,4);x.fillRect(0,y+60,TF,4);x.font='900 44px Impact,"Arial Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t[0],TF/2,y+34,TF-36)});
     const d=x.getImageData(0,0,TN,TN).data;gl.bindTexture(gl.TEXTURE_2D_ARRAY,A);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,14,TN,TN,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer));nor(d,14)}
   const an=gl.getExtension('EXT_texture_filter_anisotropic');
   for(const t of[A,N]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D_ARRAY,an.TEXTURE_MAX_ANISOTROPY_EXT,FLU?2:4)}
   G.tA=A;G.tN=N}
-function canvasTex(c,srgb){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,srgb?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+function canvasTex(c,srgb){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,srgb&&!SEG?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 
 /* ----- hora del día ----- */
@@ -305,7 +308,7 @@ function drawItems(scn,u,sh,time){let n=0,dd=0;
   gl.uniform1i(u.uSk,0);
   const li=sh?scn.items:scn.items.map(o=>[o,o.lejos?1e6:hyp(o.x+(o.fijo?o.m.c[0]:0)-G.eye[0],o.z+(o.fijo?o.m.c[2]:0)-G.eye[2])]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
   const cal=G.cal;cal.length=0;for(const o of li){const m=o.m;if(!m||!m.n&&!m.na&&!m.ns||o.hide||sh&&(o.lejos||o.lejos2)||sh&&FLU&&m.r<.8)continue;const s=Math.sin(o.ry||0),c=Math.cos(o.ry||0),cx=o.x+m.c[0]*c+m.c[2]*s,cz=o.z-m.c[0]*s+m.c[2]*c;
-    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&hyp(cx-G.eye[0],cz-G.eye[2])>78||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390)||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2]),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80)continue;
+    if(!vis(cx,m.c[1]+(o.y||0),cz,m.r)||o.hierba&&(!GQ.hie||hyp(cx-G.eye[0],cz-G.eye[2])>(GQ.hie<2?42:78))||o.afu&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>(vuelo?500:390*LEJOS())||!sh&&LEJOS()<1&&!vuelo&&!o.lejos&&hyp(cx-G.eye[0],cz-G.eye[2])-m.r>400*LEJOS()||o.d1&&(dd=hyp(cx-G.eye[0],cz-G.eye[2])*DET(),dd>o.d1||dd<=(o.d0||0)))continue;if(o.gh&&sh)continue;if(m.r<1.3&&!o.fijo&&!sh&&hyp(cx-G.eye[0],cz-G.eye[2])>80*LEJOS())continue;
     M4.trs(TM,o.x,o.y||0,o.z,o.ry||0);if(o.sy!=null&&o.sy!==1){TM[4]*=o.sy;TM[5]*=o.sy;TM[6]*=o.sy}
     gl.uniformMatrix4fv(u.uM,false,TM);if(!sh)gl.uniform4fv(u.uTint,o.tint||NT);if(sh)traza(m,4);else{traza(m);if(m.ns)G.esp.push([m,TM.slice(),o.tint])}if(m.na&&!(sh&&o.lejos))cal.push([m,TM.slice(),o.tint]);n++}
   return n}
@@ -318,15 +321,16 @@ function dibujaBichos(scn,u,sh){let n=0;
   return n}
 /* zombis que quedan entre la cámara y el personaje: se ven transparentes para que no lo tapen */
 const luego=[];function dibujaTapan(u){if(!luego.length)return;gl.uniform1i(u.uSk,1);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,.26);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(const c of luego){gl.uniformMatrix4fv(u.uB,false,c.bones);traza(c.m)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1);luego.length=0}
+function ponAcc(c,u,sh){for(const a of c.acc){gl.uniformMatrix4fv(u.uM,false,M4.mul(TM,c.kb.subarray(a.h*16,a.h*16+16),a.T));if(!sh)gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);traza(a.m,3)}}
 function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);
   const pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};
   for(const c of scn.chars)if(c.per&&(c.wm||c.mont)&&c.arma){const k=c.armaD||c.arma;if(c.wm)pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
-  if(!sh||!FLU)for(const c of scn.chars)if(c.acc&&c.per&&c.kb&&!c.tapa&&(c._n||0)<3)for(const a of c.acc){gl.uniformMatrix4fv(u.uM,false,M4.mul(TM,c.kb.subarray(a.h*16,a.h*16+16),a.T));if(!sh)gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);traza(a.m,3)}
+  if(!sh||!FLU)for(const c of scn.chars)if(c.acc&&c.per&&c.kb&&!c.tapa&&(c._d||0)<(GQ.gen?75:34))ponAcc(c,u,sh);
   for(const q of scn.tirados||[])pon(q.k,'c',q.M)
 }
 const NT=[0,0,0,0];
 function commonU(u,scn){gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);
-  G.cielo?gl.uniform2f(u.uFd,vuelo?80:40,vuelo?540:430):gl.uniform2f(u.uFd,G.dist*.75+12,G.dist*1.5+42);gl.uniform4fv(u.uPL,G.pl);gl.uniform1i(u.uNL,G.nl|0);gl.uniform3fv(u.uPC,G.pc);gl.uniform1f(u.uNight,env.night);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,1);
+  G.cielo?gl.uniform2f(u.uFd,(vuelo?80:40)*LEJOS(),(vuelo?540:430)*(vuelo?1:LEJOS())):gl.uniform2f(u.uFd,G.dist*.75+12,G.dist*1.5+42);gl.uniform4fv(u.uPL,G.pl);gl.uniform1i(u.uNL,G.nl|0);gl.uniform3fv(u.uPC,G.pc);gl.uniform1f(u.uNight,env.night);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,1);
   gl.uniform1i(u.uA,0);gl.uniform1i(u.uN,1);gl.uniform1i(u.uS,2);gl.uniform1i(u.uS2,7);gl.uniform4fv(u.uD,G.uD)}
 function render(scn,time){
   /* sombras: el mapa de lo quieto salta de 6 en 6 metros y solo se vuelve a pintar cuando salta o cambia algo */
@@ -338,11 +342,11 @@ function render(scn,time){
   // luces puntuales más cercanas
   const ls=[];for(const l of FL)ls.push([-1,l.x,l.y,l.z,l.r,l.c,1-l.t/l.l]);
   for(const l of scn.lights){const k=l.fire?(.8+.2*Math.sin(time*11+l.x)*Math.sin(time*7.3))*lerp(.45,1,env.night):env.night;if(k<.03)continue;ls.push([hyp(l.x-f[0],l.z-f[2]),l.x,l.y,l.z,l.r,l.c,k])}
-  ls.sort((a,b)=>a[0]-b[0]);G.pl=new Float32Array(32);G.pc=new Float32Array(24);const nl=G.nl=Math.min(ls.length,FLU?4:8);/* la última luz entra y sale poco a poco: si no, el sitio parpadea al caminar */const cor=ls.length>nl?ls[nl][0]:1e9;for(let i=0;i<nl;i++)if(ls[i][0]>=0)ls[i][6]*=clamp((cor-ls[i][0])/3,0,1);for(let i=0;i<nl;i++){const l=ls[i];G.pl.set([l[1],l[2],l[3],l[4]],i*4);G.pc.set(l[5].map(v=>v*l[6]),i*3)}
+  ls.sort((a,b)=>a[0]-b[0]);G.pl=new Float32Array(32);G.pc=new Float32Array(24);const nl=G.nl=Math.min(ls.length,GQ.luz);/* la última luz entra y sale poco a poco: si no, el sitio parpadea al caminar */const cor=ls.length>nl?ls[nl][0]:1e9;for(let i=0;i<nl;i++)if(ls[i][0]>=0)ls[i][6]*=clamp((cor-ls[i][0])/3,0,1);for(let i=0;i<nl;i++){const l=ls[i];G.pl.set([l[1],l[2],l[3],l[4]],i*4);G.pc.set(l[5].map(v=>v*l[6]),i*3)}
   let kl=scn.items.length*7.3,ki=1;for(const o of scn.items){ki=(ki+.618034)%7;if(!o.lejos)kl+=(o.hide?91:0)*ki+(o.sy||0)*ki+(o.x+o.z*1.7+(o.y||0)*3.1+(o.ry||0))*ki+(o.m?o.m.n:0)*.01*ki}const cl=[lx,ly,lz,ext,e[0],e[1],kl,scn.zi??-1].join();let n=0;
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
+  if(SOM){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
   if(cl!==G.clave){G.clave=cl;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh);gl.viewport(0,0,G.sn,G.sn);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);gl.uniform1f(PS.u.uT,0);planes(G.sm);drawItems(scn,PS.u,1,0);dibujaHojas(scn,1,0);dibujaVehi(scn,PS.u,1,1)}
-  {const g=G.sm;G.sm=G.sm2;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh2);gl.viewport(0,0,G.sn2,G.sn2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);planes(G.sm);dibujaBichos(scn,PS.u,1);dibujaArmas(scn,PS.u,1);dibujaVehi(scn,PS.u,1);pePasa(scn,1);G.sm=g}gl.disable(gl.POLYGON_OFFSET_FILL);
+  {const g=G.sm;G.sm=G.sm2;gl.bindFramebuffer(gl.FRAMEBUFFER,G.sh2);gl.viewport(0,0,G.sn2,G.sn2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uVP,false,G.sm);planes(G.sm);dibujaBichos(scn,PS.u,1);dibujaArmas(scn,PS.u,1);dibujaVehi(scn,PS.u,1);pePasa(scn,1);G.sm=g}gl.disable(gl.POLYGON_OFFSET_FILL)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);const fg=env.fog;gl.clearColor(fg[0],fg[1],fg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tA);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,G.tN);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G.st);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G.st2);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,scn.mk);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,scn.dc);gl.activeTexture(gl.TEXTURE5);

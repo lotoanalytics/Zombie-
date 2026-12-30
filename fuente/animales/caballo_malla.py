@@ -102,31 +102,40 @@ def pcola(t):
     n=NC;s=t*15;w=np.zeros((len(t),NH));m=[(n[i]+n[i+1])/2 for i in range(7)]
     for i in range(7):w[:,H['cola1']+i]=np.clip(np.minimum((s-m[i-1])/(m[i]-m[i-1]) if i else 1.,(m[i+1]-s)/(m[i+1]-m[i]) if i<6 else 1.),0,1)
     w/=w.sum(1)[:,None];b=np.clip(1-s/1.6,0,1)[:,None];w*=1-b;w[:,0]+=b[:,0];return w
-def cola(n=22):
-    """centro macizo más fino que el dibujo, y encima tiras con los pelos recortados del diseño, en varias direcciones"""
-    c=curva([a[1:] for a in FG_COLA],n);t=np.linspace(0,1,n);R=np.interp(t*15,range(16),FG_COLR);tan=np.gradient(c,axis=0);tan/=np.linalg.norm(tan,axis=1)[:,None];nor=np.stack([tan[:,1],-tan[:,0]],1);nor*=np.where(nor[:,1:2]>0,-1,1)   # hacia atrás/arriba
-    L=[];M=10;P,N,F,ts=[],[],[],[]
-    for i in range(n):
-        r=R[i]*np.interp(t[i],[0,.12,.55,.85,1],[.98,.88,.66,.36,.05])
-        for j in range(M):a=j/M*2*np.pi;P.append((np.sin(a)*r,c[i,0]+nor[i,0]*np.cos(a)*r,c[i,1]+nor[i,1]*np.cos(a)*r));N.append((np.sin(a),nor[i,0]*np.cos(a),nor[i,1]*np.cos(a)));ts.append(t[i])
-    for i in range(n-1):
+def cola(n=20,mechas=104,seg=11,semilla=5):
+    """cola de mechones: un centro macizo y encima mechones de verdad, cada uno con su largo y su punta fina.
+    El borde lo hace la forma y no una pintura recortada (así no sale con escalones). U = (a lo ancho, a lo largo, suerte, brillo)"""
+    r=np.random.default_rng(semilla);c=curva([a[1:] for a in FG_COLA],n);t=np.linspace(0,1,n);R=np.interp(t*15,range(16),FG_COLR)
+    c=np.vstack([c,c[-1]+(c[-1]-c[-3])/2*np.arange(1,6)[:,None]]);R=np.append(R,R[-1]*np.array([.92,.82,.70,.6,.5]));t=np.linspace(0,1+5/(n-1),n+5)
+    tan=np.gradient(c,axis=0);tan/=np.linalg.norm(tan,axis=1)[:,None];nor=np.stack([tan[:,1],-tan[:,0]],1);nor*=np.where(nor[:,1:2]>0,-1,1)
+    I=lambda A,x:np.interp(x,t,A);eje=lambda x:np.stack([I(c[:,0],x),I(c[:,1],x)],-1);no=lambda x:np.stack([I(nor[:,0],x),I(nor[:,1],x)],-1)
+    P,N,F,U,ts,ao=[],[],[],[],[],[]
+    def pon(p,q,u,x,o):P.append(p);N.append(q);U.append(u);ts.append(x);ao.append(o)
+    # centro: nace grueso en el maslo y se afina hasta desaparecer entre los mechones
+    M=10;K=13
+    for i in range(K):
+        x=i/(K-1)*.90;a0=eje(x);n0=no(x);ra=I(R,x)*np.interp(x,[0,.10,.35,.70,.90],[.96,.86,.66,.36,.02])
+        for j in range(M):a=j/M*2*np.pi;pon((np.sin(a)*ra,a0[0]+n0[0]*np.cos(a)*ra,a0[1]+n0[1]*np.cos(a)*ra),(np.sin(a),n0[0]*np.cos(a),n0[1]*np.cos(a)),(abs(j/M*2-1),x*.8,.35,.2),x,.55)
+    for i in range(K-1):
         for j in range(M):a,b=i*M+j,i*M+(j+1)%M;F+=[[a,b,b+M],[a,b+M,a+M]]
-    m=suelto(P,N,F,0,pcola(np.array(ts)),ao=.62);A=np.array(N);u=np.stack([np.abs(A[:,0])+.1,np.maximum(A[:,1],0)*(np.array(P)[:,1]>1.33),0*A[:,0],np.maximum(-A[:,2],0)*(np.array(P)[:,1]<1.33)],1);m['U']=u/u.sum(1)[:,None];L.append(m)
-    # ancho de las tiras: lo que ocupa el pelo en el dibujo
-    for ang,vis in((0,0),(.62,0),(-.62,0),(1.12,0),(-1.12,0),(np.pi/2,3)):
-        P,N,F,T,ts=[],[],[],[],[];k=0
-        for i in range(n):
-            if vis==3 and c[i,0]>1.33:continue
-            an=(R[i]*1.06+.052*t[i]**.8) if vis==0 else R[i]*1.02+.030*t[i]
-            for e in np.linspace(-1,1,4):
-                q=e*an*(.72 if vis==0 and e<0 and t[i]<.30 else 1);of=(c[i,0]+nor[i,0]*q,c[i,1]+nor[i,1]*q);P.append((np.sin(ang)*q*.92,c[i,0]+nor[i,0]*q*np.cos(ang),c[i,1]+nor[i,1]*q*np.cos(ang)));T.append((0,)+of if vis==0 else (q,c[i,0],c[i,1]));g=np.cos(ang);N.append((g*.6*(1 if e>0 else -1)+np.sin(ang)*e*.5,.35+nor[i,0]*.5,nor[i,1]*.7));ts.append(t[i])
+    for h in range(mechas):
+        capa=h/mechas;an=(h*2.39996+r.uniform(-.25,.25))%(2*np.pi);x0=max(0.,r.uniform(-.10,.46)) if h>9 else 0.
+        x1=r.uniform(.72,1.04) if h%3 else r.uniform(.96,1.20);x1=max(x1,x0+.42);fino=h%4==3;w=r.uniform(.0045,.0085) if fino else r.uniform(.010,.020)*(1.35 if h<24 else 1);su=r.random();ab=r.uniform(.62,1.04)+(.10 if fino else 0)
+        on,fa=r.uniform(.08,.30),r.uniform(0,6.28);gi=r.uniform(-.35,.35);o=len(P)
+        for k in range(seg+1):
+            v=k/seg;x=x0+(x1-x0)*v;a0=eje(x);n0=no(x);A=an+gi*v+on*np.sin(v*5+fa)
+            ra=I(R,x)*np.interp(x,[0,.10,.40,.80,1.2],[.98,.90,.92,1.12,1.22])*(ab if v>.12 else ab*.9+.1*v/.12)*(1-.12*v)+.004;ra*=np.interp(v,[0,.10,1],[.80 if x0>0 else 1,1,1])
+            wi=w*np.interp(v,[0,.12,.45,.78,.93,1],[.55 if x0>0 else 1.,.95,1.,.66,.28,.0]);s_,c_=np.sin(A),np.cos(A)
+            for e in(-1,0,1):
+                q=e*wi;b=ra+(.0065 if e==0 else 0.)*(1-v*.6);px_=s_*b+c_*q;pn=c_*b-s_*q
+                nx,nn=s_+c_*e*.55,c_-s_*e*.55;pon((px_,a0[0]+n0[0]*pn,a0[1]+n0[1]*pn),(nx,n0[0]*nn+.10,n0[1]*nn),(e*.5+.5,min(1,x/1.2),su,ab*.9 if e==0 else ab*.7),x,np.interp(x,[0,.3,1.2],[.80,.95,1.])*(.45+.55*min(1,max(0,(ab-.60)/.40))))
             if k:
-                b=(k-1)*4
-                for j in range(3):F+=[[b+j,b+j+4,b+j+5],[b+j,b+j+5,b+j+1]]
-            k+=1
-        # la punta sigue hasta donde llegan los pelos del dibujo
-        P=np.array(P);T=np.array(T);l=slice(-4,None);P[l,1]-=.055;T[l,1]-=.055;L.append(suelto(P,N,F,2,pcola(np.array(ts)),T,vis,.92))
-    return L
+                b=o+(k-1)*3
+                for q in(0,1):F+=[[b+q,b+q+3,b+q+4],[b+q,b+q+4,b+q+1]]
+    P=np.array(P);W=pcola(np.clip(np.array(ts),0,1));m=suelto(P,N,F,2,W,ao=np.array(ao));m['U']=np.clip(np.array(U),0,1)
+    # hacia dónde corre el pelo en cada punta: con eso brilla parejo a lo largo
+    D=np.zeros_like(P);D[:M*(K-1)]=P[M:M*K]-P[:M*(K-1)];D[M*(K-1):M*K]=D[M*(K-2):M*(K-1)]
+    G=P[M*K:].reshape(-1,seg+1,3,3);C=G[:,:,1:2];E=np.gradient(C,axis=1);D[M*K:]=np.broadcast_to(E,G.shape).reshape(-1,3);m['T']=D/(np.linalg.norm(D,axis=1)[:,None]+1e-9);return m
 def cinta(P,F,hueso,k=2,ao=.95,N=None):return suelto(P,N if N is not None else np.tile((.4,.9,0),(len(P),1)),F,k,hueso,ao=ao)
 def riendas3d(n):
     P,F=[],[]
@@ -152,7 +161,7 @@ def melena():
     P=np.array(P);m=suelto(P,np.stack([np.sign(P[:,0])*.85,np.full(len(P),.5),0*P[:,0]],1),F,6,pesos(P),T,0,.92);m['U']=np.array(U);return m
 def cuerpo_crin(p):return forma(p)
 def detalles():
-    L=cola();Q=[[0,1,2],[0,2,3]]
+    L=[cola(),cola(mechas=34,seg=5)]
     # pelitos sueltos del filo de la crin
     z=np.linspace(.985,.44,30);P=[]
     for a in z:
@@ -219,5 +228,5 @@ if __name__=='__main__':
     else:
         V,F=medio();o={'esc':ESC,'vistas':J};pe=lambda c:np.where((c[:,2]>.98)&(c[:,1]>1.45),6.,np.where((np.abs(c[:,2])<.34)&(c[:,1]>1.15),2.2,np.where(c[:,1]<.60,1.8,1.)));bo=lambda V:V[:,0]<1e-7;ex=detalles()
         V1,F1=reduce(V,F,5200,pe,bo);print('alta lista',flush=True);V2,F2=reduce(V1,F1,1300,pe,bo);np.savez('/tmp/cab/m.npz',V1=V1,F1=F1)
-        for n,(v,f) in(('alta',(V1,F1)),('baja',(V2,F2))):m=arma(*entero(v,f));m=junta_mallas([m]+(ex if n=='alta' else ex[:2]+ex[4:8]+ex[-5:]));o[n]=saca(m);print(n,len(m['P']),'puntos',len(m['F']),'triángulos')
+        for n,(v,f) in(('alta',(V1,F1)),('baja',(V2,F2))):m=arma(*entero(v,f));m=junta_mallas([m]+(ex[:1]+ex[2:] if n=='alta' else ex[1:3]+ex[-5:]));o[n]=saca(m);print(n,len(m['P']),'puntos',len(m['F']),'triángulos')
     open(os.path.join(D,'caballo.js'),'w').write('window.CABALLO='+json.dumps(o,separators=(',',':'))+';');print(os.path.getsize(os.path.join(D,'caballo.js'))//1024,'KB')

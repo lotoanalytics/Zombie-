@@ -6,16 +6,28 @@ const PR={m:null,t:null,P:null,S:null,pide:0,J:[[0,.73,-.15],[0,.69,.02],[0,.76,
   [.090,.66,.28],[.108,.462,.241],[.107,.155,.292],[.088,.67,-.36],[.104,.445,-.316],[.104,.213,-.476],[.107,.050,-.440],
   [-.090,.66,.28],[-.108,.462,.241],[-.107,.155,.292],[-.088,.67,-.36],[-.104,.445,-.316],[-.104,.213,-.476],[-.107,.050,-.440],[0,.765,-.47],[0,.695,-.63],[0,.605,-.77]]};
 function pidePerro(){if(PR.pide)return;PR.pide=1;const mal=()=>setTimeout(()=>{PR.pide=0},6000),e=document.createElement('script');e.src='p/perro.js'+PV;e.onerror=()=>{e.remove();mal()};e.onload=()=>{const j=window.PERRO,b8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),mk=o=>{const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b8(o.v),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,b8(o.i),gl.STATIC_DRAW);for(let i=0;i<7;i++)gl.enableVertexAttribArray(i);const L=32;gl.vertexAttribPointer(0,3,gl.SHORT,false,L,0);gl.vertexAttribIPointer(1,2,gl.UNSIGNED_BYTE,L,6);gl.vertexAttribPointer(2,3,gl.BYTE,true,L,8);gl.vertexAttribPointer(3,3,gl.SHORT,false,L,12);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,L,20);gl.vertexAttribIPointer(5,4,gl.UNSIGNED_BYTE,L,24);gl.vertexAttribPointer(6,4,gl.UNSIGNED_BYTE,true,L,28);gl.bindVertexArray(null);return{va,n:o.n}};
-    const i=new Image();i.onerror=mal;i.onload=()=>{const t=canvasTex(i,1);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);const f=v=>`vec4(${v.map(q=>q.toFixed(6)).join(',')})`,V=j.vistas,VS=`layout(location=0)in vec3 aP;layout(location=1)in uvec2 aK;layout(location=2)in vec3 aN;layout(location=3)in vec3 aT;layout(location=4)in vec4 aU;layout(location=5)in uvec4 aH;layout(location=6)in vec4 aW;uniform mat4 uVP,uSM,uH[22];out vec3 vW,vN,vR;out vec4 vA,vB,vU,vS;flat out uint vK;out float vO;
+    const i=new Image();i.onerror=mal;i.onload=async()=>{const t=canvasTex(await achica(i),1);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);const f=v=>`vec4(${v.map(q=>q.toFixed(6)).join(',')})`,V=j.vistas,VS=`layout(location=0)in vec3 aP;layout(location=1)in uvec2 aK;layout(location=2)in vec3 aN;layout(location=3)in vec3 aT;layout(location=4)in vec4 aU;layout(location=5)in uvec4 aH;layout(location=6)in vec4 aW;uniform mat4 uVP,uSM,uH[22];
+#ifdef SEG
+${LUZV}out vec4 vA,vB,vU,vD,vE;vec3 vW,vN,vR;vec4 vS;uint vK;float vO;
+#else
+out vec3 vW,vN,vR;out vec4 vA,vB,vU,vS;flat out uint vK;out float vO;
+#endif
+
 void main(){mat4 m=uH[aH.x]*aW.x+uH[aH.y]*aW.y+uH[aH.z]*aW.z+uH[aH.w]*aW.w;vec4 p=m*vec4(aP/${j.esc}.,1.);p/=p.w;vW=p.xyz;vN=normalize(mat3(m)*aN);vec3 t=aT/${j.esc}.;vR=aP/${j.esc}.;vK=aK.x;vO=float(aK.y)/255.;vU=aU;
- const vec4 L=${f(V.lado)},A=${f(V.arriba)},F=${f(V.frente)},T=${f(V.atras)};vA=vec4(L.x+L.y*t.z,L.z+L.w*t.y,A.x+A.y*t.z,A.z+A.w*-abs(t.x));vB=vec4(F.x+F.y*t.x,F.z+F.w*t.y,T.x+T.y*t.x,T.z+T.w*t.y);vS=uSM*vec4(p.xyz+vN*.04,1.);gl_Position=uVP*p;}`;
-      PR.P=prog(VS,`in vec3 vW,vN,vR;in vec4 vA,vB,vU;in vec4 vS;flat in uint vK;in float vO;uniform sampler2D uX;uniform vec3 uCol;uniform float uBr;`+LIT+`
+ const vec4 L=${f(V.lado)},A=${f(V.arriba)},F=${f(V.frente)},T=${f(V.atras)};vA=vec4(L.x+L.y*t.z,L.z+L.w*t.y,A.x+A.y*t.z,A.z+A.w*-abs(t.x));vB=vec4(F.x+F.y*t.x,F.z+F.w*t.y,T.x+T.y*t.x,T.z+T.w*t.y);
+#ifdef SEG
+ ${ANIv}
+#else
+ vS=uSM*vec4(p.xyz+vN*.04,1.);
+#endif
+ gl_Position=uVP*p;}`;
+      PR.P=prog(VS,SEG?PERs:`in vec3 vW,vN,vR;in vec4 vA,vB,vU;in vec4 vS;flat in uint vK;in float vO;uniform sampler2D uX;uniform vec3 uCol;uniform float uBr;`+LIT+`
 void main(){vec3 n=normalize(vN);float g=.04;vec3 c;if(vK==4u){vec4 a=texture(uX,vA.xy);if(a.a<.42)discard;c=a.rgb*uCol;n=normalize(vec3(n.x*.3,1.,n.z*.3));}
  else if(vK==1u){c=vec3(.085,.016,.014)*(.55+.45*smoothstep(.66,.84,vR.z));g=.35;}else if(vK==2u){c=mix(vec3(.30,.19,.09),vec3(.50,.41,.25),smoothstep(.0,.024,abs(vR.y-(vR.y>.858?.886:.832))));g=.5;}else if(vK==3u){c=vec3(.075,.018,.020);g=.4;}else if(vK==5u){c=vec3(.028,.022,.02);g=.3;}
  else{vec4 w=vU/(vU.x+vU.y+vU.z+vU.w);c=texture(uX,vA.xy,-.6).rgb*w.x+texture(uX,vA.zw,-.6).rgb*w.y+texture(uX,vB.xy,-.6).rgb*w.z+texture(uX,vB.zw,-.6).rgb*w.w;c*=uCol;}
  float ao=vO*mix(.72,1.,n.y*.5+.5);c=mix(c,uTint.rgb,uTint.a);vec3 r=lit(c,n,vW,vS,g,ao);
  if(vK==0u){float o=1.-smoothstep(.0100,.0140,length((vec3(abs(vR.x),vR.yz)-vec3(.056,.950,.699))*vec3(.7,1.,1.)));r+=vec3(.50,.47,.40)*o*uBr;}
- O=vec4(fin(r,vW),uAl);}`);PR.S=prog(VS,'void main(){}');PR.m={a:mk(j.alta),b:mk(j.baja)};PR.t=t;window.PERRO=null;G.clave=''};i.src='p/perro.webp'+PV};document.head.append(e)}
+ O=vec4(fin(r,vW),uAl);}`);if(SOM)PR.S=prog(VS,'void main(){}');PR.m={a:mk(j.alta),b:mk(j.baja)};PR.t=t;window.PERRO=null;G.clave=''};i.src='p/perro.webp'+PV};document.head.append(e)}
 /* coyuntura intermedia para que la pata llegue: devuelve [ángulo de arriba, ángulo de abajo, y, z de la punta] en el plano de lado */
 function doblaPata(sy,sz,py,pz,a,b,s){let dy=py-sy,dz=pz-sz,d=hyp(dy,dz),m=a+b-.003;if(d>m){dy*=m/d;dz*=m/d;d=m}d=Math.max(d,Math.abs(a-b)+.02);const t=Math.atan2(dy,dz),q=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)),u=t+s*q,ey=sy+Math.sin(u)*a,ez=sz+Math.cos(u)*a;return[u,Math.atan2(sy+dy-ey,sz+dz-ez),sy+dy,sz+dz,ey,ez]}
 const PRa=new Float32Array(16),PRb=new Float32Array(16),PRr=new Float32Array(16),PRp=new Float32Array(16),PRc=new Float32Array(16);
@@ -48,5 +60,5 @@ function posePerro(c,t){if(!PR.m){pidePerro();return false}const J=PR.J,b=c.pb||
 const PELAJE=[[1.30,1.28,1.24],[1.12,1.02,.92],[1.02,1.03,1.08],[1.42,1.30,1.12]];
 function dibujaPerros(scn,sh,tapa){if(!PR.m)return;const l=scn.chars.filter(c=>c.pb&&c.listo&&c.animal&&(tapa?c.tapa:sh||!c.tapa)&&vis(c.x,.6+(c.base||0),c.z,1.8)&&!(sh&&FLU&&hyp(c.x-G.foc[0],c.z-G.foc[2])>14));if(!l.length)return;const p=sh?PR.S:PR.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,PR.t);gl.uniform1f(w.uBr,.24+.45*env.night)}
   gl.disable(gl.CULL_FACE);if(tapa){gl.uniform1f(w.uAl,.34);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE)}
-  for(const c of l){const d=hyp(c.x-G.eye[0],c.z-G.eye[2]),m=d>(FLU?11:17)||sh?PR.m.b:PR.m.a;gl.uniformMatrix4fv(w.uH,false,c.pb);if(!sh){gl.uniform3fv(w.uCol,PELAJE[((c.off||0)*97|0)&3]);gl.uniform4fv(w.uTint,c.hit>0?[.75,.62,.56,Math.min(.45,c.hit*4)]:NT)}gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
+  for(const c of l){const d=hyp(c.x-G.eye[0],c.z-G.eye[2]),m=d>(FLU?11:17)||sh?PR.m.b:PR.m.a;gl.uniformMatrix4fv(w.uH,false,c.pb);if(tapa)gl.uniform1f(w.uAl,1-.66*(c._ta??1));if(!sh){gl.uniform3fv(w.uCol,PELAJE[((c.off||0)*97|0)&3]);gl.uniform4fv(w.uTint,c.hit>0?[.75,.62,.56,Math.min(.45,c.hit*4)]:NT)}gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
   if(tapa){gl.disable(gl.BLEND);gl.uniform1f(w.uAl,1)}gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}
