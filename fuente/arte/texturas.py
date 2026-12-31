@@ -278,7 +278,7 @@ def grie(seed,n,largo=520):
         for j in range(3):q=np.maximum(q,im[i*N:i*N+N,j*N:j*N+N]/255.)
     return q
 # 22 estuco viejo: pintura gastada, humedad que baja, pedazos caídos con el ladrillo a la vista. A = cuánto se pinta del color de la casa
-f1=fb(95,5,301)+.35*fb(22,4,302);hue=ss(1.15,1.24,f1);med=ss(.80,.88,f1);hum=ss(.3,1.9,ru(16,303,150)*.8+fb(80,3,304)*.7);suc=ss(.1,1.8,fb(130,4,305));gt=grie(306,7)
+f1=fb(95,5,301)+.35*fb(22,4,302);hue=ss(1.62,1.71,f1);med=ss(1.22,1.30,f1);hum=ss(.3,1.9,ru(16,303,150)*.8+fb(80,3,304)*.7);suc=ss(.1,1.8,fb(130,4,305));gt=grie(306,7)
 pin=lis(.90+fb(60,4,307)*.035)*np.array([1,.985,.95]);pin=mz(pin,np.array([.46,.44,.36]),hum*.62);pin=mz(pin,np.array([.52,.46,.36]),suc*.35);pin*=lis(1-gt*.62)
 ced=lis(.66+fb(16,4,308)*.05)*np.array([1,.95,.86]);lad=np.roll(T[4],37,0)*np.array([.70,.42,.31])*(.80+.12*fb(40,3,309))[...,None]
 g=mz(pin,ced,med);g=mz(g,lad,hue);bor=np.clip(np.roll(hue,7,0)-hue,0,1)*.0+np.clip(np.roll(hue,(-9,-6),(0,1))-hue,0,1);g*=lis(1-.0*bor);somh=np.clip(hue-np.roll(hue,(-10,-6),(0,1)),0,1);g*=lis(1-.55*somh);luz=np.clip(np.roll(med,(4,3),(0,1))-med,0,1);g=np.clip(g*(1+.18*luz[...,None]),0,1)
@@ -287,7 +287,7 @@ T[22]=pinta(g,6,.10);A[22]=np.clip(1-med*.85-hue-hum*.25,0,1)
 q=T[18].copy();H=N/9;f=(Y*9)//N;pel=ss(.2,.5,fb(34,5,311,.6)+ru(3,312,30)*.35);gris=np.array([.55,.50,.44])*lis(.80+ru(2,313,60)*.10);g=mz(q*lis(1-ss(.4,2,fb(80,4,314))*.35),q*gris*1.05,pel*.9)
 r=np.random.default_rng(315);fal=np.zeros((N,N),np.float32)
 for k,(i,x0,l) in enumerate([(2,120,260),(5,640,330),(7,300,150)]):y0,y1=int(i*H)+6,int((i+1)*H)-4;fal[y0:y1,x0:x0+l]=1
-dien=fal*(1-0);edge=ru(5,316)*5;fal=(cv2.GaussianBlur(fal,(0,0),1.2)>.5).astype(np.float32);g=mz(g,np.array([.07,.06,.055])*lis(1+0*Y),fal);T[23]=pinta(g,6,.10);A[23]=np.clip(1-pel*.8-fal,0,1)
+dien=fal*(1-0);edge=ru(5,316)*5;fal=(cv2.GaussianBlur(fal,(0,0),1.2)>.5).astype(np.float32);g=mz(g,q*np.array([.42,.36,.30]),fal*.85);T[23]=pinta(g,6,.10);A[23]=np.clip(1-pel*.8-fal,0,1)
 g=N//2
 def ensucia(q,a,seed,k=1.):
     ch=ss(.2,2.0,ru(7,seed,70)*.7+fb(50,4,seed+1)*.8)*k;mu=ss(1.0,2.2,fb(24,5,seed+2))*k;o=mz(q,q*np.array([.42,.36,.27]),ch*.75);o=mz(o,q*np.array([.62,.55,.44])*.8,mu*.6);return o,np.clip(a*(1-ch*.5),0,1)
@@ -305,7 +305,7 @@ roto(V,g+24,30,148,315,330);roto(V,g+186,30,146,315,331);roto(V,g+186,364,146,12
 roto(V,g+48,g+54,190,105,334);roto(V,g+270,g+180,190,66,335);roto(V,g+48,g+276,190,86,336);roto(V,g+270,g+54,190,105,337);tabla(V,Av,g+250,g+300,560,70,-24,.95);tabla(V,Av,g+260,g+130,560,64,9,.85)
 T[24],A[24]=ensucia(V,Av,340);A[24]=np.where(Y<0,0,A[24])
 Q=T[21].copy();Aq=A[21].copy()
-Q[330:470,300:440]=np.array([.05,.05,.05]);Aq[330:470,300:440]=0;tabla(Q,Aq,250,215,470,64,-14,.9)
+tabla(Q,Aq,250,215,470,64,-14,.9)
 roto(Q,g+90,72,158,190,350);roto(Q,g+264,72,158,190,351);tabla(Q,Aq,g+256,330,440,60,11,.9);tabla(Q,Aq,g+256,430,440,60,-6,.8)
 ox=ss(-.1,1.5,fb(60,5,352)+.4*ru(4,353,50));m=np.zeros((N,N),bool);m[g:,:g]=1;Q=np.where(m[...,None],mz(Q,Q*np.array([.62,.36,.22]),ox*.9),Q);Aq=np.where(m,Aq*(1-ox*.85),Aq)
 Q[g+30:g+330,g+30:N-30]*=.45;roto(Q,g+30,g+30,g-60,300,354);tabla(Q,Aq,g+256,g+120,520,66,-8,.95);tabla(Q,Aq,g+256,g+235,520,66,6,.85)
@@ -313,7 +313,7 @@ cv2.setRNGSeed(3);gra=np.zeros((N,N),np.uint8)
 cv2.putText(gra,'FUERA',(60,g+260),cv2.FONT_HERSHEY_SCRIPT_COMPLEX,3.6,255,16,cv2.LINE_AA);gm=cv2.GaussianBlur(gra,(0,0),2.5)/255.;Q=mz(Q,np.array([.55,.10,.08]),gm*.85);Aq*=1-gm
 T[25],A[25]=ensucia(Q,Aq,356)
 # 29 zinc podrido
-ox=ss(-.5,1.3,fb(70,5,361)+.55*ru(4,362,60));w=.5+.5*np.cos(X/N*2*np.pi*20);T[29]=mz(T[2]*.86,np.stack([.50+.10*w,.27+.07*w,.15+.05*w],-1)*(.75+.2*fb(20,4,363))[...,None].clip(.5,1.3),ox*.88);hu=ss(1.75,1.85,fb(40,5,364));T[29]=mz(T[29],np.array([.08,.06,.05]),hu);A[29]=1-ox*.45-hu*.5
+ox=ss(-.5,1.3,fb(70,5,361)+.55*ru(4,362,60));w=.5+.5*np.cos(X/N*2*np.pi*20);T[29]=mz(T[2]*.86,np.stack([.50+.10*w,.27+.07*w,.15+.05*w],-1)*(.75+.2*fb(20,4,363))[...,None].clip(.5,1.3),ox*.88);hu=ss(1.75,1.85,fb(40,5,364));T[29]=mz(T[29],np.array([.24,.12,.07]),hu);A[29]=1-ox*.45-hu*.5
 # 28 calcomanías: enredadera que cuelga, grafiti, pared rota, basura del suelo
 def enre():
     im=np.zeros((g,g,3),np.uint8);al=np.zeros((g,g),np.uint8);im[:]=(70,84,48);r=np.random.default_rng(4)
