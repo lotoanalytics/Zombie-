@@ -13,6 +13,12 @@ function aspas(h,w,da){const[a,b,c]=HE.EJE,[d,e,f]=HE.COL;M4.mul(GM,JM,M4.trs(TM
 /* girando rápido se ven como un disco: varias copias transparentes. Van después del cielo */
 function dibujaAspas(scn){if(!HE.m||!scn.hdec)return;for(const h of scn.hdec){if(h.oculto||!((h.gira||0)>.55)||(h.l??5)<5)continue;const w=VE.P.u;gl.useProgram(VE.P.p);commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,HE.t);gl.uniform3f(w.uCol,1,1,1);gl.uniform1f(w.uLuz,0);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uEs,4500);gl.uniform1f(w.uAl,.058);matHeli(h);
     gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(let i=0;i<18;i++)aspas(h,w,i*PI/2/18);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}}
+/* ---- barcos de carga de los muelles: diseño del dueño (fuente/vehiculos/barco_malla.py). E.bdec: {x,y,z,ry}. La proa mira a +z; el choque sigue la punta ---- */
+const BQ={pide:0,m:null,t:null};function pideBarco(){if(BQ.pide)return;BQ.pide=1;cargaVehi('barco',(m,t)=>{BQ.m=m;BQ.t=t;G.clave=''},()=>{BQ.pide=0})}
+function barcoEn(E,x,z,ry){const s=Math.cos(ry)<0?-1:1;for(const[a,b,w]of[[-13,5.4,7.1],[5.4,8.2,6.1],[8.2,10.4,4.3],[10.4,12.2,2.2],[12.2,13,.8]])caja(E,x,z+s*(a+b)/2,w,b-a,{y0:-2,y1:2.9});(E.bdec=E.bdec||[]).push({x,y:0,z,ry})}
+function dibujaBarco(scn,sh,quieto){const L=scn.bdec;if(!L||sh&&!quieto)return;if(!BQ.m){pideBarco();return}
+  const l=L.filter(q=>vis(q.x,4,q.z,15)&&(sh||hyp(q.x-G.eye[0],q.z-G.eye[2])<460));if(!l.length)return;const p=sh?VE.S:VE.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,BQ.t);gl.uniform3f(w.uCol,1,1,1);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uLuz,0)}gl.uniform1f(w.uEs,2400);
+  /* se mece apenas con el agua */gl.disable(gl.CULL_FACE);l.forEach(q=>{const t=sh?0:tiempo*.55+q.x;gl.uniformMatrix4fv(w.uM,false,M4.trs(JM,q.x,q.y+Math.sin(t)*.035,q.z,q.ry,Math.sin(t*.8)*.0022,Math.sin(t*1.1)*.007));pieza(BQ.m.todo)});gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}
 /* ---- aviones del aeropuerto: su diseño (fuente/vehiculos/avion.py), por partes para poder partir el estrellado. E.adec: {x,y,z,ry,pi,ro,p:[partes]} ---- */
 const AV={m:null,t:null,pide:0,ENTERO:['frente','atras','alaI','alaD','tren']};
 function pideAvion(){if(AV.pide)return;AV.pide=1;cargaVehi('avion',(m,t)=>{AV.m=m;AV.t=t;G.clave=''},()=>{AV.pide=0})}
