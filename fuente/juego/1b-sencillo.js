@@ -9,7 +9,11 @@ float nie(vec3 w){return smoothstep(uFd.x,uFd.y,distance(w.xz,uFoc.xz))*.92;}
 const LUZF=`uniform vec3 uFog;uniform vec4 uTint,uFi;uniform float uAl;uniform float uNight;uniform vec3 uSky,uSunC;out vec4 O;
 vec3 finS(vec3 c,float f){c=mix(c,uFog,f)*.98;c=max(c+(c-dot(c,vec3(.3,.55,.15)))*.16,vec3(0.));vec3 a=c*(2.51*c+.03),b=c*(2.43*c+.59)+.14;c=sqrt(clamp(a/b,0.,1.));float g=dot(c,vec3(.3,.59,.11));c+=(c-g)*uFi.x+c*uFi.y+(c-.5)*uFi.z+vec3(uFi.w,0.,-uFi.w);return mix(clamp(c,0.,1.),uTint.rgb,uTint.a);}
 `;
-const VSs=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aU;layout(location=4)in vec2 aLr;
+const VSs=`
+#ifdef ALFA
+uniform vec4 uCer;uniform vec3 uEye;out float vCe;
+#endif
+layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aU;layout(location=4)in vec2 aLr;
 uniform mat4 uVP,uM;uniform mat4 uB[11];uniform int uSk;uniform float uT;`+LUZV+`out vec4 vA,vB,vD;
 #ifdef ESP
 out vec3 vW;
@@ -19,17 +23,23 @@ void main(){vec4 p;vec3 n;float e=aLr.y*.05,ao;
  else{p=uM*vec4(aP,1.);n=mat3(uM)*aN;if(e>2.5&&e<3.5){float k=clamp(aP.y*.12,0.,.35);p.x+=sin(uT*1.6+p.x*.6+p.z*.4)*k*.35;p.z+=cos(uT*1.3+p.x*.4)*k*.25;}if(e>3.5&&e<4.5)p.xyz+=normalize(n)*sin(uT*5.+aU.x*7.)*.14*aU.x;}
  n=normalize(n);ao=uSk==1?mix(.6,1.,smoothstep(0.,1.1,p.y)):mix(.66,1.,smoothstep(-.1,1.4,p.y+n.y*.6));
  vA=vec4(aU,aLr.x,e);vB=vec4(aC,nie(p.xyz));vD=vec4(luzV(p.xyz,n,ao),n.y);
+#ifdef ALFA
+ vCe=1.;if(uCer.w>0.){vec3 q=p.xyz-uEye;float d=length(q);if(d<uCer.w){float l=length(q-uCer.xyz*dot(q,uCer.xyz));vCe=max(smoothstep(.95,1.,d/uCer.w),smoothstep(2.2,2.4,l)*smoothstep(1.4,1.6,d));}}
+#endif
 #ifdef ESP
  vW=p.xyz;
 #endif
  gl_Position=uVP*p;}`;
 const FSs=`in vec4 vA,vB,vD;uniform sampler2DArray uA;uniform float uT;`+LUZF+`
+#ifdef ALFA
+in float vCe;
+#endif
 #ifdef ESP
 in vec3 vW;
 #endif
 void main(){float L=floor(vA.z+.5),e=vA.w;vec4 a=texture(uA,vec3(vA.xy,L));
 #ifdef ALFA
- if(a.a<.36)discard;
+ if(a.a<.36||vCe<.05+.9*fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))))discard;
 #endif
  vec3 t=a.rgb*a.rgb;float la=L>28.5||(L>19.5&&L<25.5)?1.:0.;vec3 c=t*mix(vB.rgb,mix(vec3(1.),vB.rgb,a.a),la),r=c*vD.rgb;
 #ifdef ALFA

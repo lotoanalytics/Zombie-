@@ -131,10 +131,11 @@ const RUIDO=`
 float az2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ru2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(az2(i),az2(i+vec2(1,0)),f.x),mix(az2(i+vec2(0,1)),az2(i+vec2(1,1)),f.x),f.y);}
 `;
-const FS=`in vec3 vW,vN,vC;in vec2 vU;flat in float vL,vE;in vec4 vS;uniform int uSk;uniform float uT;`+LIT+RUIDO+`
+const FS=`uniform vec4 uCer;in vec3 vW,vN,vC;in vec2 vU;flat in float vL,vE;in vec4 vS;uniform int uSk;uniform float uT;`+LIT+RUIDO+`
 void main(){vec4 a=texture(uA,vec3(vU,vL));vec3 N=normalize(vN);
 #ifdef ALFA
  float al=clamp((a.a-.38)/max(fwidth(a.a),.0001)+.5,0.,1.);if(al<.02)discard;
+ if(uCer.w>0.){vec3 q=vW-uEye;float d=length(q);if(d<uCer.w){float l=length(q-uCer.xyz*dot(q,uCer.xyz)),k=max(min(smoothstep(.95,1.,d/uCer.w),1.),smoothstep(2.2,2.4,l)*smoothstep(1.4,1.6,d));if(k<.05+.9*fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))))discard;}}
 #endif
 #ifdef FLU
  vec4 t=vec4(0);vec3 n=N;
@@ -354,7 +355,7 @@ function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTin
   for(const q of scn.tirados||[])pon(q.k,'c',q.M)
 }
 const NT=[0,0,0,0];
-function commonU(u,scn){gl.uniform4fv(u.uFi,FILTRO[GF.fil||0][1]);gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);
+function commonU(u,scn){if(u.uCer)gl.uniform4f(u.uCer,G.fw?G.fw[0]:0,G.fw?G.fw[1]:0,G.fw?G.fw[2]:0,G.hojaC||0);gl.uniform4fv(u.uFi,FILTRO[GF.fil||0][1]);gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);
   G.cielo?gl.uniform2f(u.uFd,(vuelo?80:40)*LEJOS(),(vuelo?540:430)*(vuelo?1:LEJOS())):gl.uniform2f(u.uFd,G.dist*.75+12,G.dist*1.5+42);gl.uniform4fv(u.uPL,G.pl);gl.uniform1i(u.uNL,G.nl|0);gl.uniform3fv(u.uPC,G.pc);gl.uniform1f(u.uNight,env.night);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,1);
   gl.uniform1i(u.uA,0);gl.uniform1i(u.uN,1);gl.uniform1i(u.uS,2);gl.uniform1i(u.uS2,7);gl.uniform4fv(u.uD,G.uD)}
 function render(scn,time){

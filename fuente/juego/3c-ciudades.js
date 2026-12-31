@@ -22,7 +22,7 @@ const servicio=(U,x,z,n,k,q)=>{U.pt(x,z,n,k,q)};
 const LUG={
 /* ---------- SOBREVIVIENTES ---------- */
 colonial(U){const{S,T,r,E}=U;U.tierra(14,.7);U.paseo(0,8,58,58);U.via(0,-62,186,12);U.via(0,66,186,12);U.via(-62,0,12,186);U.via(62,0,12,186);U.paseo(0,51,11,30);U.paseo(-43,8,28,10);U.paseo(43,8,28,10);U.paseo(0,-81,11,26);U.paseo(-81,8,26,9);U.paseo(81,8,26,9);
-  U.ed(0,-39,0,28,36,M.catedral,0,{});U.pt(0,-19.5,'La Catedral','descansa',{y:6});
+  U.ed(0,-37.4,0,27,30.6,B=>{B.push(0,0,-1.6,0);M.catedral(B);B.pop()},0,{pasa:1});caja(E,0,-39,21.8,26.2);caja(E,0,-25.6,26.8,6.8);U.pt(0,-19.5,'La Catedral','descansa',{y:6});
   T.at(0,8,0,M.fuente);redondo(E,0,8,5.4);T.at(-9,-14,0,B=>bandera2(B,0,0,0,12,'RD'));redondo(E,-9,-14,.3);U.estatua(0,28,[[-.48,.12,0,'jarra'],[.50,-.10,1,'alto','antorcha']]);U.pt(0,31.5,'Monumento a los que quedaron','lee',{t:'"15 años. Un país no se cae mientras alguien lo siembre." Aquí están escritos 4,218 nombres.'});
   anillo(U,0,8,22,12,B=>V.palma(B,0,0,8),.35);anillo(U,0,8,11,8,banco,.7);for(const a of[-1,1])for(const b of[-1,1])jardin(U,a*17,8+b*17,9,9);
   U.ed(-27,-26,PI/2,16,12,alza(M.colonial,1.2),{w:16,d:12,p:2,c:'#e6dcc4',let:2});U.pt(-19.4,-26,'Hospital de la Plaza','cura');U.ed(27,-26,-PI/2,16,12,alza(M.colonial,1.2),{w:16,d:12,p:2,c:'#e0b45a'});U.pt(19.4,-26,'Casa de Gobierno','historia',{y:4});
@@ -139,4 +139,4 @@ nc('oxido','Fuerte Óxido',50,'saq','Refinería, tanques y fuego. Manda Don Óxi
 nc('trono','El Trono',54,'saq','La capital de los Saqueadores. Manda El Barón.','#a3271c');
 const iZ=id=>ZONAS.findIndex(z=>z.id===id);
 function hacerLugar(zi){const q=ZONAS[zi];VEJ=q.ciu==='sob'?0:1;try{return hacerLugar1(zi)}finally{VEJ=0}}
-function hacerLugar1(zi){const q=ZONAS[zi],U=obra({ws:q.lim>80?236:200,lim:q.lim,sd:900+zi*131});U.E.zi=zi;U.entrada=(x,z)=>{U.res.push([x,z,6,8]);U.E.salida={x,z};U.E.ini={x:x-3.6,z:z-1,ry:PI};U.E.lights.push({x,y:1.3,z:z-4,r:12,c:[2.2,1.8,1.2],nh:1})};const lim=despejaEntradas(U,q.id);LUG[q.id==='puerto2'?'puerto':q.id](U);lim();if(q.ciu)U.nb=null;return U.fin()}
+function hacerLugar1(zi){const q=ZONAS[zi],U=obra({ws:q.lim>80?236:200,lim:q.lim,sd:900+zi*131});U.E.zi=zi;U.entrada=(x,z)=>{U.res.push([x,z,6,8]);U.E.salida={x,z};U.E.ini={x:x-3.6,z:z-1,ry:PI};U.E.lights.push({x,y:1.3,z:z-4,r:12,c:[2.2,1.8,1.2],nh:1})};U.entra=(x,z)=>{const A=ACCESO[q.id];for(const l in A||{}){const[a,b]=LADO[l];if(x*a+z*b>q.lim-46&&Math.abs(x*b+z*a)<5.6)return true}return false};const lim=despejaEntradas(U,q.id);LUG[q.id==='puerto2'?'puerto':q.id](U);lim();if(q.ciu)U.nb=null;return U.fin()}

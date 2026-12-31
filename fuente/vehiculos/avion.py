@@ -101,7 +101,16 @@ def pared():
     for x in range(0,512,32):X[:,x:x+5]*=.55;X[:,x+5:x+7]*=1.2
     for y in range(20,160,40):X[y:y+3]*=.6
     X[gr(160,512,4)>1.7]*=np.array([.8,.6,.45]);return X
-pon('pared',pared(),800,1400);pon('piso',np.clip(np.full((120,512,3),(70.,66,62))+gr(120,512,3)[...,None]*7,0,255),800,1570);pon('tela',np.clip(np.full((120,120,3),(62.,74,88))+gr(120,120,1.2)[...,None]*5+gr(120,120,9)[...,None]*7,0,255),1330,1400)
+pon('pared',pared(),800,1400);pon('piso',np.clip(np.full((120,512,3),(70.,66,62))+gr(120,512,3)[...,None]*7,0,255),800,1570)
+def corte_ala():
+    """el larguero que se ve donde se partió: chapa cerrada con juntas, tornillos, óxido y la orilla doblada"""
+    X=np.full((128,512,3),(104.,100,94));X+=gr(128,512,4)[...,None]*7;X+=gr(128,512,1)[...,None]*4
+    for x in range(0,512,64):X[:,x:x+4]*=.55;X[:,x+4:x+7]*=1.28
+    for x in range(10,512,16):
+        for y in(16,112):cv2.circle(X,(x,y),3,(150,146,138),-1);cv2.circle(X,(x,y),3,(52,48,44),1)
+    X[gr(128,512,7)>1.1]*=np.array([.86,.62,.46]);X[:6]*=1.35;X[-6:]*=.6;return np.clip(X,0,255)
+pon('cortea',corte_ala(),1460,1400)
+pon('tela',np.clip(np.full((120,120,3),(62.,74,88))+gr(120,120,1.2)[...,None]*5+gr(120,120,9)[...,None]*7,0,255),1330,1400)
 # ---------- piezas ----------
 def ex(n,fx,fy):x,y,w,h=AT[n];return((x+1+np.clip(fx,0,1)*(w-2))/AN,(y+1+np.clip(fy,0,1)*(h-2))/AL)
 cl=lambda n:(lambda p,*q:ex(n,.5,.5));NEG,MET=ex('negro',.5,.5),ex('metal',.5,.5)
@@ -168,9 +177,14 @@ def ala(M):
         for i,j in((1,2),(2,3),(3,4)):M.tri([P[0],P[i],P[j]],[U[0]]*3,(s,0,0),0,(1,.8,.7))
     for x in(3.0,6.2):   # guías de los alerones, por debajo
         zt=te(x);yb=yy(x)-.26;forma(M,[[(x+np.sin(t)*r,yb+np.cos(t)*r*1.15,z) for t in np.linspace(0,R2,9)] for z,r in((zt+1.5,.01),(zt+1.1,.10),(zt+.3,.15),(zt-.25,.10),(zt-.62,.01))],lambda c:(c[0]-x,c[1]-yb,0),lambda p,n:ex('claro',.5,.5),lambda p:.75)
-ala(AI);M0=len(AI.t)
+def raiz(M):
+    """cierra el ala por donde se une al avión: suelta se le veía lo de adentro"""
+    U=np.array([0,.012,.05,.14,.32,.6,.85,1]);e=[0,.32,.62,.92,1,.72,.32,.06];x=1.0;a=np.array((x,yy(x),le(x)));b=np.array((x,yy(x)-.10,te(x)));g=gg(x);A=[a+(b-a)*u+np.array((0,g*k*.5,0)) for u,k in zip(U,e)];B=[a+(b-a)*u-np.array((0,g*k*.5,0)) for u,k in zip(U,e)]
+    M.pieza();q=lambda p:ex('cortea',(le(x)-p[2])/(le(x)-te(x)),.5-(p[1]-yy(x))/g)
+    for i in range(len(U)-1):M.quad([A[i],A[i+1],B[i+1],B[i]],[q(p) for p in(A[i],A[i+1],B[i+1],B[i])],(-1,0,0),0,(.9,.9,.6,.6))
+ala(AI);raiz(AI);M0=len(AI.t)
 AI.caja(11.24,11.32,2.74,2.80,-4.0,-3.7,{n:cl('rojo') for n in('x+','x-','y+','y-','z+','z-')},2)
-AD.t=[];AD.g=1;tmp=nueva();ala(tmp);tmp.caja(11.24,11.32,2.74,2.80,-4.0,-3.7,{n:cl('verde') for n in('x+','x-','y+','y-','z+','z-')});espejo(tmp,0);AD.t=tmp.t[len(tmp.t)//2:]
+AD.t=[];AD.g=1;tmp=nueva();ala(tmp);raiz(tmp);tmp.caja(11.24,11.32,2.74,2.80,-4.0,-3.7,{n:cl('verde') for n in('x+','x-','y+','y-','z+','z-')});espejo(tmp,0);AD.t=tmp.t[len(tmp.t)//2:]
 # cola
 def ures(n):
     q=PZ[n]

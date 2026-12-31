@@ -37,7 +37,19 @@ def corte(n,f,X0,Y0,X1,Y1,k=1,esc=1):
     u0,v0=[int(round(c)) for c in f(X0,Y0)];u1,v1=[int(round(c)) for c in f(X1,Y1)];im=limpia[v0:v1,u0:u1]*k
     if esc>1:im=cv2.resize(im,None,fx=esc,fy=esc,interpolation=cv2.INTER_CUBIC)
     suma(n,im)
-corte('chapa',lad,862,508,962,636,1.7,2);corte('panel',lad,766,518,828,820,1.7);corte('lona',lad,862,648,944,716,1.9,3);corte('piso',arr,712,104,842,160,1.5,2);corte('cojin',arr,860,132,960,164,1.35,2);corte('escape',lad,1186,342,1300,390,1,1);corte('casco',lad,760,344,1010,420,1)
+corte('chapa',lad,862,508,962,636,1.7,2);corte('panel',lad,766,518,828,820,1.7);corte('lona',lad,862,648,944,716,1.9,3);
+def lamina(h,w):
+    """piso de chapa antirresbalante: rombitos en relieve, juntas, tornillos y desgaste en el paso"""
+    X=np.full((h,w,3),1.,np.float32)*np.array([84,87,92.]);y,x=np.mgrid[0:h,0:w].astype(np.float32);r=np.random.default_rng(9)
+    for ox,oy,s in((0,0,1),(9,9,-1)):
+        u=(x+ox)%18-9;v=(y+oy)%18-9;d=np.abs(u*.707+s*v*.707)/6.2+np.abs(-s*u*.707+v*.707)/2.1;k=np.clip((1-d)*2.2,0,1);X+=k[...,None]*34;d2=np.abs((u-1)*.707+s*(v-1.4)*.707)/6.2+np.abs(-s*(u-1)*.707+(v-1.4)*.707)/2.1;X-=(np.clip((1-d2)*2.2,0,1)*(1-k))[...,None]*30
+    m=nd.gaussian_filter(r.normal(0,1,(h,w)),14)*14*2.2;X*=np.clip(1+m*.16,.72,1.22)[...,None]
+    for c in range(0,w,w//3):X[:,max(0,c-1):c+2]*=.38;X[:,c+2:c+4]*=1.2
+    for c in(0,h//2,h-3):X[c:c+3]*=.42
+    for a in range(12,w,36):
+        for b in(9,h//2-9,h//2+11,h-12):cv2.circle(X,(a,b),3,(128,130,134),-1);cv2.circle(X,(a,b),3,(44,45,48),1)
+    return X
+suma('piso',lamina(116,330));corte('cojin',arr,860,132,960,164,1.35,2);corte('escape',lad,1186,342,1300,390,1,1);corte('casco',lad,760,344,1010,420,1)
 suma('negro',np.full((14,14,3),24.));suma('metal',np.full((14,14,3),62.)+np.array([0,1,4]));suma('pala',np.full((14,14,3),44.)+np.array([0,1,3]));suma('caqui',np.full((14,14,3),1.)*np.array([128,112,88]));suma('rojo',np.full((14,14,3),1.)*np.array([190,40,34]));suma('verdeL',np.full((14,14,3),1.)*np.array([40,170,80]))
 todo=np.vstack([base,f2]);T=nitida(todo[...,:3],S);A=cv2.resize(todo[...,3],None,fx=S,fy=S,interpolation=cv2.INTER_LINEAR)
 at=lambda u,v:((u-OX)/AW,(v-OY)/(AH+HX));vista=lambda v,p:at(*uv(v,p));ex=lambda n,fx,fy:((EX[n][0]+.5+np.clip(fx,0,1)*(EX[n][2]-1))/AW,(EX[n][1]+.5+np.clip(fy,0,1)*(EX[n][3]-1))/(AH+HX))
@@ -90,6 +102,8 @@ M.pieza();X=lambda y,z=0:lado_x(z,y);bor=[(X(Y0,ZA),Y0,ZA)]+[(X(y,ZA),y,ZA) for 
 for p,q in zip(bor,bor[1:]):
     if np.allclose(p,q):continue
     M.quad([p,q,(q[0]-.07,q[1],q[2]),(p[0]-.07,p[1],p[2])],[MET]*4,(0,-((p[1]+q[1])/2-1.7),-(p[2]+q[2])/2))
+# punta de la cola: tapa redonda, para que no se vea el hueco del tubo
+M.pieza();w9,c9,h9=sec(-6.05);forma([[(np.sin(t)*w9*k,c9+(np.cos(t)*h9 if np.cos(t)>0 else np.cos(t)*h9*.92)*k,z) for t in np.linspace(0,np.pi,13)] for z,k in((-6.05,1),(-6.10,.93),(-6.145,.76),(-6.17,.48),(-6.18,0))],lambda c:(c[0],c[1]-c9,-.25),uvf=lambda p,n:MET)
 # puerta corrida hacia atrás, un dedo por fuera del casco
 M.pieza();zd=np.linspace(-.535,-1.575,6);xd=lambda z:np.interp(-z,[.535,1.0,1.575],[1.245,1.18,1.03]);GG=[[(xd(z)*(X(y)/1.22)**.9,y,z) for y in np.linspace(1.045,2.365,9)] for z in zd]
 forma(GG,(1,0,0),uvf=lambda p,n:vista('lado',p));M.pieza();GI=[[(p[0]-.045,p[1],p[2]) for p in f] for f in GG];forma(GI,(-1,0,0),uvf=lambda p,n:ex('panel',(-.535-p[2])/1.04,(2.365-p[1])/1.32))
