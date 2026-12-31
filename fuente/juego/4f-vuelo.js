@@ -19,6 +19,13 @@ function barcoEn(E,x,z,ry){const s=Math.cos(ry)<0?-1:1;for(const[a,b,w]of[[-13,5
 function dibujaBarco(scn,sh,quieto){const L=scn.bdec;if(!L||sh&&!quieto)return;if(!BQ.m){pideBarco();return}
   const l=L.filter(q=>vis(q.x,4,q.z,15)&&(sh||hyp(q.x-G.eye[0],q.z-G.eye[2])<460));if(!l.length)return;const p=sh?VE.S:VE.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,BQ.t);gl.uniform3f(w.uCol,1,1,1);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uLuz,0)}gl.uniform1f(w.uEs,2400);
   /* se mece apenas con el agua */gl.disable(gl.CULL_FACE);l.forEach(q=>{const t=sh?0:tiempo*.55+q.x;gl.uniformMatrix4fv(w.uM,false,M4.trs(JM,q.x,q.y+Math.sin(t)*.035,q.z,q.ry,Math.sin(t*.8)*.0022,Math.sin(t*1.1)*.007));pieza(BQ.m.todo)});gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}
+/* ---- grúas de los muelles y de los Saqueadores: diseño del dueño (fuente/vehiculos/grua_malla.py). E.gdec: {x,z,ry,h}. h: altura del brazo; la torre se estira y lo de arriba no ---- */
+const GU={pide:0,m:null,t:null};function pideGrua(){if(GU.pide)return;GU.pide=1;cargaVehi('grua',(m,t)=>{GU.m=m;GU.t=t;G.clave=''},()=>{GU.pide=0})}
+function gruaEn(E,x,z,ry,h){(E.gdec=E.gdec||[]).push({x,z,ry,h})}
+function dibujaGrua(scn,sh,quieto){const L=scn.gdec;if(!L||sh&&!quieto)return;if(!GU.m){pideGrua();return}
+  const l=L.filter(q=>vis(q.x,q.h*.6,q.z,20)&&(sh||hyp(q.x-G.eye[0],q.z-G.eye[2])<460));if(!l.length)return;const p=sh?VE.S:VE.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,GU.t);gl.uniform3f(w.uCol,1,1,1);gl.uniform1f(w.uFre,0);gl.uniform1f(w.uLuz,0)}gl.uniform1f(w.uEs,1700);
+  gl.disable(gl.CULL_FACE);for(const q of l){const Y=q.h-2.9,s=Math.sin(q.ry),c=Math.cos(q.ry),t=sh?0:tiempo*.8+q.x;M4.trs(JM,q.x,0,q.z,q.ry,0,0);JM[5]*=Y/17.1;gl.uniformMatrix4fv(w.uM,false,JM);pieza(GU.m.torre);gl.uniformMatrix4fv(w.uM,false,M4.trs(JM,q.x,Y,q.z,q.ry,0,0));pieza(GU.m.arriba);
+    /* la carga se mece con la brisa */gl.uniformMatrix4fv(w.uM,false,M4.trs(JM,q.x+s*12,Y+.3,q.z+c*12,q.ry,Math.sin(t)*.022,Math.sin(t*.83+1)*.028));pieza(GU.m.cuelga)}gl.enable(gl.CULL_FACE);gl.bindVertexArray(null)}
 /* ---- aviones del aeropuerto: su diseño (fuente/vehiculos/avion.py), por partes para poder partir el estrellado. E.adec: {x,y,z,ry,pi,ro,p:[partes]} ---- */
 const AV={m:null,t:null,pide:0,ENTERO:['frente','atras','alaI','alaD','tren']};
 function pideAvion(){if(AV.pide)return;AV.pide=1;cargaVehi('avion',(m,t)=>{AV.m=m;AV.t=t;G.clave=''},()=>{AV.pide=0})}
