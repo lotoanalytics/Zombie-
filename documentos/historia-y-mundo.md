@@ -92,6 +92,9 @@ Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiend
 - No hay misiones para buscar a la gente del campamento: cada persona aparece dentro de otra misión (`con:` en `3d-historia.js`). Orden: Don Chelo (agricultor), Mona (albañil), Braulio (armero) y después los demás.
 - El huerto lo pide Don Chelo; la base nueva empieza sin él.
 - Las armas se fabrican y se mejoran solo en la Armería. Se empieza con pistola, fusil y subfusil. Nivel máximo = 2 + 2 por nivel de Armería.
-- Abren inventario al hablarles: Braulio (Armería), la doctora (Enfermería) y Mona (Albañilería). Los demás conversan y dan misiones.
+- Qué hace cada quien al hablarle (`INV` en `4b-historia.js`): Doña Fella, la comida que sube la salud; la doctora, curarse y botiquines; Tuerca, subir de nivel y modificar el jeep; Mona, construir y mejorar los edificios; Teniente Nairobi, muralla, torres y hordas; Braulio, las armas; Omar, los vuelos. Los demás conversan y dan misiones.
+- El jeep (`S.jeep`) tiene 5 niveles, hasta uno más que el taller, defensa, faros de techo y 7 colores. Su arma y su carga están pendientes: las explica el dueño.
+- El helipuerto abre las ciudades: al entregar esa misión, Omar da enseguida «Vuelo 213» a Nueva Colonial. Se vuela desde el campamento y sin pasaje. Las del sur abren juntas; las del norte, con la historia.
+- Al cambiar algo de esto, correr `fuente/pruebas/oficios.py` y `historia.py`.
 - Quien vive lejos manda su recado por la radio de Kiara; también se le puede hablar en su ciudad.
 - `historia.py` juega las 158 misiones sin modo libre, tocando los botones de aceptar y entregar.

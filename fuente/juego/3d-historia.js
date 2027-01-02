@@ -1,6 +1,6 @@
 /* ===== 3d. HISTORIA: 158 misiones principales, dos por nivel. Al cobrar la última se llega justo al nivel 80 =====
    Cada misión: [quién la da, título, lo que dice, objetivo]. Objetivos:
-   en la base  -> construye b · mejora b a nivel l · muro l · horda n · arma l · paga {recursos} · gente n
+   en la base  -> construye b · mejora b a nivel l · muro l · jeep l · horda n · arma l · paga {recursos} · gente n
    Las misiones se cogen y se entregan hablando con quien las da (4b). con: persona que aparece dentro de la misión y hay que llevar al campamento; así llega la gente, no con misiones para buscarla.
    en un lugar -> mata n (de tipo t) · busca n (qué) · llega (sitio) · habla (persona) · rescata (persona) · jefe (nombre) · aguanta s segundos */
 const PER={ // nombre, edad, oficio, edificio que trae, aspecto, frase suelta
@@ -72,19 +72,19 @@ const HIST=[
 ['kiara','Una lista vieja','Me mandaron una lista de evacuados de 2029. Hay un nombre con tu apellido: Lucía. El archivo original está en la Universidad.',H('universidad','llega',{q:'Rectoría'})],
 ['dra','Lucía','"Trasladada en helicóptero. Refugio 12." Tu hermana salió viva de aquel día. Para llegar allá hay que volar.',{k:'horda',n:5}],
 ['kiara','Radios de cabina','Para volar hay que hablar con las torres. En el Aeropuerto hay radios de cabina. Ah, y allá alguien contesta "torre de control" como si nada.',H('aeropuerto','busca',{n:3,q:'radios de cabina',con:'omar'})],
-/* ==== 21 a 25: EL HELICÓPTERO ==== */
-['omar','El helipuerto','Buenas tardes. Vuelo 213, con quince años de retraso. Primero, dónde aterrizar.',{k:'construye',b:'helipuerto'}],
-['omar','Fuselaje y cola','Hay un cascarón en los Hangares civiles. Faltan cinco piezas de la cola.',H('aeropuerto','busca',{n:5,q:'piezas de la cola'})],
-['omar','La cabina','Pónselas al nuestro. Helipuerto a nivel 2 y ya parece un pájaro.',{k:'mejora',b:'helipuerto',l:2}],
+/* ==== 21 a 25: EL HELICÓPTERO. Primero se consigue todo; el helipuerto es lo último, y de una vez se vuela a Nueva Colonial ==== */
+['omar','Fuselaje y cola','Buenas tardes. Vuelo 213, con quince años de retraso. Hay un cascarón en los Hangares civiles; faltan cinco piezas de la cola.',H('aeropuerto','busca',{n:5,q:'piezas de la cola'})],
 ['tuerca','Motor de turbina','La turbina la tiene la Base Militar, y la Base la tienen ellos. Tráela en tres partes.',H('base','busca',{n:3,q:'partes de la turbina'})],
-['omar','Corazón nuevo','Escúchala. ¿La oyes? Está contenta. Móntala: helipuerto a nivel 3.',{k:'mejora',b:'helipuerto',l:3}],
-['tuerca','Cables pelados','Prendió un segundo y se apagó todo. Me faltan bobinas. En El Puerto quedan cuatro, si nadie se las llevó.',H('puerto','busca',{n:4,q:'bobinas',con:'polanco'})],
+['tuerca','Ponlo a punto','Para cargar todo eso hace falta un jeep de verdad. Tráemelo al taller y lo subimos a nivel 2.',{k:'jeep',l:2}],
+['tuerca','Cables pelados','La turbina prendió un segundo y se apagó todo. Me faltan bobinas. En El Puerto quedan cuatro, si nadie se las llevó.',H('puerto','busca',{n:4,q:'bobinas',con:'polanco'})],
 ['polanco','Corriente','Sin electricidad ese helicóptero es un adorno. Un generador, por favor.',{k:'construye',b:'generador'}],
+['omar','Instrumentos','Yo vuelo de oído, pero no tanto. En la Universidad hay instrumentos de cabina. Consigue tres.',H('universidad','busca',{n:3,q:'instrumentos de cabina'})],
+['nairobi','Antes de irte','Si tú te vas volando, esto se queda solo. Muralla a nivel 3, y te vas tranquilo.',{k:'muro',l:3}],
+['omar','Combustible','Sin gasolina es una silla muy cara. En La Autopista quedan cuatro tanques llenos.',H('autopista','busca',{n:4,q:'tanques de combustible'})],
 ['omar','Las aspas','Cuatro aspas. Están en la pista, donde cayó el avión. Y no están solas.',H('aeropuerto','aguanta',{s:60,q:'Avión estrellado'})],
-['omar','Altura','Ya casi respira. Helipuerto a nivel 4, y que nadie toque los botones rojos.',{k:'mejora',b:'helipuerto',l:4}],
-['omar','Vuelo 213','Todos a bordo. Helipuerto a nivel 5 y nos vamos a la ciudad.',{k:'mejora',b:'helipuerto',l:5}],
+['omar','El helipuerto','Lo tenemos todo. Hazme dónde aterrizar, que yo lo armo ahí mismo. Y cuando esté, nos vamos.',{k:'construye',b:'helipuerto'}],
 /* ==== 26 a 40: EXPLORAR EL MUNDO ==== */
-['kiara','Nueva Colonial','Nos dieron permiso de aterrizar. ¡Hay gente en la plaza! ¡Está encendida! Habla con el General.',H('colonial','habla',{q:'General Aurelio Duvergé'})],
+['omar','Vuelo 213','Escúchalo. ¿Lo oyes? Está contento. Kiara nos consiguió permiso de aterrizar en Nueva Colonial. ¡Hay gente en la plaza, está encendida! Súbete, que hoy volamos. Allá habla con el General.',H('colonial','habla',{q:'General Aurelio Duvergé'})],
 ['duverge','Las tres leyes','Bienvenido al sur. Nadie dispara, nadie roba, nadie pasa hambre. Conoce la ciudad: ve al Mercado.',H('colonial','llega',{q:'Mercado Colonial'})],
 ['duverge','Gánate el pan','La ciudad ayuda al que ayuda. Hay un nido de gordos en El Barrio y nadie se atreve.',H('barrio','mata',{n:8,t:'gor'})],
 ['duverge','Un trato','Dame madera y metal para la muralla sur y te doy el mapa del Refugio 12.',{k:'paga',c:{madera:350,metal:350}}],
