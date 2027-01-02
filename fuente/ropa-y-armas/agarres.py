@@ -7,7 +7,7 @@ from scipy.optimize import minimize
 from pon_dedos import D,C,cuerpo,puno,rot,M4
 AQ=os.path.dirname(os.path.abspath(__file__));SAL=AQ+'/../juego/2c-manos.js'
 # dónde va el gatillo y el centro de la mano de apoyo
-INFO={'pistola':dict(gat=(0,-.046,.078),emp=(0,-.100,-.020),web=(0,-.030,-.068)),'rifle':dict(gat=(0,-.098,.058),emp=(0,-.118,-.036),web=(0,-.084,-.076),apo=.345),'mira':dict(gat=(0,-.112,.058),emp=(0,-.130,-.032),web=(0,-.100,-.080),apo=.335),
+INFO={'pistola':dict(gat=(0,-.046,.076),emp=(0,-.100,-.018),web=(0,-.040,-.046)),'rifle':dict(gat=(0,-.098,.058),emp=(0,-.118,-.036),web=(0,-.084,-.076),apo=.345),'mira':dict(gat=(0,-.112,.058),emp=(0,-.130,-.032),web=(0,-.100,-.080),apo=.335),
  'sub':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.325),'escopeta':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.350),'fran':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.330)}
 def saca():
     from playwright.sync_api import sync_playwright
@@ -55,7 +55,7 @@ class Mano:
     def pon(s,a,R,T,sel=None):
         M=s.mats(a);w=s.w if sel is None else s.w[sel];P=s.P if sel is None else s.P[sel];m=np.einsum('vb,bij->vij',w,M);return (np.einsum('vij,vj->vi',m[:,:3,:3],P)+m[:,:3,3]-s.mu)@R.T+T
 IX=[0]+[5+4*i for i in range(4)]   # dónde empieza cada dedo en los 21 números
-LIM={0:[(-.5,.7),(-.4,1.35),(-.2,.6),(-.15,.9),(-.1,1.2)]}
+LIM={0:[(-.85,.7),(-.4,1.35),(-.2,.6),(-.15,.9),(-.1,1.2)]}
 for i in range(1,5):LIM[i]=[(-.24,.24),(-.15,1.55),(0,1.75),(0,1.15)]
 def gira(M,d,n):
     """gira la mano para que apunte a d con la palma hacia n"""
@@ -147,7 +147,7 @@ def izq_pistola(M,F,I,E,Mr,Rr,Tr,ar):
     def fn(R,T):
         hu=hunde(M,F,R,T);e=hu.sum()*5+hu.max()*120;fp=F(M.pon(BASE,R,T,pal));e+=22*np.sort(np.maximum(fp,0))[:len(fp)//2].mean()
         a=cierra(M,F,BASE,R,T,(1,2,3,4),paso=.18);c,h=toca(M,F,a,R,T,(1,2,3,4));c_=R@ce+T;return e+c*11+h.max()*60+6*max(0,abs(c_[1]-em[1]-.012)-.006)+8*max(0,em[2]+.026-c_[2])
-    R,T,f=busca(M,F,d0,n0,T0,fn);a=envuelve(M,F,BASE,R,T,(1,2,3,4));a,f1=dedo(M,F,a,R,T,0,None,[[.1,.3,.0,.1,.1],[.0,.0,.0,.1,.1],[.3,.5,.1,.2,.2]]);print('   izquierda',round(f,3),'pulgar',round(f1,3));return R,T,a
+    R,T,f=busca(M,F,d0,n0,T0,fn);a=envuelve(M,F,BASE,R,T,(1,2,3,4));a,f1=dedo(M,F,a,R,T,0,np.array([.030*E+.006,-.020*E,.070*E]),[[-.3,.1,.0,.1,.1],[-.4,.5,.0,.1,.1],[-.1,.3,.0,.1,.1],[-.4,0,.3,.3,.2]],.7,pulg=np.array([-.35,.2,0,.1,.1]),junto=12);print('   izquierda',round(f,3),'pulgar',round(f1,3));return R,T,a
 def malla_mano(sx,M,a,R,T):
     """la mano derecha cerrada, como cosa dura, para que la otra se apoye en ella: bolitas en cada punto"""
     return M.pon(a,R,T)

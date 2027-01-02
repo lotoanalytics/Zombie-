@@ -1,7 +1,7 @@
 /* ===== 2c. ARMAS calcadas de las fotos del usuario. Cada contorno está en píxeles de la foto ampliada =====
    (z hacia la punta, y hacia arriba; cul: dónde termina la culata; boca: dónde sale el tiro; der/izq: manos) */
 const AGARRE={
-  pistola:{E:.64,der:[0,-.100,-.004],izq:[.02,-.118,.018],boca:.24,by:.012},
+  pistola:{E:.64,der:[0,-.100,-.004],izq:[.02,-.118,.018],boca:.246,by:.018},
   rifle:{E:.74,der:[0,-.118,-.036],izq:[0,-.062,.345],cul:.349,boca:.705,by:.012},
   mira:{E:.74,der:[0,-.118,-.032],izq:[0,-.062,.335],cul:.306,boca:.83,by:.012},
   sub:{E:.74,der:[0,-.112,-.030],izq:[0,-.056,.262],cul:.300,boca:.52,by:.012},
@@ -86,3 +86,12 @@ function armaFoto(B,t,parte){B.k=1;const Q=parte==='s'?new MB():B;Q.k=1;if(parte
     ca(488,894,616,932,.030,N1);perfil(B,f([[500,896],[520,872],[590,872],[606,896]]),.024,N2);ci(400,470,850,.0225,N1,14);ci(465,500,850,.0265,N1,14);B.cyl(0,Y(848),Z(535),.0265,(585-485)*es,14,N1,0,{ax:'z'});ci(570,634,846,.037,N2,16);ca(480,800,515,826,.022,N2);
     B.cyl(0,Y(846),Z(634.5),.031,.003,16,'#4a2f5e',L.vidrio,{ax:'z'});B.cyl(0,Y(850),Z(399.5),.017,.003,14,'#1a2a35',L.vidrio,{ax:'z'});B.box(0,Y(838),Z(545),.005,.003,.045,'#d8261c',0,{ex:1})}
 }
+/* la pistola sale de la foto del dueño (fuente/armas/pistola.py). Esta es la liviana: de lejos, en vitrinas y mientras baja la de la foto */
+function pistolaLeve(B,parte){const b8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),no=B.no;for(const k of parte?[parte]:['s','c']){const q=PISTOLA[k],v=new Int16Array(b8(q.v).buffer),m=new Int8Array(b8(q.m).buffer),I=new Uint16Array(b8(q.i).buffer),c=b8(q.c);for(let i=0;i<I.length;i++){const a=I[i]*3,t=(i/3|0)*3,C=[0,1,2].map(j=>Math.pow(c[t+j]/255,2.2));B.vt(v[a]/60000,v[a+1]/60000,v[a+2]/60000,m[a],m[a+1],m[a+2],C,0,0,0,B.ex)}}}
+/* armas con la foto del dueño: nombre -> malla y pintura. Se suman aquí */
+const ARF={pistola:{pide:0,m:null,t:null,esc:1}},ARL=[];
+function pideArf(k){const a=ARF[k];if(a.pide)return;a.pide=1;cargaVehi(k,(m,t)=>{a.m=m;a.t=t;a.esc=window.VEHI[k].esc;G.clave=''},()=>{a.pide=0})}
+/* devuelve true si queda apuntada para dibujarse con su foto */
+function conFoto(k,parte,M,d){const a=ARF[k];if(!a)return false;if(!a.m){pideArf(k);return false}if(d>(FLU?4.5:12)*gk)return false;ARL.push([a,parte,M]);return true}
+function dibujaArf(scn,sh){if(!ARL.length)return;const p=sh?VE.S:VE.P,w=p.u;gl.useProgram(p.p);if(sh)gl.uniformMatrix4fv(w.uVP,false,G.sm);else{commonU(w,scn);gl.uniform1i(w.uX,5);gl.activeTexture(gl.TEXTURE5);gl.uniform3f(w.uCol,.80,.80,.80);gl.uniform1f(w.uLuz,0);gl.uniform1f(w.uFre,0)}
+  for(const[a,parte,M]of ARL){if(!sh)gl.bindTexture(gl.TEXTURE_2D,a.t);gl.uniform1f(w.uEs,a.esc);gl.uniformMatrix4fv(w.uM,false,M);for(const k of parte?[parte]:['s','c']){const m=a.m[k];gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}}gl.bindVertexArray(null);ARL.length=0}

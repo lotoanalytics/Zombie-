@@ -201,3 +201,13 @@ Queja del dueño: los pies salían cuadrados y con la pintura aplastada. Dos cau
 - **Militar y ropa común:** el teléfono usaba el zapato simplificado. De cerca va siempre el detallado (`peDibuja`).
 
 Cada ropa nueva se revisa con los pies de cerca, desde arriba y corriendo, antes de publicarla.
+
+## 8. Manos y armas con la foto del dueño (2 de enero de 2027)
+
+- **Manos:** cada mano tiene 15 huesos de dedos (19 a 33 la izquierda, 34 a 48 la derecha). `fuente/ropa-y-armas/pon_dedos.py` los amarra a las mallas; correrlo después de hacer ropa nueva. Los gestos sueltos están en `GESTO` (`2b-persona.js`).
+- **Agarre:** `fuente/ropa-y-armas/agarres.py [arma]` calcula dónde va la muñeca y cuánto dobla cada dedo, sin atravesar el arma, para hombre y mujer. Escribe `juego/2c-manos.js`. Se corre cada vez que cambie la forma de un arma; en `INFO` van el gatillo, la empuñadura y la mano de apoyo.
+- Si el brazo no alcanza, `posePer` corre la mano izquierda o acerca el arma. Prueba: `fuente/pruebas/manos.py` (300 posturas).
+- **Plantillas de armas:** `fuente/armas/plantillas.py` hace las seis láminas de `fuente/armas/laminas/`. El texto para la IA es `fuente/armas/instruccion.txt`.
+- **Un diseño nuevo:** se guarda en `fuente/armas/disenos/`, se hace su programa como `pistola.py` (volumen de cada pieza medido en las vistas, pintura de la foto misma), se suma a `ARF` en `2c-armas.js` y se corre `agarres.py`. Tiene que quedar igualito a la foto.
+- **Hecho:** pistola plateada con cachas negras. Es el arma con que empieza la partida nueva; las demás se fabrican en la Armería. En el juego se llama «Pistola», sin marca.
+- Las piezas de las armas se dibujan con `FINO=2`: sin eso salen hinchadas.

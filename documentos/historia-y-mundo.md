@@ -91,7 +91,7 @@ Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiend
 - Como en World of Warcraft: la misión se coge y se entrega hablando con quien la da. `S.ac` = aceptada, `S.con` = la persona que aparecía ya llegó. Marca `!` = tiene misión, `?` = lista para entregar.
 - No hay misiones para buscar a la gente del campamento: cada persona aparece dentro de otra misión (`con:` en `3d-historia.js`). Orden: Don Chelo (agricultor), Mona (albañil), Braulio (armero) y después los demás.
 - El huerto lo pide Don Chelo; la base nueva empieza sin él.
-- Las armas se fabrican y se mejoran solo en la Armería. Se empieza con pistola, fusil y subfusil. Nivel máximo = 2 + 2 por nivel de Armería.
+- Las armas se fabrican y se mejoran solo en la Armería. Se empieza solo con la pistola; las demás se fabrican en la Armería. Nivel máximo = 2 + 2 por nivel de Armería.
 - Qué hace cada quien al hablarle (`INV` en `4b-historia.js`): Doña Fella, la comida que sube la salud; la doctora, curarse y botiquines; Tuerca, subir de nivel y modificar el jeep; Mona, construir y mejorar los edificios; Teniente Nairobi, muralla, torres y hordas; Braulio, las armas; Omar, los vuelos. Los demás conversan y dan misiones.
 - El jeep (`S.jeep`) tiene 5 niveles, hasta uno más que el taller, defensa, faros de techo y 7 colores. Su arma y su carga están pendientes: las explica el dueño.
 - El helipuerto abre las ciudades: al entregar esa misión, Omar da enseguida «Vuelo 213» a Nueva Colonial. Se vuela desde el campamento y sin pasaje. Las del sur abren juntas; las del norte, con la historia.

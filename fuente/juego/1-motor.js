@@ -365,12 +365,13 @@ function dibujaBichos(scn,u,sh){let n=0;
 /* zombis que quedan entre la cámara y el personaje: se ven transparentes para que no lo tapen */
 const luego=[];function dibujaTapan(u){if(!luego.length)return;gl.uniform1i(u.uSk,1);gl.uniform4fv(u.uTint,NT);gl.uniform1f(u.uAl,.26);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthMask(false);for(const c of luego){gl.uniformMatrix4fv(u.uB,false,c.bones);traza(c.m)}gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1);luego.length=0}
 function ponAcc(c,u,sh){for(const a of c.acc){gl.uniformMatrix4fv(u.uM,false,M4.mul(TM,c.kb.subarray(a.h*16,a.h*16+16),a.T));if(!sh)gl.uniform4fv(u.uTint,c.hit>0?[1,.85,.8,Math.min(.6,c.hit*5)]:NT);traza(a.m,3)}}
-function armasDe(c,u){if(c.hw&&(c._d||0)<45)for(const q of c.hw){gl.uniformMatrix4fv(u.uM,false,q[1]);traza(herDe(q[0]),3)}if(!(c.per&&(c.wm||c.mont)&&c.arma))return;const k=c.armaD||c.arma,pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};if(c.wm)pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
+function armasDe(c,u,sin){if(c.hw&&(c._d||0)<45)for(const q of c.hw){gl.uniformMatrix4fv(u.uM,false,q[1]);traza(herDe(q[0]),3)}if(!(c.per&&(c.wm||c.mont)&&c.arma))return;const k=c.armaD||c.arma,pon=(k,parte,M)=>{if(!sin&&conFoto(k,parte,M,c===P1?0:c._d||0))return;const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};if(c.wm)pon(k,'s',c.wm);if(c.wc)pon(k,'c',c.wc);for(const e of c.wb||[])pon(e.k,'',e.M)}
 function dibujaArmas(scn,u,sh){gl.uniform1i(u.uSk,0);if(!sh)gl.uniform4fv(u.uTint,NT);
-  const pon=(k,parte,M)=>{const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};
+  const pon=(k,parte,M)=>{if(conFoto(k,parte,M,0))return;const m=mallaArma(k,parte);gl.uniformMatrix4fv(u.uM,false,M);traza(m,3)};
   for(const c of scn.chars)if(sh||!c.tapa)armasDe(c,u);
   if(!sh||!FLU)for(const c of scn.chars)if(c.acc&&c.per&&c.kb&&!c.tapa&&(c._d||0)<(GQ.gen?75:34))ponAcc(c,u,sh);
   for(const q of scn.tirados||[])pon(q.k,'c',q.M)
+  dibujaArf(scn,sh);gl.useProgram(sh?PS.p:PE1.p)
 }
 const NT=[0,0,0,0];
 function commonU(u,scn){if(u.uCer)gl.uniform4f(u.uCer,G.fw?G.fw[0]:0,G.fw?G.fw[1]:0,G.fw?G.fw[2]:0,G.hojaC||0);gl.uniform4fv(u.uFi,FILTRO[GF.fil||0][1]);gl.uniformMatrix4fv(u.uVP,false,G.vp);gl.uniformMatrix4fv(u.uSM,false,G.sm);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunC,env.sc);gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGnd,env.gnd);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uEye,G.eye);gl.uniform3fv(u.uFoc,G.foc);
