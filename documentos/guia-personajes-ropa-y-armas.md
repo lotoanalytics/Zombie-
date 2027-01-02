@@ -192,3 +192,12 @@ La meta del dueño: que la ropa se vea en el personaje igual que en la lámina. 
 - `lames`: láminas de la hombrera medidas en el eje del brazo. `cuelga`: placas de la cadera. `falda`: falda hueca. `anillo`: correas y fajas.
 - `hombro_lado`: la lámina no trae el lado de afuera del brazo; se pinta con una pieza igual que sí sale de lado.
 - `limpia_orilla`: quita el reflejo verde y fucsia de las orillas.
+
+## Zapatos (1 de enero de 2027)
+
+Queja del dueño: los pies salían cuadrados y con la pintura aplastada. Dos causas:
+
+- **Ropas de lámina:** el pie se hacía cruzando las siluetas, y eso da una caja. Ahora lo hace `zapato.py`: horma de pie, punta y talón redondos, suela y tacón sacados de la vista de lado. La punta vista desde arriba no sale en ninguna vista, así que se pinta en un parche propio con el color de la misma bota. Ajustes en `pie` de la ficha: `suela` (alto en píxeles), `vira`, `dedo` (dedo partido), `punta` (`frente` si el dibujo de la punta se ve bien de frente), `gris`.
+- **Militar y ropa común:** el teléfono usaba el zapato simplificado. De cerca va siempre el detallado (`peDibuja`).
+
+Cada ropa nueva se revisa con los pies de cerca, desde arriba y corriendo, antes de publicarla.
