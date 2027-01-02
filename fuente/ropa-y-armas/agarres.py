@@ -7,7 +7,7 @@ from scipy.optimize import minimize
 from pon_dedos import D,C,cuerpo,puno,rot,M4
 AQ=os.path.dirname(os.path.abspath(__file__));SAL=AQ+'/../juego/2c-manos.js'
 # dónde va el gatillo y el centro de la mano de apoyo
-INFO={'pistola':dict(gat=(0,-.046,.076),emp=(0,-.100,-.018),web=(0,-.040,-.046)),'rifle':dict(gat=(0,-.098,.058),emp=(0,-.118,-.036),web=(0,-.084,-.076),apo=.345),'mira':dict(gat=(0,-.112,.058),emp=(0,-.130,-.032),web=(0,-.100,-.080),apo=.335),
+INFO={'pistola':dict(gat=(0,-.046,.076),emp=(0,-.100,-.018),web=(0,-.040,-.046)),'rifle':dict(gat=(0,-.098,.058),emp=(0,-.118,-.036),web=(0,-.084,-.076),apo=.345),'mira':dict(gat=(0,-.112,.060),emp=(0,-.150,-.020),web=(0,-.106,-.036),apo=.345),
  'sub':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.325),'escopeta':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.350),'fran':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.330)}
 def saca():
     from playwright.sync_api import sync_playwright
