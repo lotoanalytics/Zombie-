@@ -19,7 +19,7 @@ def reduce(P,N,T,meta,lo=None):
 class Arma:
     def __init__(s,nom,caja,ancho,K=4,borra=()):
         """caja: (z0,y0,z1,y1) de la vista izquierda con 4 píxeles de aire; ancho: (x menor, x mayor)"""
-        s.nom=nom;j=json.load(open(AQ+'/plantillas-dos-lados.json'))[nom];s.PU=j['px_por_unidad']*.8125;V={k:np.array(v)*.8125 for k,v in j['vistas'].items()};s.CE=j['centro'];s.CZ,s.CY=V['izquierda'];s.V=V
+        s.nom=nom;j=json.load(open(AQ+'/plantillas-dos-lados.json'))[nom];s.PU=j['px_por_unidad']*.8125;V={k:np.array(v)*.8125 for k,v in j['vistas'].items()};s.CE=j['centro'];s.CZ,s.CY=V['izquierda'];s.V=V;dx=s.CE[0]*s.PU;s.EJ={'a':V['arriba'][1]-dx,'f':V['frente'][0]-dx,'b':V['atras'][0]+dx}   # x=0 es el centro del cañón; EJ: dónde cae en cada vista
         s.IM=cv2.imread(f'{AQ}/disenos/{nom}.jpg').astype(np.float32)
         B,G,R=s.IM[...,0],s.IM[...,1],s.IM[...,2];s.ve=cv2.GaussianBlur(G-np.maximum(R,B),(0,0),.6);s.caja=caja;s.K=K
         s.Z0,s.Y0,s.X0=float(caja[0]),float(caja[1]),float(ancho[0]);s.NZ,s.NY,s.NX=caja[2]-caja[0],caja[3]-caja[1],ancho[1]-ancho[0]+1
@@ -47,10 +47,24 @@ class Arma:
     def vara(s,A,B,r,k=0,p='s'):
         """cilindro entre dos puntos (x,y,z)"""
         A,B=np.array(A,float),np.array(B,float);d=B-A;l=np.linalg.norm(d);d/=l;t=(s.X-A[0])*d[0]+(s.Y[None]-A[1])*d[1]+(s.Z[None]-A[2])*d[2];q=np.sqrt(np.maximum((s.X-A[0])**2+(s.Y[None]-A[1])**2+(s.Z[None]-A[2])**2-t*t,0))-r;s.suma(smax(q,np.maximum(-t,t-l),1.2),p)
+    def bola(s,x,y,z,r,p='s'):s.suma(np.sqrt((s.X-x)**2+(s.Y-y)[None]**2+(s.Z-z)[None]**2)-r,p)
+    def parado(s,z,y0,y1,r,x=0,p='s'):
+        """cilindro parado"""
+        s.suma(smax(np.hypot(s.X-x,(s.Z-z)[None])-r,np.broadcast_to(np.maximum(y0-s.Y,s.Y-y1)[None],s.Vo['s'].shape),1.2),p)
+    def delgado(s,d2,h):
+        """lo que haya dentro del dibujo d2 no puede ser más ancho que h (guardamonte, gatillo)"""
+        s.Vo['s']=np.where((d2<=0)[None]&(np.abs(s.X)>h),np.maximum(s.Vo['s'],np.abs(s.X)-h),s.Vo['s']).astype('f4')
+    def hoyo(s,d2,x0,x1):s.resta(np.maximum(np.maximum(x0-s.X,s.X-x1),d2[None]))
+    def saca(s,d2):
+        """el sitio del cargador: ahí no hay arma"""
+        s.Vo['s']=np.maximum(s.Vo['s'],-d2[None]).astype('f4')
+    def tapallamas(s,cy,r,z0,z1,zc,lar,ri,n=6,an=2.1,giro=0):
+        s.tubo(z0-9,z1,cy,ri,quita=1)
+        for a in range(n):t=a*2*np.pi/n+giro;u=s.X*np.cos(t)+(s.Y-cy)[None]*np.sin(t);w=-s.X*np.sin(t)+(s.Y-cy)[None]*np.cos(t);s.resta(np.maximum(np.maximum(np.abs(w)-an,3-u),(np.abs(s.Z-zc)-lar)[None]))
     # ----- pintura -----
     def atlas(s,S=2,vent=None):
-        a,b,c,d=s.caja;V=s.V;e=lambda k,w,y:(int(V[k][0]-w),y[0],int(V[k][0]+w),y[1]);dr=V['derecha'][1]-s.CY;df=V['frente'][1]-s.CY;w=int(max(abs(s.X0),abs(s.xx[-1])))+2
-        r0=int(2*s.CZ-c);s.VI={'l':(a,b,c,d),'r':(r0,int(b+dr),r0+c-a,int(d+dr)),'a':(a+int(V['arriba'][0]-s.CZ),int(V['arriba'][1]-w),c+int(V['arriba'][0]-s.CZ),int(V['arriba'][1]+w)),'f':e('frente',w,(int(b+df),int(d+df))),'b':e('atras',w,(int(b+df),int(d+df)))}
+        a,b,c,d=s.caja;V=s.V;e=lambda k,w,y:(int(s.EJ[k]-w),y[0],int(s.EJ[k]+w),y[1]);dr=V['derecha'][1]-s.CY;df=V['frente'][1]-s.CY;w=int(max(abs(s.X0),abs(s.xx[-1])))+2
+        r0=int(2*s.CZ-c);s.VI={'l':(a,b,c,d),'r':(r0,int(b+dr),r0+c-a,int(d+dr)),'a':(a+int(V['arriba'][0]-s.CZ),int(s.EJ['a']-w),c+int(V['arriba'][0]-s.CZ),int(s.EJ['a']+w)),'f':e('f',w,(int(b+df),int(d+df))),'b':e('b',w,(int(b+df),int(d+df)))}
         s.S=S;T={k:s.vista(*v) for k,v in s.VI.items()};hl,wl=T['l'].shape[:2];ha=T['a'].shape[0];wf=T['f'].shape[1];g=8;s.PO={'l':(0,0),'r':(0,hl+g),'a':(0,2*(hl+g)),'f':(wl+g,0),'b':(wl+g,hl+g)};s.T=np.zeros((2*(hl+g)+ha,wl+g+wf,3),'f4')
         for k,(x,y) in s.PO.items():h_,w_=T[k].shape[:2];s.T[y:y+h_,x:x+w_]=T[k]
         s.NEG=(wl+g+wf/2,2*(hl+g)+ha/2);s.T[2*(hl+g)+4:,wl+g+4:]=(15,14,14)
@@ -61,7 +75,7 @@ class Arma:
         return nitida(a,s.S)
     def uv(s,k,P):
         x,y,z=P[...,0],P[...,1],P[...,2];V=s.V;dy=V['frente'][1]-s.CY
-        u,v={'l':lambda:(z,y),'r':lambda:(2*s.CZ-z+V['derecha'][0]-s.CZ,y+V['derecha'][1]-s.CY),'a':lambda:(z+V['arriba'][0]-s.CZ,V['arriba'][1]+x),'f':lambda:(V['frente'][0]+x,y+dy),'b':lambda:(V['atras'][0]-x,y+dy)}[k]();a,b,c,d=s.VI[k];u=np.clip(u+.5-a,1,c-a-1)*s.S+s.PO[k][0];v=np.clip(v+.5-b,1,d-b-1)*s.S+s.PO[k][1];return np.stack([u/s.T.shape[1],v/s.T.shape[0]],-1)
+        u,v={'l':lambda:(z,y),'r':lambda:(2*s.CZ-z+V['derecha'][0]-s.CZ,y+V['derecha'][1]-s.CY),'a':lambda:(z+V['arriba'][0]-s.CZ,s.EJ['a']+x),'f':lambda:(s.EJ['f']+x,y+dy),'b':lambda:(s.EJ['b']-x,y+dy)}[k]();a,b,c,d=s.VI[k];u=np.clip(u+.5-a,1,c-a-1)*s.S+s.PO[k][0];v=np.clip(v+.5-b,1,d-b-1)*s.S+s.PO[k][1];return np.stack([u/s.T.shape[1],v/s.T.shape[0]],-1)
     def pinta(s,P,N,T):
         """a cada triángulo, la vista que mejor lo mira y que de verdad lo ve"""
         q=P[T];c=q.mean(1);n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;o0=[s.X0,s.Y0,s.Z0];x,y,z=np.clip(np.round(c-o0).astype(int),0,[s.NX-1,s.NY-1,s.NZ-1]).T
@@ -98,7 +112,7 @@ class Arma:
                 if j!=e:p[...,j]-=nn[m][...,j]*a*a*3.2
             U[m]=s.uv(k,p)
         U[o=='n']=(s.NEG[0]/s.T.shape[1],s.NEG[1]/s.T.shape[0]);return U
-    def juego(s,P):return np.stack([P[...,0]+s.CE[0]*s.PU,s.CY-P[...,1]+s.CE[1]*s.PU,s.CZ-P[...,2]+s.CE[2]*s.PU],-1)/100
+    def juego(s,P):return np.stack([P[...,0],s.CY-P[...,1]+s.CE[1]*s.PU,s.CZ-P[...,2]+s.CE[2]*s.PU],-1)/100
     def empaca(s,P,N,T,o):
         U=s.esquinas(P,N,T,o);A=s.juego(P)[T];M=N[T]*[1,-1,-1];b=np.zeros(T.size,dtype=[('p','<i2',3),('k','u1'),('o','u1'),('n','i1',3),('_','u1'),('u','<u2',2)]);b['p']=np.round(A.reshape(-1,3)*s.ESC);b['n']=np.round(M.reshape(-1,3)*127);b['u']=np.round(U.reshape(-1,2)*65535);b['o']=255;r,i=np.unique(b.view('V16'),return_inverse=True);assert len(r)<65536;return dict(nv=len(r),n=T.size,v=base64.b64encode(r.tobytes()).decode(),i=base64.b64encode(i.reshape(-1).astype('<u2').tobytes()).decode())
     ESC=4000

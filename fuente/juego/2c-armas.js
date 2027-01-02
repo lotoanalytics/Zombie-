@@ -2,14 +2,14 @@
    (z hacia la punta, y hacia arriba; cul: dónde termina la culata; boca: dónde sale el tiro; der/izq: manos) */
 const AGARRE={
   pistola:{E:.64,der:[0,-.100,-.004],izq:[.02,-.118,.018],boca:.246,by:.018},
-  rifle:{E:.74,der:[0,-.118,-.036],izq:[0,-.062,.345],cul:.349,boca:.705,by:.012},
+  rifle:{E:.74,der:[0,-.118,-.036],izq:[0,-.062,.345],cul:0.343,boca:0.706,by:0.014},
   mira:{E:.74,der:[0,-.118,-.032],izq:[0,-.062,.335],cul:.306,boca:.83,by:.012},
-  sub:{E:.74,der:[0,-.112,-.030],izq:[0,-.056,.262],cul:.300,boca:.52,by:.012},
-  escopeta:{E:.74,der:[0,-.112,-.030],izq:[0,-.064,.340],cul:.345,boca:.78,by:.012},
-  fran:{E:.74,der:[0,-.114,-.030],izq:[0,-.066,.330],cul:.360,boca:.99,by:.012},
+  sub:{E:.74,der:[0,-.112,-.030],izq:[0,-.056,.262],cul:0.299,boca:0.520,by:0.014},
+  escopeta:{E:.74,der:[0,-.112,-.030],izq:[0,-.064,.340],cul:0.355,boca:0.781,by:0.013},
+  fran:{E:.74,der:[0,-.114,-.030],izq:[0,-.066,.330],cul:0.372,boca:0.991,by:0.014},
   machete:{E:.8}};
 /* por dónde agarra el cargador la mano izquierda, y dónde se monta el arma */
-const CARGA={pistola:{ag:[0,-.205,-.034],tira:[0,.030,-.045],baja:[0,-1,-.20]},sub:{ag:[0,-.205,.160],tira:[.030,.045,.07],baja:[0,-1,.12]},escopeta:{ag:[0,-.180,.150],tira:[.030,.020,.06],baja:[0,-1,.12]},fran:{ag:[0,-.150,.125],tira:[-.030,.010,-.04],baja:[0,-1,.10]},rifle:{ag:[0,-.215,.165],tira:[.028,.040,-.03],baja:[0,-1,.12]},mira:{ag:[0,-.215,.165],tira:[.028,.040,-.03],baja:[0,-1,.12]}};
+const CARGA={pistola:{ag:[0,-.205,-.034],tira:[0,.030,-.045],baja:[0,-1,-.20]},sub:{ag:[0,-0.105,0.147],tira:[.030,.041,.176],baja:[0,-1,.12]},escopeta:{ag:[0,-0.111,0.156],tira:[.030,.020,.06],baja:[0,-1,.12]},fran:{ag:[0,-0.109,0.128],tira:[-.030,.010,-.04],baja:[0,-1,.10]},rifle:{ag:[0,-0.160,0.161],tira:[.028,.040,-.03],baja:[0,-1,.12]},mira:{ag:[0,-.215,.165],tira:[.028,.040,-.03],baja:[0,-1,.12]}};
 function orejas(p){ // parte un contorno en triángulos
   let ar=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];ar+=a[0]*b[1]-b[0]*a[1]}if(ar<0)p=p.slice().reverse();const I=p.map((_,i)=>i),T=[],c=(a,b,d)=>(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);let g=0;
   while(I.length>3&&g++<999){let ok=0;for(let i=0;i<I.length;i++){const a=I[(i+I.length-1)%I.length],b=I[i],d=I[(i+1)%I.length];if(c(p[a],p[b],p[d])<=1e-12)continue;if(I.some(k=>k!==a&&k!==b&&k!==d&&c(p[a],p[b],p[k])>=0&&c(p[b],p[d],p[k])>=0&&c(p[d],p[a],p[k])>=0))continue;T.push([a,b,d]);I.splice(i,1);ok=1;break}if(!ok)break}if(I.length===3)T.push(I.slice());return[p,T]}
@@ -89,7 +89,7 @@ function armaFoto(B,t,parte){B.k=1;const Q=parte==='s'?new MB():B;Q.k=1;if(parte
 /* armas sacadas de la foto del dueño (fuente/armas). Aquí, las livianas: de lejos, en vitrinas y mientras baja la de la foto */
 const ARL_={};function armaLeve(B,t,parte){const D=ARL_[t];const b8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),no=B.no;for(const k of parte?[parte]:['s','c']){const q=D[k],E=q.e||60000,v=new Int16Array(b8(q.v).buffer),m=new Int8Array(b8(q.m).buffer),I=new Uint16Array(b8(q.i).buffer),c=b8(q.c);for(let i=0;i<I.length;i++){const a=I[i]*3,t=(i/3|0)*3,C=[0,1,2].map(j=>Math.pow(c[t+j]/255,2.2));B.vt(v[a]/E,v[a+1]/E,v[a+2]/E,m[a],m[a+1],m[a+2],C,0,0,0,B.ex)}}}
 /* armas con la foto del dueño: nombre -> malla y pintura. Se suman aquí */
-/* col: cuánta luz recibe la pintura */const ARF={pistola:{pide:0,m:null,t:null,esc:1,col:.8},mira:{pide:0,m:null,t:null,esc:1,col:1.1}},ARL=[];
+/* col: cuánta luz recibe la pintura */const ARF={pistola:{pide:0,m:null,t:null,esc:1,col:.8},mira:{col:1.1},rifle:{col:1.1},sub:{col:1.05},fran:{col:1.1},escopeta:{col:1.05}},ARL=[];
 function pideArf(k){const a=ARF[k];if(a.pide)return;a.pide=1;cargaVehi(k,(m,t)=>{a.m=m;a.t=t;a.esc=window.VEHI[k].esc;G.clave=''},()=>{a.pide=0})}
 /* devuelve true si queda apuntada para dibujarse con su foto */
 function conFoto(k,parte,M,d){const a=ARF[k];if(!a)return false;if(!a.m){pideArf(k);return false}if(d>(FLU?4.5:12)*gk)return false;ARL.push([a,parte,M]);return true}

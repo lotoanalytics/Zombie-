@@ -7,8 +7,8 @@ from scipy.optimize import minimize
 from pon_dedos import D,C,cuerpo,puno,rot,M4
 AQ=os.path.dirname(os.path.abspath(__file__));SAL=AQ+'/../juego/2c-manos.js'
 # dónde va el gatillo y el centro de la mano de apoyo
-INFO={'pistola':dict(gat=(0,-.046,.076),emp=(0,-.100,-.018),web=(0,-.040,-.046)),'rifle':dict(gat=(0,-.098,.058),emp=(0,-.118,-.036),web=(0,-.084,-.076),apo=.345),'mira':dict(gat=(0,-.112,.060),emp=(0,-.150,-.020),web=(0,-.106,-.036),apo=.345),
- 'sub':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.325),'escopeta':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.350),'fran':dict(gat=(0,-.066,.060),emp=(0,-.112,-.030),web=(0,-.060,-.058),apo=.330)}
+INFO={'pistola':dict(gat=(0,-.046,.076),emp=(0,-.100,-.018),web=(0,-.040,-.046)),'rifle':dict(gat=(0,-0.1018,0.0499),emp=(0,-0.1485,-0.0217),web=(0,-0.0813,-0.0436),apo=0.345),'mira':dict(gat=(0,-.112,.060),emp=(0,-.150,-.020),web=(0,-.106,-.036),apo=.345),
+ 'sub':dict(gat=(0,-0.0687,0.063),emp=(0,-0.1031,-0.0264),web=(0,-0.0596,-0.0447),apo=0.333),'escopeta':dict(gat=(0,-0.0715,0.0424),emp=(0,-0.0993,-0.012),web=(0,-0.0667,-0.0423),apo=0.347),'fran':dict(gat=(0,-0.0698,0.0352),emp=(0,-0.0952,-0.0096),web=(0,-0.0593,-0.0454),apo=0.33)}
 def saca():
     from playwright.sync_api import sync_playwright
     class H(http.server.SimpleHTTPRequestHandler):
