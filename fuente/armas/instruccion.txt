@@ -1,19 +1,20 @@
-Te adjunto la figura de un arma de utilería para un videojuego, en fucsia sobre fondo verde, en cuatro vistas: lado izquierdo (arriba, grande), desde arriba, de frente y de atrás. Cambia la figura por el arma terminada que describo abajo.
+Te adjunto la figura de un arma de utilería para un videojuego, en fucsia sobre fondo verde, en cinco vistas: lado izquierdo (arriba, con la punta hacia la izquierda), lado derecho (debajo, con la punta hacia la derecha), desde arriba (abajo), de frente y de atrás (a la derecha). Cambia la figura por el arma terminada que describo abajo.
 
 LA FIGURA ES LA MEDIDA:
-- No la muevas, no la gires y no cambies su tamaño. Las cuatro vistas se quedan donde están y con la punta hacia la izquierda.
+- No la muevas, no la gires y no cambies su tamaño. Las cinco vistas se quedan donde están y con la punta hacia el mismo lado que ahora.
 - El arma va exactamente donde está la figura: mismo largo, mismo alto, mismo grueso y mismas proporciones.
 - Lo fucsia claro es el cuerpo. Lo fucsia oscuro marca los huecos, las ranuras y las piezas: ponlos en ese mismo sitio.
 - Lo azul es el cargador, que se saca al recargar. Termínalo también, en el mismo sitio y del mismo tamaño.
 - La empuñadura, el gatillo y la parte de abajo del frente se quedan iguales: ahí van las manos del personaje.
-- Si el diseño lleva algo de más, como linterna, mira, cinta o adornos, puede salirse un poco de la figura, pero tiene que verse igual en las cuatro vistas y no puede tapar la empuñadura ni el gatillo.
+- Si el diseño lleva algo de más, como linterna, mira, cinta o adornos, puede salirse un poco de la figura, pero tiene que verse igual en todas las vistas y no puede tapar la empuñadura ni el gatillo.
+- LOS DOS LADOS SON DIFERENTES: el lado derecho no es el izquierdo volteado. Dibuja en cada lado lo que lleva un arma así de verdad: la ventana por donde salen los casquillos, palancas, botones y tornillos donde van. El contorno sí es el mismo en los dos.
 - No debe quedar nada fucsia ni azul de la figura.
 
 LA IMAGEN:
 - Completa, horizontal, en proporción 3:2, en el tamaño más grande que puedas.
 - Vistas planas, como un plano técnico: sin perspectiva y sin inclinar nada.
 - Fondo verde liso, igual al que te mandé. Sin piso, sin manos, sin sombras en el fondo, sin texto alrededor, sin medidas y sin marcas de agua.
-- Las cuatro vistas son exactamente la misma arma: mismos colores, mismas piezas, mismos dibujos y mismo desgaste.
+- Las cinco vistas son exactamente la misma arma: mismos colores, mismos materiales y mismo desgaste.
 - Metal, plástico, madera y tela realistas y nítidos. Luz pareja y suave, sin reflejos fuertes.
 - No uses verde brillante ni fucsia en el arma. Sin logos ni marcas conocidas.
 

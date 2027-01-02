@@ -1,4 +1,4 @@
-"""Plantillas de las armas: una lámina por arma, sacada del arma que tiene el juego. Corre:  python3 plantillas.py
+"""Plantillas de las armas con los dos lados: una lámina por arma, sacada del arma que tiene el juego. Corre:  python3 plantillas.py
 Fucsia: el cuerpo. Fucsia oscuro: piezas y huecos. Azul: lo que se mueve aparte (el cargador). Deja laminas/ y plantillas.json"""
 import sys,os,json,base64,io,http.server,threading,functools,numpy as np
 from PIL import Image,ImageDraw,ImageFont
@@ -22,18 +22,24 @@ def pinta(im,zb,t,c,px,ejes,S):
         if k.any():W[k]=zz[k];im[y0:y1+1,x0:x1+1][k]=np.clip(c[i]*so[i],0,255)
 J={}
 for n,(k,nom) in enumerate(NOM,1):
+    if k=='pistola':continue   # la suya la hace plantilla_pistola.py, con el diseño ya puesto
     T=[];C=[]
     for q in(0,1):
         v=np.array(A[k][q]).reshape(-1,3,9);T.append(v[:,:,:3]);lu=v[:,0,6:9].max(1)
         C.append(np.where((lu<.022)[:,None],FO,FU) if q==0 else np.repeat(AZ[None],len(v),0)*(np.where(lu<.022,1,.8)[:,None]))
-    t,c=np.concatenate(T),np.concatenate(C);lo,hi=t.reshape(-1,3).min(0),t.reshape(-1,3).max(0);ce=(lo+hi)/2;L=hi[2]-lo[2];H_=hi[1]-lo[1];An=hi[0]-lo[0];S=min(1440/L,440/H_,(1536-6*48)/(L+2*An));t=t-ce
-    hf=H_*S;la=(AN/2,48+max(hf,200)/2);y2=la[1]+max(hf,200)/2+64+max(hf,An*S)/2;tot=L*S+2*An*S+4*70;x0=(AN-tot)/2+70
-    V=dict(izquierda=(la,((0,0,-1),(0,1,0),(1,0,0))),arriba=((x0+L*S/2,y2),((0,0,-1),(-1,0,0),(0,1,0))),frente=((x0+L*S+70+An*S/2,y2),((1,0,0),(0,1,0),(0,0,1))),atras=((x0+L*S+140+An*S*1.5,y2),((-1,0,0),(0,1,0),(0,0,-1))))
+    t,c=np.concatenate(T),np.concatenate(C);
+    if k in('sub','rifle','mira'):   # la ventana de los casquillos va solo en el lado derecho
+        q=t.mean(1);c[(q[:,0]>.016)&(q[:,2]>.04)&(q[:,2]<.18)&(q[:,1]>-.02)&(q[:,1]<.055)]=FU
+    lo,hi=t.reshape(-1,3).min(0),t.reshape(-1,3).max(0);ce=(lo+hi)/2;L=hi[2]-lo[2];H_=hi[1]-lo[1];An=hi[0]-lo[0];t=t-ce
+    # los dos lados y arriba en una columna; frente y atrás en la otra
+    S=min((AL-4*44)/(2*H_+An),(AN-2*50-2*70)/(L+2*An));g=(AL-(2*H_+An)*S)/4;x0=(AN-(L*S+2*An*S+140))/2;cx=x0+L*S/2;y1=g+H_*S/2;y2=2*g+1.5*H_*S;y3=3*g+2*H_*S+An*S/2;ym=(y1+y2)/2;xf=x0+L*S+70+An*S/2
+    if L*S<AN*.5:xf+=60
+    V=dict(izquierda=((cx,y1),((0,0,-1),(0,1,0),(1,0,0))),derecha=((cx,y2),((0,0,1),(0,1,0),(-1,0,0))),arriba=((cx,y3),((0,0,-1),(-1,0,0),(0,1,0))),frente=((xf,ym),((1,0,0),(0,1,0),(0,0,1))),atras=((xf+70+An*S,ym),((-1,0,0),(0,1,0),(0,0,-1))))
     im=np.ones((AL*SS,AN*SS,3))*np.array(VERDE,float);zb=np.full((AL*SS,AN*SS),-1e9)
     for px,ej in V.values():pinta(im,zb,t,c,px,ej,S)
     Image.fromarray(im.clip(0,255).astype('u1')).resize((AN,AL),Image.LANCZOS).save(f'{SAL}{n}-plantilla-{nom.lower().replace(" ","-")}.png')
-    J[k]=dict(nombre=nom,px_por_unidad=round(S,2),centro=[round(float(v),5) for v in ce],vistas={a:[round(float(z),1) for z in b_[0]] for a,b_ in V.items()},largo=round(float(L),4),alto=round(float(H_),4));print(k,round(S),J[k]['vistas'],'abajo',round(y2+hf/2))
-json.dump(J,open(AQ+'/plantillas.json','w'),indent=1,ensure_ascii=False)
+    J[k]=dict(nombre=nom,px_por_unidad=round(S,2),centro=[round(float(v),5) for v in ce],vistas={a:[round(float(z),1) for z in b_[0]] for a,b_ in V.items()},largo=round(float(L),4),alto=round(float(H_),4));print(k,round(S),J[k]['vistas'],'abajo',round(y3+An*S/2))
+json.dump(J,open(AQ+'/plantillas-dos-lados.json','w'),indent=1,ensure_ascii=False)
 # la hoja con las seis, como se ven en el juego
 o=Image.new('RGB',(1640,1500),(36,38,36));d=ImageDraw.Draw(o);fo=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s);d.text((40,24),'Armas que hay en el juego',font=fo(40),fill=(240,236,222))
 for i,(k,nom) in enumerate(NOM):

@@ -1,0 +1,12 @@
+Te adjunto una lámina con una pistola de utilería para un videojuego, sobre fondo verde. Cuatro vistas ya están terminadas: lado izquierdo, desde arriba, de frente y de atrás. Falta el lado derecho, que está en fucsia, debajo del lado izquierdo y con la punta hacia la derecha.
+
+Termina solo esa figura fucsia: es el lado derecho de la misma pistola.
+
+- No cambies, no muevas y no vuelvas a dibujar las cuatro vistas terminadas.
+- El lado derecho va exactamente donde está la figura fucsia: mismo contorno, mismo tamaño y mismo sitio. No la gires.
+- Mismos colores, mismo metal plateado, mismas cachas negras y mismo desgaste que las otras vistas.
+- No copies el lado izquierdo volteado. Dibuja lo que lleva ese lado en una pistola así de verdad: la ventana por donde salen los casquillos, las palancas, botones y tornillos donde van.
+- Lo fucsia oscuro marca las cachas, el gatillo, el martillo, las miras y la base del cargador.
+- No debe quedar nada fucsia.
+- Imagen completa, horizontal, en proporción 3:2, en el tamaño más grande que puedas. Vista plana, sin perspectiva.
+- Fondo verde liso, igual. Sin piso, sin manos, sin sombras en el fondo, sin texto, sin logos ni marcas.
