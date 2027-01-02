@@ -11,7 +11,7 @@ with sync_playwright() as p:
         def log_message(s,*a):pass
     sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=PUB));threading.Thread(target=sv.serve_forever,daemon=True).start()
     g.goto(f'http://127.0.0.1:{sv.server_port}/index.html');g.wait_for_function("!!window.__f",timeout=90000,polling=200);fallas=0
-    for zi in [None]+list(range(10,18)):
+    for zi in range(10,18):# en el campamento ya nadie camina: eso lo mira puestos.py
         r=g.evaluate("""async([zi,SEG])=>{const esp=async()=>{while(trans)await new Promise(r=>setTimeout(r,20))};if(zi!=null){salir(zi);await esp()}const E=E0,l=npc.filter(n=>n.tipo==='civil'),d=l.map(n=>({g:n.g||'campo',a:!!n.arma,tr:[],cerca:0,trab:0,and:0,giro:0,n:0,max:0,q:0}));let red=null;if(zi!=null)red=redCalles(E);
           const t0=performance.now();let ms=0;for(let i=0;i<SEG*30;i++){const an=l.map(n=>[n.x,n.z,n.ry]);const q=performance.now();for(const n of l){n.g?andaCiudad(n,1/30):andaCampo(n,1/30)}ms+=performance.now()-q;
             l.forEach((n,k)=>{const o=d[k],v=hyp(n.x-an[k][0],n.z-an[k][1])*30;o.n++;o.giro=Math.max(o.giro,Math.abs(angD(an[k][2],n.ry))*30);if(v>.25)o.and++;const h=holgura(E,n.x,n.z);if(h<.9)o.cerca++;if((n.vr||0)>.8&&v<.3){o.q++;o.trab=Math.max(o.trab,o.q/30)}else o.q=0;if(i%20===0)o.tr.push([+n.x.toFixed(1),+n.z.toFixed(1)])})}

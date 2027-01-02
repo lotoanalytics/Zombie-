@@ -1,6 +1,7 @@
 /* ===== 3d. HISTORIA: 158 misiones principales, dos por nivel. Al cobrar la última se llega justo al nivel 80 =====
    Cada misión: [quién la da, título, lo que dice, objetivo]. Objetivos:
    en la base  -> construye b · mejora b a nivel l · muro l · horda n · arma l · paga {recursos} · gente n
+   Las misiones se cogen y se entregan hablando con quien las da (4b). con: persona que aparece dentro de la misión y hay que llevar al campamento; así llega la gente, no con misiones para buscarla.
    en un lugar -> mata n (de tipo t) · busca n (qué) · llega (sitio) · habla (persona) · rescata (persona) · jefe (nombre) · aguanta s segundos */
 const PER={ // nombre, edad, oficio, edificio que trae, aspecto, frase suelta
   radio:{n:'Voz en la radio',e:'?',o:'Desconocida',l:{}},
@@ -11,7 +12,7 @@ const PER={ // nombre, edad, oficio, edificio que trae, aspecto, frase suelta
   dra:{n:'Dra. Altagracia Severino',e:39,o:'Doctora',b:'enfermeria',l:{cuerpo:1,piel:2,pelo:5,gafas:1,ropa:0},d:'Lávate esas manos. Quince años de apocalipsis y nadie se lava las manos.',h:'Estudiaba medicina cuando empezó la fiebre. Terminó la carrera atendiendo gente en un sótano.'},
   tuerca:{n:'Wilkin "Tuerca" Rosario',e:33,o:'Mecánico',b:'taller',l:{piel:3,gorro:3,gorC:'#a23a2c',barba:1,ropa:5},d:'No está dañado. Está descansando.',h:'Mantuvo una guagua andando nueve años con piezas de nevera.'},
   fella:{n:'Doña Fella Almonte',e:63,o:'Cocinera',b:'cocina',l:{cuerpo:1,piel:4,pelo:5,pcol:4,ropa:1},d:'Con hambre no se pelea, con hambre se come. Siéntate.',h:'Tenía una fonda en la autopista. Le dio de comer hasta a los que le robaron.'},
-  braulio:{n:'Braulio Encarnación',e:52,o:'Herrero',b:'armeria',l:{piel:5,pelo:1,barba:1,chaleco:1,chalC:'#4a3020'},d:'El hierro habla si uno le pega con cariño.',h:'Soldaba barcos en el puerto. Perdió el oído izquierdo y ganó paciencia.'},
+  braulio:{n:'Braulio Encarnación',e:52,o:'Armero',b:'armeria',l:{piel:5,pelo:1,barba:1,chaleco:1,chalC:'#4a3020'},d:'El hierro habla si uno le pega con cariño.',h:'Soldaba barcos en El Puerto hasta que los Saqueadores lo pusieron a hacer armas. Perdió el oído izquierdo y ganó paciencia.'},
   kiara:{n:'Kiara Luna',e:22,o:'Radioaficionada',b:'radio',l:{cuerpo:1,piel:2,pelo:2,pcol:2,ropa:7},d:'Shhh. ¿Oíste eso? Era una vocal. Eso no fue estática.',h:'Nació después de la caída. Nunca ha visto una ciudad encendida.'},
   polanco:{n:'Ing. Esteban Polanco',e:47,o:'Electricista',b:'generador',l:{piel:1,gafas:1,pelo:1,ropa:2},d:'Voltaje es presión, amperaje es caudal y tú estás pisando el cable.',h:'Fue de los últimos en salir de la planta eléctrica. Él mismo bajó el interruptor.'},
   omar:{n:'Capitán Omar Féliz',e:58,o:'Piloto',b:'helipuerto',l:{piel:3,gorro:1,gorC:'#2f5579',gafas:1,barba:1,pcol:4},d:'Todo lo que sube baja. Mi trabajo es que baje despacio.',h:'Evacuó a 212 personas en 2029. Volvió por la 213 y ya no había dónde aterrizar.'},
@@ -27,60 +28,60 @@ const PER={ // nombre, edad, oficio, edificio que trae, aspecto, frase suelta
 };
 const H=(z,k,o)=>Object.assign({z,k},o);
 const HIST=[
-/* ==== 1 a 5: SOBREVIVIR ==== */
-['radio','Despierta','…si alguien me oye, busque agua y comida antes de que caiga el sol. El Barrio todavía tiene. Repito: El Barrio.',H('barrio','busca',{n:3,q:'provisiones'})],
-['radio','Diez menos','Se amontonan donde hay ruido. Limpia un poco esas calles o van a llegar a tu portón.',H('barrio','mata',{n:10})],
-['radio','Humo en el patio','Veo humo en El Barrio. Humo de cocina, no de incendio. Ahí hay una persona viva.',H('barrio','rescata',{q:'chelo'})],
-['chelo','Manos a la tierra','Me salvaste el pellejo, así que te pago como sé. Con mi huerto a nivel 2 comemos todos.',{k:'mejora',b:'huerto',l:2}],
-['chelo','Madera para el invierno','Aquí no hay invierno, pero suena bonito. Tráeme material y te arreglo esa base.',{k:'paga',c:{madera:90,metal:50}}],
-['chelo','La muchacha del casco','Hay una albañil en La Autopista viviendo dentro de una guagua. Terca, pero buena.',H('autopista','rescata',{q:'mona'})],
+/* ==== 1 a 5: SOBREVIVIR. Primero el agricultor, después la albañil y después el armero ==== */
+['radio','Despierta','…si alguien me oye, busque agua y comida antes de que caiga el sol. El Barrio todavía tiene. Repito: El Barrio.',H('barrio','busca',{n:3,q:'provisiones',con:'chelo'})],
+['chelo','Manos a la tierra','Me salvaste el pellejo, así que te pago como sé. Búscame un pedazo de patio y hazme un huerto. Las semillas las pongo yo.',{k:'construye',b:'huerto'}],
+['chelo','Que no lo pisen','Ya brotó, pero los muertos andan cerca y lo pisan todo. Limpia las calles de El Barrio.',H('barrio','mata',{n:10})],
+['chelo','Agua para el surco','A cubos no llego. En La Autopista hay tubos botados. Tráeme cuatro y te pongo riego.',H('autopista','busca',{n:4,q:'tubos de riego',con:'mona'})],
 ['mona','Donde guardar','Tú guardas la comida en el piso. ¡En el piso! Vamos a hacer un almacén.',{k:'construye',b:'almacen'}],
+['mona','Cabillas','Pared sin cabilla es un biombo. En El Puerto hay cabillas de barco, pero ve con cuidado, que allá hay de todo.',H('puerto','busca',{n:4,q:'cabillas',con:'braulio'})],
+['braulio','La armería','Me tenían soldando para los Saqueadores. Yo les hacía las armas; ahora te las hago a ti. Dame un techo y una fragua.',{k:'construye',b:'armeria'}],
+['braulio','Plomo caliente','Eso que tú cargas suena a lata. Ven a la armería y súbele el nivel a un arma, la que más uses.',{k:'arma',l:2}],
 ['mona','La primera noche mala','Van a venir. Los oigo rascar. Vence una horda y sabremos si esta muralla sirve.',{k:'horda',n:1}],
 ['mona','Corazón de la base','Aguantó. Ahora agranda el Comando, que con ese cuartico no vamos a ningún lado.',{k:'mejora',b:'comando',l:2}],
-['radio','Tres palabras','…somos cuatro… no estamos… el sur… (la voz se corta). Alguien más transmite. Busca pilas en el Hospital.',H('hospital','busca',{n:3,q:'pilas de radio'})],
 /* ==== 6 a 10: CONSTRUCCIÓN ==== */
-['chelo','El muchacho del monte','En el Bosque de los Pinos hay uno que corta madera de noche. Tráelo antes que lo corten a él.',H('bosque','rescata',{q:'yunior'})],
+['chelo','Palos derechos','Las matas de habichuela se me caen. En el Bosque de los Pinos hay palos buenos. Tráeme cuatro.',H('bosque','busca',{n:4,q:'palos derechos',con:'yunior'})],
 ['yunior','Sierra vieja','Con un aserradero te lleno el patio de tablas. Clavos pongo yo.',{k:'construye',b:'aserradero'}],
 ['yunior','Perros','No son lobos, son perros infectados. Corren más que tú. Tumba ocho en el bosque.',H('bosque','mata',{n:8,t:'per'})],
 ['yunior','La torre forestal','Desde la torre forestal se ve todo el valle. Sube la vista y dime qué hay.',H('bosque','llega',{q:'Torre forestal'})],
 ['mona','Muralla en serio','Vi lo que viste. Eso es mucho zombi junto. Muralla a nivel 2, hoy.',{k:'muro',l:2}],
-['radio','Un disparo al día','…todos los días a las seis, un tiro… en el Hospital… alguien cuenta los días así…',H('hospital','rescata',{q:'nairobi'})],
+['mona','Un tiro a las seis','Todos los días a las seis suena un tiro en el Hospital. Yo necesito cemento de allá, y tú ten los ojos abiertos.',H('hospital','busca',{n:3,q:'fundas de cemento',con:'nairobi'})],
 ['nairobi','Ojos arriba','Teniente Cuevas, presente. Sin torre no hay guardia, y sin guardia no hay mañana.',{k:'construye',b:'torre'}],
-['nairobi','Prueba de fuego','Vamos a medir a la tropa. Dos hordas más, sin perder el portón.',{k:'horda',n:3}],
 ['nairobi','El Puerto','Había un depósito de acero en El Puerto. Tráeme cuatro planchas.',H('puerto','busca',{n:4,q:'planchas de acero'})],
 ['mona','Comando 3','Con ese acero subimos el Comando otra vez. Ya esto parece un pueblo.',{k:'mejora',b:'comando',l:3}],
-/* ==== 11 a 15: EXPANDIR ==== */
 ['nairobi','El Bruto del muelle','Hay uno enorme cuidando los contenedores. No lo cuida nadie a él. Bájalo.',H('puerto','jefe',{n:'Bruto del muelle',t:'bru'})],
-['chelo','Doña Fella','En La Autopista huele a sancocho. Yo conozco ese sancocho. ¡Fella está viva!',H('autopista','rescata',{q:'fella'})],
+/* ==== 11 a 15: EXPANDIR ==== */
+['chelo','Huele a sancocho','El viento de La Autopista trae olor a sancocho. ¡Sancocho! Ábrete paso por allá, que eso no se cocina solo.',H('autopista','mata',{n:12,con:'fella'})],
 ['fella','La cocina','¿Y ustedes comen latas frías? Qué vergüenza. Háganme una cocina.',{k:'construye',b:'cocina'}],
 ['fella','Fiebre','El niño de los vecinos amaneció caliente. Esto no es del zombi, es fiebre normal. Consigue medicinas.',H('hospital','busca',{n:4,q:'antibióticos'})],
-['fella','La doctora de la Universidad','Dicen que hay una doctora encerrada en el laboratorio de la Universidad. Hace años.',H('universidad','rescata',{q:'dra'})],
+['fella','El suero','La fiebre le bajó, pero está seco. En el laboratorio de la Universidad guardaban suero.',H('universidad','busca',{n:3,q:'sueros',con:'dra'})],
 ['dra','Enfermería','Llevo tres años hablando con un esqueleto de plástico. Ustedes son mejor conversación. Denme un techo.',{k:'construye',b:'enfermeria'}],
 ['dra','Mis cuadernos','Dejé mi investigación en la Biblioteca. Sin esos cuadernos no sé nada.',H('universidad','busca',{n:5,q:'cuadernos'})],
 ['dra','La Fiebre Gris','Se llama Fiebre Gris. Entró por el puerto en 2029, en un barco sin bandera. Necesito limpiar el laboratorio.',H('universidad','mata',{n:25})],
-['dra','Una guagua que camina','Oí un motor cerca de la bomba de gas. Un motor bueno. Hay un mecánico suelto.',H('autopista','rescata',{q:'tuerca'})],
+['dra','La ambulancia','En La Autopista quedó una ambulancia con el equipo completo. Tráeme lo que sirva, y oye bien: por allá anda un motor prendido.',H('autopista','busca',{n:3,q:'equipos de la ambulancia',con:'tuerca'})],
 ['tuerca','El taller','Dame cuatro paredes y una cabilla y te mejoro hasta el modo de caminar.',{k:'construye',b:'taller'}],
+['braulio','Afila lo que tienes','Lo que viene ya no es zombi solo. Sube un arma a nivel 3 en la armería.',{k:'arma',l:3}],
 /* ==== 16 a 20: NO ESTAMOS SOLOS ==== */
-['tuerca','Afila lo que tienes','Ese fusil suena a lata. Sube un arma a nivel 3.',{k:'arma',l:3}],
 ['nairobi','Huellas de bota','Botas. No zombis: botas. Alguien nos está mirando desde La Autopista.',H('autopista','mata',{n:6,t:'saq'})],
 ['nairobi','Los Saqueadores','Se hacen llamar Saqueadores y mandan en el norte. Tienen gente en la Base Militar. Ve y mira.',H('base','llega',{q:'Comandancia'})],
 ['nairobi','Fuego cruzado','Ahora saben que existimos. Saca a doce de esa base antes de que avisen.',H('base','mata',{n:12,t:'saq'})],
 ['mona','Comando 4','Si viene gente armada, quiero concreto de verdad. Comando a nivel 4.',{k:'mejora',b:'comando',l:4}],
-['radio','Kiara','…me llamo Kiara, estoy en el Radar de la Base, se me acaba la luz, por favor alguien…',H('base','rescata',{q:'kiara'})],
+['nairobi','Claves','Los Saqueadores hablan por radio y no entendemos nada. En la Base tienen los libros de claves. Consigue tres.',H('base','busca',{n:3,q:'libros de claves',con:'kiara'})],
 ['kiara','La antena','¡Eran ustedes! Yo los oía martillar por la radio. Háganme una antena y los conecto con el mundo.',{k:'construye',b:'radio'}],
 ['kiara','Cuatro voces','Hay cuatro ciudades. ¡Cuatro! En el sur, vivas, con luz. Necesito dos amplificadores para contestarles.',H('puerto','busca',{n:2,q:'amplificadores'})],
 ['kiara','Una lista vieja','Me mandaron una lista de evacuados de 2029. Hay un nombre con tu apellido: Lucía. El archivo original está en la Universidad.',H('universidad','llega',{q:'Rectoría'})],
 ['dra','Lucía','"Trasladada en helicóptero. Refugio 12." Tu hermana salió viva de aquel día. Para llegar allá hay que volar.',{k:'horda',n:5}],
+['kiara','Radios de cabina','Para volar hay que hablar con las torres. En el Aeropuerto hay radios de cabina. Ah, y allá alguien contesta "torre de control" como si nada.',H('aeropuerto','busca',{n:3,q:'radios de cabina',con:'omar'})],
 /* ==== 21 a 25: EL HELICÓPTERO ==== */
-['kiara','El piloto','En el Aeropuerto hay un señor que contesta "torre de control" como si nada. Quince años contestando.',H('aeropuerto','rescata',{q:'omar'})],
 ['omar','El helipuerto','Buenas tardes. Vuelo 213, con quince años de retraso. Primero, dónde aterrizar.',{k:'construye',b:'helipuerto'}],
 ['omar','Fuselaje y cola','Hay un cascarón en los Hangares civiles. Faltan cinco piezas de la cola.',H('aeropuerto','busca',{n:5,q:'piezas de la cola'})],
 ['omar','La cabina','Pónselas al nuestro. Helipuerto a nivel 2 y ya parece un pájaro.',{k:'mejora',b:'helipuerto',l:2}],
 ['tuerca','Motor de turbina','La turbina la tiene la Base Militar, y la Base la tienen ellos. Tráela en tres partes.',H('base','busca',{n:3,q:'partes de la turbina'})],
 ['omar','Corazón nuevo','Escúchala. ¿La oyes? Está contenta. Móntala: helipuerto a nivel 3.',{k:'mejora',b:'helipuerto',l:3}],
-['polanco','Alguien apagó la luz','¿Ustedes son los del ruido? Soy Esteban Polanco, ingeniero, y estoy atrapado en El Puerto.',H('puerto','rescata',{q:'polanco'})],
+['tuerca','Cables pelados','Prendió un segundo y se apagó todo. Me faltan bobinas. En El Puerto quedan cuatro, si nadie se las llevó.',H('puerto','busca',{n:4,q:'bobinas',con:'polanco'})],
 ['polanco','Corriente','Sin electricidad ese helicóptero es un adorno. Un generador, por favor.',{k:'construye',b:'generador'}],
 ['omar','Las aspas','Cuatro aspas. Están en la pista, donde cayó el avión. Y no están solas.',H('aeropuerto','aguanta',{s:60,q:'Avión estrellado'})],
+['omar','Altura','Ya casi respira. Helipuerto a nivel 4, y que nadie toque los botones rojos.',{k:'mejora',b:'helipuerto',l:4}],
 ['omar','Vuelo 213','Todos a bordo. Helipuerto a nivel 5 y nos vamos a la ciudad.',{k:'mejora',b:'helipuerto',l:5}],
 /* ==== 26 a 40: EXPLORAR EL MUNDO ==== */
 ['kiara','Nueva Colonial','Nos dieron permiso de aterrizar. ¡Hay gente en la plaza! ¡Está encendida! Habla con el General.',H('colonial','habla',{q:'General Aurelio Duvergé'})],
@@ -109,8 +110,8 @@ const HIST=[
 ['duverge','Voto del Puerto','Marisela pone los barcos si limpias el puerto viejo de una vez.',H('puerto','jefe',{n:'El Ancla',t:'bru'})],
 ['duverge','Voto del Faro','Doña Mercedes pone la comida. Quiere saber que el bosque queda libre.',H('bosque','aguanta',{s:75,q:'Campamento perdido'})],
 ['duverge','Voto de Ámbar','Esther pone la ciencia. Pide que nadie más muera por una muestra. Escolta el laboratorio.',H('universidad','aguanta',{s:75,q:'Laboratorio de Biología'})],
-['braulio','El herrero','¡Eh, los del helicóptero! Braulio Encarnación. Me tienen soldando para los Saqueadores en la Autopista. Sáquenme.',H('autopista','rescata',{q:'braulio'})],
-['braulio','La armería','Yo les hacía las armas. Ahora te las hago a ti. Dame fragua.',{k:'construye',b:'armeria'}],
+['braulio','Los que me tenían','Los que me tenían soldando siguen en La Autopista. Con ellos ahí no pasa un solo camión de la alianza. Quince, y quedamos a mano.',H('autopista','mata',{n:15,t:'saq'})],
+['braulio','Fragua grande','Para lo que viene hace falta más candela. Armería a nivel 3.',{k:'mejora',b:'armeria',l:3}],
 ['braulio','Plomo y paciencia','Sube un arma a nivel 6. Lo que viene lleva chaleco.',{k:'arma',l:6}],
 ['kiara','Alianza del Sur','Está hecho. Una sola frecuencia, una sola bandera. Y justo ahora, una horda enorme viene para acá.',{k:'horda',n:10}],
 /* ==== 41 a 60: LA GUERRA ==== */
@@ -194,4 +195,6 @@ const HIST=[
 ['duverge','El último Bruto','Queda uno. El más viejo, el del Hospital, donde empezó todo. Cierra tú esa puerta.',H('hospital','jefe',{n:'El Primero',t:'bru',hp:2})],
 ['chelo','Amanece','Oye qué silencio. Quince años sin oír los grillos. Ve a la plaza, que te están esperando. Todos.',H('colonial','habla',{q:'General Aurelio Duvergé'})]
 ];
+/* lo que dice cada uno cuando lo encuentras */
+const HALLA={chelo:'¡No tires! Yo no muerdo, yo siembro',mona:'¿Tú eres gente? Entonces sácame de esta guagua',braulio:'Los Saqueadores me amarraron aquí a soldar. Suéltame y te hago armas',yunior:'Shhh. Hay perros. Camina detrás de mí… o yo detrás de ti',nairobi:'Teniente Cuevas. Me quedaba una sola bala',fella:'Pásame ese cucharón, que nos vamos con olla y todo',dra:'Por fin alguien que contesta cuando hablo',tuerca:'El motor que oías era yo. Bueno, mi guagua',kiara:'¡Yo te oía por la radio! Sácame de aquí, por favor',omar:'Torre de control. Lleva usted quince años de retraso',polanco:'No pise ese cable. ¿Ustedes son los del ruido?'};
 const ETAPA=[[1,'Sobrevivir'],[6,'Construcción'],[11,'Expandir el campamento'],[16,'No estamos solos'],[21,'El helicóptero'],[26,'Explorar el mundo'],[41,'Guerra contra los Saqueadores'],[61,'Recuperar Santo Domingo']];

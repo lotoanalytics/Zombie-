@@ -86,3 +86,12 @@ Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiend
 - Nadie anda regado. Cada persona tiene su puesto al lado de su construcción, con su herramienta y su trabajo (`fuente/juego/4j-faenas.js`). Uno se acerca, la persona para, se voltea y sale el botón de hablar.
 - Si se mueve la construcción, su gente se va con ella. Los vecinos también tienen nombre y oficio (porteros, aguatera, leñador, inventario, jardinera, guardia y ayudante de cocina).
 - `puestos.py` lo revisa en bases armadas al azar; `casas_visibles.py` entra a las casas mirando la pantalla.
+
+## Misiones con la gente (2 ene 2027)
+- Como en World of Warcraft: la misión se coge y se entrega hablando con quien la da. `S.ac` = aceptada, `S.con` = la persona que aparecía ya llegó. Marca `!` = tiene misión, `?` = lista para entregar.
+- No hay misiones para buscar a la gente del campamento: cada persona aparece dentro de otra misión (`con:` en `3d-historia.js`). Orden: Don Chelo (agricultor), Mona (albañil), Braulio (armero) y después los demás.
+- El huerto lo pide Don Chelo; la base nueva empieza sin él.
+- Las armas se fabrican y se mejoran solo en la Armería. Se empieza con pistola, fusil y subfusil. Nivel máximo = 2 + 2 por nivel de Armería.
+- Abren inventario al hablarles: Braulio (Armería), la doctora (Enfermería) y Mona (Albañilería). Los demás conversan y dan misiones.
+- Quien vive lejos manda su recado por la radio de Kiara; también se le puede hablar en su ciudad.
+- `historia.py` juega las 158 misiones sin modo libre, tocando los botones de aceptar y entregar.

@@ -24,7 +24,7 @@ function pintaMapa(){const m=mapa,c=mX,[a,b]=m.im,F='"Saira Condensed","Arial Na
   if(!a.naturalWidth&&!b.naturalWidth){tx('Cargando el mapa…',m.w/2,m.h/2,18);return}
   if(lej>.02){c.globalAlpha=lej;const[x0,y0]=pM(0,0),w=SDW*m.k,h=SDH*m.k;c.strokeStyle='rgba(12,12,8,.8)';c.lineWidth=5;c.strokeRect(x0,y0,w,h);c.strokeStyle='#ffd23f';c.lineWidth=2.5;c.strokeRect(x0,y0,w,h);tx('Santo Domingo',x0+w/2,y0-13,18,'#ffd23f',4,800);tx('El resto del país: más adelante',...pM(-4300,-500),14);tx('Mar Caribe',...pM(-800,3900),14,'#cfeef5');tx('Océano Atlántico',...pM(3600,-4100),14,'#cfeef5');c.globalAlpha=1}
   /* lugares: primero lo más importante; el nombre que no cabe se esconde hasta acercarse */
-  const mz=mision()?.[3].z,L=ZONAS.map((z,i)=>({z,i,p:SITIO[z.id]})).filter(o=>o.p);const pes=o=>(o.i===m.sel?100:0)+(sac&&sac.i===o.i?60:0)+(o.z.id===mz?50:0)+(o.z.ciu?10:0);L.sort((p,q)=>pes(q)-pes(p));const caj=[];m.toca=[];const r0=lerp(4,9,cer);
+  const mz=activa()?.[3].z,L=ZONAS.map((z,i)=>({z,i,p:SITIO[z.id]})).filter(o=>o.p);const pes=o=>(o.i===m.sel?100:0)+(sac&&sac.i===o.i?60:0)+(o.z.id===mz?50:0)+(o.z.ciu?10:0);L.sort((p,q)=>pes(q)-pes(p));const caj=[];m.toca=[];const r0=lerp(4,9,cer);
   for(const o of L){const[x,y]=pM(...o.p);o.x=x;o.y=y;if(cer>.5)caj.push([x-r0-2,y-r0-2,x+r0+2,y+r0+2,o.i])}
   for(const o of L){const{z,x,y}=o;if(x<-40||y<-40||x>m.w+40||y>m.h+40)continue;m.toca.push([x,y,o.i]);const ab=abierto(z),col=COLM(z);
     if(z.id===mz&&cer>.3){const u=(m.t*.8)%1;c.globalAlpha=(1-u)*.9;c.strokeStyle='#ffe066';c.lineWidth=3;c.beginPath();c.arc(x,y,r0+4+u*16,0,TAU);c.stroke();c.globalAlpha=1}
