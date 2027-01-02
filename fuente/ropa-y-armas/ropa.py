@@ -47,13 +47,17 @@ _,rep=np.unique(np.round(P0*1e4).astype(int),axis=0,return_inverse=True);rep=rep
 o=np.zeros(nr);c=np.zeros(nr);k=~np.isnan(off);np.add.at(o,rep[k],off[k]);np.add.at(c,rep[k],1);w=c*.5;off=np.clip(spsolve((Lp+diags(w)).tocsc(),w*(o/np.maximum(c,1)))[rep],.006,.10)
 if cab:off=np.maximum(off,.015*(P[:,1]>ypx(112))+.009*(P[:,1]>ypx(165)))  # en la cabeza la tela va despegada para que la piel no asome
 # 3. el espacio en cuadritos
-H=FI.get('fino',.0045);y0,y1=ypx(800),ypx(36 if cab else 118);gx,gy,gz=np.arange(-.62,.6201,H),np.arange(y0,y1,H),np.arange(-.23,.32,H);X,Y,Z=np.meshgrid(gx,gy,gz,indexing='ij');sh=X.shape;Q=np.stack([X.ravel(),Y.ravel(),Z.ravel()],1)
+H=FI.get('fino',.0045);y0,y1=ypx(800),ypx(36 if cab else 118);gx,gy,gz=np.arange(-.62,.6201,H),np.arange(y0,y1,H),np.arange(-.23,.32,H);gx,gy,gz=(q.astype('f4') for q in(gx,gy,gz));X,Y,Z=np.meshgrid(gx,gy,gz,indexing='ij');sh=X.shape
 mi=P[T].mean(1);Pd=np.concatenate([P,mi]);nm=N[T].mean(1);Nd=np.concatenate([N,nm/np.linalg.norm(nm,axis=1,keepdims=True)]);od=np.concatenate([off,off[T].mean(1)]);bd=np.concatenate([bra,bra[T].mean(1)])
-d,j=cKDTree(Pd).query(Q,k=4,workers=-1,distance_upper_bound=.15);far=~np.isfinite(d[:,0]);j[~np.isfinite(d)]=0;w=np.where(np.isfinite(d),1/(np.minimum(d,9)+.002)**2,0);w/=w.sum(1,keepdims=True)+1e-12;cb=(Pd[j]*w[...,None]).sum(1);cn=(Nd[j]*w[...,None]).sum(1);cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9;s=((Q-cb)*cn).sum(1);sd=np.sign(s)*np.maximum(np.abs(s),d[:,0]*.97);sd[far]=.15
-db=gaussian_filter(sd.reshape(sh),1.2).astype('f4');oq=gaussian_filter((od[j]*w).sum(1).reshape(sh),1.8);bq=(bd[j]*w).sum(1).reshape(sh);dT=np.minimum(db,gaussian_filter(db,4)+.003)-oq
+kd=cKDTree(Pd);sd=np.empty(sh,'f4');oq=np.empty(sh,'f4');bq=np.empty(sh,'f4')
+for i0 in range(0,sh[0],24):  # por tajadas, para no llenar la memoria
+    Q=np.stack([c_[i0:i0+24].ravel() for c_ in(X,Y,Z)],1);d,j=kd.query(Q,k=4,workers=-1,distance_upper_bound=.15);ok_=np.isfinite(d);far=~ok_[:,0];j[~ok_]=0;w=np.where(ok_,1/(np.minimum(d,9)+.002)**2,0);w/=w.sum(1,keepdims=True)+1e-12;cb=(Pd[j]*w[...,None]).sum(1);cn=(Nd[j]*w[...,None]).sum(1);cn/=np.linalg.norm(cn,axis=1,keepdims=True)+1e-9;s=((Q-cb)*cn).sum(1);q=np.sign(s)*np.maximum(np.abs(s),np.minimum(d[:,0],9)*.97);q[far]=.15
+    p3=(-1,)+sh[1:];sd[i0:i0+24]=q.reshape(p3);oq[i0:i0+24]=(od[j]*w).sum(1).reshape(p3);bq[i0:i0+24]=(bd[j]*w).sum(1).reshape(p3)
+del Q,d,j,w,cb,cn,s,q
+db=gaussian_filter(sd,1.2);oq=gaussian_filter(oq,1.8);dT=np.minimum(db,gaussian_filter(db,4)+.003)-oq;del sd,oq
 smin=lambda a,b_,k=.006:(lambda h:b_*(1-h)+a*h-k*h*(1-h))(np.clip(.5+.5*(b_-a)/k,0,1));smax=lambda a,b_,k=.004:-smin(-a,-b_,k)
 def mapa(m,vista):
-    D=(edt(m==0)-edt(m>0))/K;u=260+X*K if vista=='f' else 955*F-X*K if vista=='e' else 1415*F-(Z-.02)*K;v=416-(Y-YC)*K;return map_coordinates(D.astype('f4'),[np.clip(v,0,831).astype('f4'),np.clip(u,0,1247).astype('f4')],order=1)
+    D=(edt(m==0)-edt(m>0))/K;u=260+X*K if vista=='f' else 955*F-X*K if vista=='e' else 1415*F-(Z-.02)*K;v=416-(Y-YC)*K;return map_coordinates(D.astype('f4'),[np.clip(v,0,831).astype('f4'),np.clip(u,0,1247).astype('f4')],order=1).astype('f4')
 def pol(q,vista):m=np.zeros((832,1248),'u1');cv2.fillPoly(m,[np.round(np.array(q)).astype(np.int32)],1);return mapa(cv2.GaussianBlur(m*255,(0,0),1.5)>127,vista)
 # escote: lo fucsia de frente y de espalda no lleva tela. Mangas: se cortan donde la lámina enseña el brazo
 cu=np.zeros((832,1248),'u1');cu[30:260,200:320]=fuc[30:260,200:320];cu[30:260,716:836]=fuc[30:260,716:836];cu=cv2.dilate(cu,np.ones((3,3),'u1'))
@@ -76,17 +80,54 @@ if yc:
     for m_ in(q1,q2,q3):  # tapa agujeritos
         m_[:]=cv2.morphologyEx(m_,cv2.MORPH_CLOSE,np.ones((9,9),'u1'))
     hc=smax(smax(mapa(q1,'f'),mapa(q2,'e'),.004),mapa(q3,'l'),.016);hc=smax(hc,gaussian_filter(db,1.5)-FI.get('casco_g',.050),.012);V=np.where(Y>ypx(yc-2),hc,smin(V,np.where(Y>ypx(yc+8),hc,.2),.004))
+def ovalo(filas,n=2.2):
+    """cuerpo de secciones ovaladas: por cada fila de la lámina, orillas del frente (x0,x1) y del lado (adelante, atrás)"""
+    q=np.array(filas,float);yp_=416-(Y-YC)*K;i=lambda c:np.interp(yp_,q[:,0],q[:,c]).astype('f4');x0,x1=(i(1)-260)/K,(i(2)-260)/K;zf,zb=.02+(1415*F-i(3))/K,.02+(1415*F-i(4))/K
+    a,cx,c_,cz=(x1-x0)/2,(x1+x0)/2,(zf-zb)/2,(zf+zb)/2;l=(np.abs((X-cx)/a)**n+np.abs((Z-cz)/c_)**n)**(1/n);r_=np.hypot(X-cx,Z-cz);return ((l-1)*np.where(l>1e-3,r_/np.maximum(l,1e-3),np.minimum(a,c_))).astype('f4')
 eq=np.full(sh,.2,'f4')
+if FI.get('capucha'):  # capucha: óvalos sacados fila por fila de las tres siluetas, y el hueco de los ojos donde la lámina es fucsia
+    fin=FI['capucha'];fl=[]
+    for y in range(20,fin+1):
+        a=np.where(hay[y,190:340]|fuc[y,190:340])[0];l=np.where(hay[y,1060:1215]|fuc[y,1060:1215])[0]
+        if len(a)>3 and len(l)>3:fl.append([y,a[0]+190,a[-1]+191,l[0]+1060,l[-1]+1061])
+    fl=np.array(fl,float);ya_=fl[0,0]
+    hd_=smax(ovalo(fl,FI.get('capucha_n',2.15)),np.maximum(Y-ypx(ya_),ypx(fin)-Y),.006)
+    hd_=smin(hd_,np.where(Y>ypx(fin),db-.009,.2),.006);V=np.where(Y>ypx(FI.get('capucha_sola',132)),hd_,smin(V,np.where(Y>ypx(fin+6),hd_,.2),.005))
+if FI.get('ojos'):
+    x0,y0_,x1,y1_=FI['ojos'];oj=np.zeros((832,1248),'u1');oj[y0_:y1_,x0:x1]=fuc[y0_:y1_,x0:x1];oj=cv2.morphologyEx(oj,cv2.MORPH_CLOSE,np.ones((5,5),'u1'));hoyo=smax(mapa(oj,'f')-.001,.05-Z,.002);V=smax(V,-smax(hoyo,-(db+.014),.003),.002)
 def pega(q,k=.004):
-    global V,eq;V=smin(V,q,k);eq=np.minimum(eq,q)
+    global V,eq;q=np.asarray(q,'f4');V=smin(V,q,k);eq=np.minimum(eq,q)
 def caja(c,h,g_,rd):
     x_,z_=X-c[0],Z-c[2];a,b_=np.cos(g_),np.sin(g_);q=[np.abs(x_*a-z_*b_)-h[0]+rd,np.abs(Y-c[1])-h[1]+rd,np.abs(x_*b_+z_*a)-h[2]+rd];return np.sqrt(sum(np.maximum(v,0)**2 for v in q))+np.minimum(np.maximum(np.maximum(q[0],q[1]),q[2]),0)-rd
 hu=np.minimum(dT,gaussian_filter(dT,3)+.003)
+if FI.get('piernas'):  # cada pierna en óvalos sacados fila por fila: así el bombacho, la espinillera y las correas quedan con el ancho de la lámina
+    f0_,f1_=FI['piernas']
+    for g_s in(1,-1):
+        fl=[]
+        for y in range(f0_,f1_+1):
+            a=np.where(hay[y,130:260] if g_s<0 else hay[y,260:390])[0]+(130 if g_s<0 else 260);l=np.where(hay[y,1060:1215])[0]+1060;fl.append([y,a[0],a[-1]+1,l[0],l[-1]+1])
+        fl=np.array(fl,float);h_=ovalo(fl,2.25);h_=np.where(X*g_s>-.03,h_,.2);pi_=smax(h_,np.maximum(Y-ypx(f0_-22),ypx(f1_)-Y),.008);V=smin(V,pi_,.004);hu=np.minimum(hu,np.where((Y<ypx(f0_-10))&(Y>ypx(f1_)),h_,.2))
+def lame(a,u,af,q):  # lámina curva de la hombrera, en el eje del brazo: t a lo largo, o hacia afuera, z de frente a espalda
+    px,py,pz=X-a[0],Y-a[1],Z-a[2]-q.get('zc',0);t=px*u[0]+py*u[1]+pz*u[2];o_=px*af[0]+py*af[1];k=np.clip((t-q['t'][0])/(q['t'][1]-q['t'][0]),0,1);oo=q['o'][0]+(q['o'][1]-q['o'][0])*k;oi=q['i'][0]+(q['i'][1]-q['i'][0])*k
+    c=oo-oi;zh=q['z'][0]+(q['z'][1]-q['z'][0])*k;do=np.maximum(o_-oi,0);l=((do/c)**2.3+(np.abs(pz)/zh)**2.3)**(1/2.3);r_=np.hypot(do,pz);d_=(l-1)*np.where(l>1e-3,r_/np.maximum(l,1e-3),c);tm=(q['t'][0]+q['t'][1])/2
+    sg_=q.get('sesgo',0)*np.clip(o_,-.01,.07);return smax(smax(d_,oi-o_,.003),np.maximum(q['t'][0]-sg_-t,t-q['t'][1]+(sg_ if q.get('tira') else 0)),.003)
 for q in FI.get('cosas',[]):
     t=q['tipo']
+    if t=='lames':
+        for s_,x in(('L',1),('R',-1)):
+            a=pt('upperarm01.'+s_);e_=jo['lowerarm01.'+s_];u=(e_-a)/np.linalg.norm(e_-a);af=np.array([x*abs(u[1]),abs(u[0]),0.])
+            for w_ in q['l']:pega(np.where(X*x>.12,lame(a,u,af,w_),.2),.0012)
     if t=='caja':pega(caja(q['c'],q['h'],np.radians(q.get('giro',0)),q.get('rd',.012)))
     if t=='soga':  # rollo ovalado
         c=q['c'];a,b_=np.cos(np.radians(q['giro'])),np.sin(np.radians(q['giro']));x_,z_=X-c[0],Z-c[2];u=x_*a-z_*b_;n=x_*b_+z_*a;l=np.hypot(u/q['rx'],(Y-c[1])/q['ry']);pega(np.hypot((l-1)*min(q['rx'],q['ry']),n)-q['g'],.003)
+    if t=='cuelga':  # placas de la cadera: cada lámina curva, su alto y su ancho salen de la vista de lado, y cuánto se abre sale del frente
+        for g_s in(1,-1):
+            for y0_,y1_,l0,l1,xa,xb_ in q['laminas']:
+                zc_,zh=(zl(l0)+zl(l1))/2,(zl(l0)-zl(l1))/2;yy_=(416-(Y-YC)*K-y0_)/(y1_-y0_);xo=xa+(xb_-xa)*yy_-q['curva']*((Z-zc_)/zh)**2;pega(smax(smax(np.abs(X*g_s-xo+q['g']/2)-q['g']/2,np.abs(Z-zc_)-zh,.004),np.abs(yy_-.5)*(y1_-y0_)/K-(y1_-y0_)/2/K,.004),.0015)
+    if t=='falda':  # falda de la túnica: hueca, para que las piernas salgan de adentro
+        h_=ovalo(q['filas'],q.get('n',2.4));bo=smax(h_,pol(q['frente'],'f'),.003);ba_=smax(h_,pol(q['espalda'],'e'),.003);m_=np.where(Z>.03,bo,ba_);m_=smax(m_,-(h_+q['g']),.003);V=smin(V,m_,.003)
+    if t=='anillo':  # correa o faja que le da la vuelta a la pieza
+        pega(smax(hu-q['g'],np.abs(Y-ypx((q['y0']+q['y1'])/2))-(q['y1']-q['y0'])/2/K,.003)+(0 if q.get('brazos') else .3*(bq>.5)),.002)
     if t=='placa':  # pieza dura que abraza (hombrera): mismo contorno por delante y por detrás
         pega(smax(hu-q['g'],pol(q['p'],q.get('vista','f')),.006),.003)
     if t=='pega':  # tela o correa pegada encima: contorno dibujado en la lámina
@@ -109,13 +150,19 @@ for q in FI.get('cosas',[]):
     if 'hueso' in q:
         c=np.array(q.get('c',[0,0,0]));k=eqv&(np.linalg.norm(P1-c,axis=1)<q.get('radio',.12));W1[k]=0
         for n,v in q['hueso'].items():W1[k,GR.index(n)]=v
+for q in FI.get('cosas',[]):
+    if q['tipo']=='cuelga':
+        y0_,y1_=q['laminas'][0][0],q['laminas'][-1][1]
+        for s_,x in(('L',1),('R',-1)):
+            k=eqv&(P1[:,0]*x>.12)&(P1[:,1]<ypx(y0_-2))&(P1[:,1]>ypx(y1_+3))&(brz<.5);W1[k]=0;W1[k,GR.index('muslo.'+s_)]=q.get('muslo',.55);W1[k,GR.index('root')]=1-q.get('muslo',.55)
+if FI.get('capucha'):k=P1[:,1]>ypx(138);W1[k]=0;W1[k,GR.index('cabeza')]=1;k=(P1[:,1]>ypx(154))&(P1[:,1]<=ypx(138))&(P1[:,2]>zl(1122));W1[k]=0;W1[k,GR.index('cabeza')]=1
 # 5. pintura
 nx,nz=N1[:,0],N1[:,2];hx=np.hypot(nx,nz)+1e-6;der=P1[:,0]<0;ms=son(.60,.86,np.abs(nx)/hx)*(np.abs(N1[:,1])<.9)*((nx*P1[:,0]>0)|za)*(brz<.35)
 LI=FI.get('limpia_lado');LY=(345,sue-8);DX,DY=-628,55  # la vista de lado solo enseña el izquierdo: el derecho usa una copia limpia, sin lo que cuelga ni los parches
 if LI:yp=416-(P1[:,1]-YC)*K;ms*=np.where(der,son(LY[0]-14,LY[0]-4,-yp+0)*0+np.where((yp>LY[0])&(yp<LY[1]),son(LY[0],LY[0]+10,yp)*son(-LY[1],-LY[1]+10,-yp),son(-LY[0],-LY[0]+10,-yp)*(yp<LY[0])+son(LY[1],LY[1]+8,yp)*(yp>LY[1])),1)
 ejes=lambda ps:np.minimum.reduce([(lambda u,a:np.linalg.norm(P1-a-np.clip(((P1-a)@u)/(u@u),0,1)[:,None]*u,axis=1))(b_-a,a) for a,b_ in zip(ps[:-1],ps[1:])])
 rb=np.minimum(*[ejes([pt('upperarm01.'+s_),jo['lowerarm01.'+s_],jo['wrist.'+s_]]) for s_ in 'LR']);rl=np.minimum(*[ejes([pt('upperleg01.'+s_),pt('lowerleg01.'+s_),pt('foot.'+s_)]) for s_ in 'LR'])
-cb=son(.15,.55,brz);cl=son(0,.5,-nx*np.sign(P1[:,0]))*(~eqv)*(P1[:,1]<ypx(455))*(1-cb)*(~za);rad=np.where(cb>0,rb,rl)*K;abre=np.maximum(cb,cl)
+cb=son(.15,.55,brz);cl=son(0,.5,-nx*np.sign(P1[:,0]))*(~eqv)*(P1[:,1]<ypx(455))*(1-cb)*(~za);rad=np.where(cb>0,rb,rl)*K;abre=np.maximum(cb,cl)*(1-(eqv&(P1[:,1]>ypx(262))) if FI.get('hombro_lado') else 1)
 def uv_de(V,k):
     q=(fr,es)[k](P1[V]);sg=1 if k==0 else -1;n2=np.stack([N1[V,0]*sg,-N1[V,1]],1);a=1-np.abs(N1[V,2]);sf=np.linalg.norm(n2,axis=1);fi=np.arcsin(np.clip(sf,0,1))/(np.pi/2);c=abre[V];m=(1-c)*a**2*5.5+c*rad[V]*(sf-.93*fi)/np.maximum(sf,1e-6);return q-n2*m[:,None]
 def reparte(T,mp,L):
@@ -128,13 +175,24 @@ def reparte(T,mp,L):
     return O
 mp,L={},[];H1=reparte(T1,mp,L);H2=reparte(T2,mp,L);L=np.array(L);v,k=L.T;uv=np.where((k==0)[:,None],uv_de(v,0),uv_de(v,1));u2=la(P1[v]);u2=u2-np.stack([-N1[v,2],-N1[v,1]],1)*((1-np.abs(N1[v,0]))**2*4)[:,None]
 if LI:cp=der[v]&(yp[v]>LY[0])&(yp[v]<LY[1]);u2[cp]+=[DX,DY]
+HO=FI.get('hombro_lado');MV_=ms[v].copy()
+for q in HO or[]:  # el lado de afuera del brazo no sale en ninguna vista: se pinta con una pieza igual que sí sale de lado (láminas de la cadera, pantalón, espinillera), contada a lo largo del brazo
+    for s_,x in(('L',1),('R',-1)):
+        a,e_=(pt('upperarm01.'+s_),jo['lowerarm01.'+s_]) if q['eje']=='brazo' else (jo['lowerarm01.'+s_],jo['wrist.'+s_]);u=(e_-a)/np.linalg.norm(e_-a);af=np.array([x*abs(u[1]),abs(u[0]),0.]);p_=P1[v]-a;t=p_@u;p_=p_-t[:,None]*u;z_=p_[:,2]-q.get('zc',0);o_=p_@af
+        m_=son(q['m'][0],q['m'][1],o_/np.hypot(o_,z_))*(P1[v][:,0]*x>.12)*(brz[v]>.2)*son(q['o'],q['o']+.015,o_)*(t>=q['t'][0]-.02 if q.get('abre') else t>=q['t'][0])*(t<q['t'][-1]);k=m_>0;u2[k]=np.stack([q['cx']-np.clip(z_/q['z'],-1.05,1.05)*q['ancho'],np.interp(t,q['t'],q['y'])],1)[k];MV_[k]=m_[k]
 # los brazos vuelven a la postura del cuerpo
-Pf,Nf=gira(P1,brz,-te,N1);TA=np.array([1248,832.]);partes=[dict(n='traje',P=Pf[v],N=Nf[v],U=uv/TA,V=u2/TA,M=ms[v],W=W1[v],T1=H1,T2=H2)]
+Pf,Nf=gira(P1,brz,-te,N1);TA=np.array([1248,832.]);partes=[dict(n='traje',P=Pf[v],N=Nf[v],U=uv/TA,V=u2/TA,M=MV_,W=W1[v],T1=H1,T2=H2)]
 # 6. la piel que asoma: donde la lámina es fucsia, con un poco de margen por debajo de la tela
 BT=T;a0,_=B['q']['cuerpo'];cu_=[m for m in B['d']['sal'] if m['n']=='cuerpo'][0];U=g_(cu_['U'],'f4').reshape(-1,2);r_=cu_['rep'];U=U*[r_[0],r_[1]]+[r_[2],r_[3]];U[:,1]=1-U[:,1] if r_[4] else U[:,1];UU=np.zeros((len(P),2));UU[a0:]=U
-at=lambda m,q:m[np.clip(q[:,1].round().astype(int),0,831),np.clip(q[:,0].round().astype(int),0,1247)];ke=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15));fd=cv2.dilate(fuc.astype('u1'),ke)>0;sel=np.where(N[:,2]>=0,at(fd,fr(P)),at(fd,es(P)))|((P[:,1]>ypx(172))&(np.abs(P[:,0])<.10))
+at=lambda m,q:m[np.clip(q[:,1].round().astype(int),0,831),np.clip(q[:,0].round().astype(int),0,1247)];ke=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15));fd=cv2.dilate(fuc.astype('u1'),ke)>0;sel=np.where(N[:,2]>=0,at(fd,fr(P)),at(fd,es(P)))|((P[:,1]>ypx(172))&(np.abs(P[:,0])<.10)&(not FI.get('capucha')))
+if FI.get('capucha'):sel[bra<.3]=0
 for s_,x in(('L',1),('R',-1)):a,u,fin=corte[s_];k=(P[:,0]*x>.2)&(bra>.5);sel[k]=((P[k]-a)@u)>fin-.03
 sel[P[:,1]<ypx(500)]=0;t=BT[(BT>=a0).all(1)&sel[BT].all(1)];us=np.unique(t);re_=np.full(len(P),-1);re_[us]=np.arange(len(us));t=re_[t].astype('i4');tl=red(P0[us],N0_[us],t,900);partes.append(dict(n='manos',P=P0[us],N=N0_[us],U=UU[us],V=UU[us],M=np.zeros(len(us)),W=Wg[us],T1=t,T2=tl))
+# de la cara solo va lo que se ve por el hueco de los ojos
+def uvc(C):
+    m=[q for q in C['d']['sal'] if q['n']=='head'][0];h0,h1=C['q']['head'];U=g_(m['U'],'f4').reshape(-1,2);r_=m['rep'];U=U*[r_[0],r_[1]]+[r_[2],r_[3]];U[:,1]=1-U[:,1] if r_[4] else U[:,1];o=np.zeros((len(C['P']),2));o[h0:h1]=U;return o
+if FI.get('ojos'):
+    h0,h1=B['q']['head'];x0,y0_,x1,y1_=FI['ojos'];qf=fr(P);se=(qf[:,0]>x0-5)&(qf[:,0]<x1+5)&(qf[:,1]>y0_-7)&(qf[:,1]<y1_+7)&(P[:,2]>.045);tc=T[((T>=h0)&(T<h1)).all(1)&se[T].all(1)];uc=np.unique(tc);re_=np.full(len(P),-1);re_[uc]=np.arange(len(uc));tc=re_[tc].astype('i4');Uh=uvc(B);partes.append(dict(n='cara',P=P0[uc],N=N0_[uc],U=Uh[uc],V=Uh[uc],M=np.zeros(len(uc)),W=Wg[uc],T1=tc,T2=tc))
 guarda_malla(OUT+NO+'.js',NO,partes,dict(suelo=round(float(Pf[:,1].min()),4)))
 # la misma ropa para el otro cuerpo: los dos tienen los mismos puntos, así que cada punto de la tela se muda con el pedazo de cuerpo que tapa
 if FI.get('tambien'):
@@ -144,8 +202,12 @@ if FI.get('tambien'):
     if cab:c=PO[P0[:,1]>ypx(98)].mean(0);k_=son(ypx(101),ypx(97),Pf[:,1]);dv=Pm-c;dv[:,1]=0;dv/=np.linalg.norm(dv,axis=1,keepdims=True)+1e-9;Pm=Pm+dv*(k_*FI.get('venda_pelo',.020))[:,None]  # la venda va por fuera del pelo
     NM=nor(Pm,np.concatenate([T1]));bad=np.linalg.norm(NM,axis=1)<.5;NM[bad]=Nf[bad]
     pa=[dict(partes[0],P=Pm[v],N=NM[v]),dict(partes[1],P=PO[us],N=NO_[us])];cuo=[m for m in O['d']['sal'] if m['n']=='cuerpo'][0];Uo=g_(cuo['U'],'f4').reshape(-1,2);r_=cuo['rep'];Uo=Uo*[r_[0],r_[1]]+[r_[2],r_[3]];Uo[:,1]=1-Uo[:,1] if r_[4] else Uo[:,1];U3=np.zeros((len(P),2));U3[a0:]=Uo;pa[1]['U']=pa[1]['V']=U3[us]
+    if FI.get('ojos'):Uh=uvc(O);pa.append(dict(partes[2],P=PO[uc],N=NO_[uc],U=Uh[uc],V=Uh[uc]))
     guarda_malla(OUT+n2+'.js',n2,pa,dict(suelo=round(float(Pm[:,1].min()),4)))
-hh=cv2.erode(hay.astype('u1'),np.ones((5,5),'u1'))>0;x=agranda(im,hh)
+hh=cv2.erode(hay.astype('u1'),np.ones((5,5),'u1'))>0;
+if FI.get('limpia_orilla'):  # quita el reflejo verde y fucsia que la foto deja en las orillas de la ropa
+    lu=im.astype('f4').mean(2);de=cv2.distanceTransform(hh.astype('u1'),cv2.DIST_L2,5);ti_=np.array([cv2.GaussianBlur(np.where(de>6,im[...,c]/np.maximum(lu,1),0).astype('f4'),(0,0),9)/np.maximum(cv2.GaussianBlur((de>6).astype('f4'),(0,0),9),1e-3) for c in range(3)]).transpose(1,2,0);ti_=np.where(cv2.GaussianBlur((de>6).astype('f4'),(0,0),9)[...,None]>.004,ti_,1.);k=son(9,4,de)[...,None] if 0 else (1-son(4,9,de))[...,None];im=(im*(1-k)+lu[...,None]*ti_*k).clip(0,255).astype('u1')
+x=agranda(im,hh)
 if LI:
     _,lb=cv2.distanceTransformWithLabels(1-hh.astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);yy,xx=np.where(hh);tt=np.zeros((lb.max()+1,2),int);tt[lb[yy,xx]]=np.stack([yy,xx],1);q=im[tt[lb][...,0],tt[lb][...,1]][:,:,::-1].copy()  # lo verde se tapa con el color de la orilla antes de copiar tela
     for a,b_,c,d,sx,sy in LI:
@@ -153,7 +215,7 @@ if LI:
     q=q[:,:,::-1];h3=hh.copy()
     for a,b_,c,d,_,_ in LI:h3[b_:d,a:c]|=hay[b_:d,a:c]
     y=agranda(q,h3);x=np.array(x);e3=3;x[(LY[0]+DY-6)*e3:(LY[1]+DY+6)*e3,(1050+DX)*e3:(1206+DX)*e3]=np.array(y)[(LY[0]-6)*e3:(LY[1]+6)*e3,1050*e3:1206*e3]
-x=cv2.resize(x.astype('f4'),(1792,1195),interpolation=cv2.INTER_AREA).clip(0,255).astype('u1');Image.fromarray(x).save(OUT+NO+'.webp',quality=80,method=6)
+an=FI.get('tinta',1792);x=cv2.resize(x.astype('f4'),(an,round(an*832/1248)),interpolation=cv2.INTER_AREA);x=x+FI.get('nitidez',0)*(x-cv2.GaussianBlur(x,(0,0),1.6));x=x.clip(0,255).astype('u1');Image.fromarray(x).save(OUT+NO+'.webp',quality=FI.get('calidad',80),method=6)
 print([(f,os.path.getsize(OUT+f)//1024) for f in(NO+'.js',NO+'.webp')])
 if VER:
     from ve import ve

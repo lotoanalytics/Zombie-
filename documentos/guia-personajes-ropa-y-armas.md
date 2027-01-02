@@ -17,6 +17,8 @@ El juego está en https://claude.ai/artifact/Efy8hRbMeSTyDFhJopC2XC
 | 201. Saqueador armado (hombre y mujer) | Venda, pañuelo rojo, chaleco rojo, hombrera, bolsos, rodillera y botas | Hecho (28 dic 2026) |
 | 202. Guardia de la ciudad (hombre y mujer) | Casco, gafas, pasamontañas, camisa gris azul, chaleco con cargadores y radio, hombreras, banda ocre, bolsos, rodilleras y botas | Hecho (28 dic 2026) |
 
+| 300. Guerrero de las sombras (hombre y mujer, para el jugador) | Capucha con visera y máscara, túnica cruzada, hombreras y placas de cadera en láminas, faja, falda, bombacho, rodilleras, espinilleras y botas de dedo partido | Hecho (1 ene 2027) |
+
 De la 200 en adelante es ropa de gente común. Con `"tambien":"m_NN"` en la ficha, la misma plantilla sale para el otro cuerpo. Con `"casco":142` (la fila donde termina el casco) la cabeza sale tapada entera, y en `VESTUARIO` se pone `casco:1` para que no se asome piel ni pelo.
 
 La ropa nueva siempre se suma. No se borra la anterior.
@@ -180,3 +182,13 @@ En `claude/herramientas-ropa-y-armas.md` está el código para repetir todo esto
 - **Mallas:** puntos sin repetir de 32 bytes. Pintura, vidrio, agua y roca van en un programa aparte (`ESP`) para no encarecer el resto.
 - **Nitidez automática:** baja si el teléfono no llega y vuelve a subir si le sobra (`S.nit`).
 - **Prueba nueva:** `fuente/pruebas/parpadeo_vista.py` busca lo que parpadea en cada lugar.
+
+## El traje 300 y lo que quedó nuevo en `ropa.py` (1 de enero de 2027)
+
+La meta del dueño: que la ropa se vea en el personaje igual que en la lámina. De este resultado depende cambiar a los demás personajes. Claves nuevas de la ficha:
+
+- `capucha` y `ojos`: cabeza en óvalos sacados de las tres siluetas, con el hueco de los ojos donde la lámina es fucsia. En `TRAJES` se pone `capucha:1`; debajo solo va la parte `cara`.
+- `piernas`: cada pierna con el ancho exacto de la lámina, fila por fila.
+- `lames`: láminas de la hombrera medidas en el eje del brazo. `cuelga`: placas de la cadera. `falda`: falda hueca. `anillo`: correas y fajas.
+- `hombro_lado`: la lámina no trae el lado de afuera del brazo; se pinta con una pieza igual que sí sale de lado.
+- `limpia_orilla`: quita el reflejo verde y fucsia de las orillas.
