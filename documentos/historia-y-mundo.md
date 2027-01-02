@@ -81,3 +81,8 @@ Se revisa con `fuente/pruebas/guardias.py`: tres minutos en cada ciudad, midiend
 - Rojo = Saqueadores, azul = Sobrevivientes, amarillo = zona de peligro. Tocar un lugar lo señala en la lista o enseña a qué distancia queda. La flecha azul es el jugador. El campamento no va en el mapa.
 - Las posiciones están en `SITIO`. Las láminas `mapa_sd.webp` y `mapa_rd.webp` se hacen con `fuente/arte/mapa/` en orden: fotos de arriba, piezas, Santo Domingo, láminas. El Barrio y su carretera son la foto real del juego: si cambian, hay que repetirla.
 - Se revisa con `fuente/pruebas/mapa.py`.
+
+## La gente del campamento (2 ene 2027)
+- Nadie anda regado. Cada persona tiene su puesto al lado de su construcción, con su herramienta y su trabajo (`fuente/juego/4j-faenas.js`). Uno se acerca, la persona para, se voltea y sale el botón de hablar.
+- Si se mueve la construcción, su gente se va con ella. Los vecinos también tienen nombre y oficio (porteros, aguatera, leñador, inventario, jardinera, guardia y ayudante de cocina).
+- `puestos.py` lo revisa en bases armadas al azar; `casas_visibles.py` entra a las casas mirando la pantalla.

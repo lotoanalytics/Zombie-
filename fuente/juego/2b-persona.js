@@ -117,10 +117,11 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
   if(!rue&&incl)RT=mm4(M4.trs(F16(),0,0,0,0,0,incl),RT);
   if(fall)RT=mm4(M4.trs(F16(),0,.14*fall,0,0,-fall*1.5*(c.cae||1),0),mm4(M4.trs(F16(),0,alto,0),M4.trs(F16(),0,0,0)));
   const vivo=1-ac,lean=(lerp(-.015+.05*mv+.66*rb*mv+.10*esp,.15+ag*.04+.05*rb*mv,firme)*(sg<0?.35:1)+empu*.20+ag*lerp(lerp(.52,.30,mv),.13,q)+enc*.9+aire*.10+(c.golpe>0?.18:0)+toma*.62)*vivo-ac*.34+(mt?mt.incl:0);
+  /* lo que hace en su puesto del campamento */const tf=!c.arma&&!c.sent&&c.pu&&c.pu.fa&&(c.tk??1)>.01?(c.tk??1)*quieto*vivo:0,fa=tf?faena(c,t,h[6],h[13]):null,leF=fa?fa.lean*tf:0;
   const zl=c.zombi&&!c.saq&&c.muerto==null;const giroC=(-.15*co*lerp(.7,1.25,rb)*mv*(1-q*.6)-firme*(largo?.20:.0)*vivo)*vivo,giroP=(lerp(.17,.27,rb)*co*mv*(1-q*.7)-Math.max(q,kr*.7)*(largo?.30:.05))*vivo+tor;
-  K[0]=giraEn(h[0],giroC*.8+cad+.15*s*rep,lean*.22,Math.sin(w)*.045*mv*(1-rb*.4)*vivo+.15*s*rep);K[0][12]+=quieto*(.004*Math.sin(t*.6));
-  const y1=-giroC*.8+giroP-cad;const cb=(c.cab||0)*vivo*(1-q);K[1]=mm4(K[0],giraEn(h[1],y1*.45+cb*.10-.12*s*rep,lean*.42+(zl?.16:0),-Math.sin(w)*.03*mv*vivo-.13*s*rep+(zl?.07*Math.sin(t*1.3+(c.off||0)):0)));K[2]=mm4(K[1],giraEn(h[2],y1*.55+cb*.14-.10*s*rep,lean*.36+idle*.006*quieto,-Math.sin(w)*.02*mv*vivo-.10*s*rep));
-  const ladeo=q*(largo?.16:.03)*vivo+(zl?.28*Math.sin((c.off||0)*7):0);K[3]=mm4(K[2],giraEn(h[3],-giroP*.45+cb*.34,-lean*.40-pit*.3+q*.06*vivo+kr*.16-ac*.42,ladeo*.4));K[4]=mm4(K[3],giraEn(h[4],-giroP*.55+cb*.42+idle*.015*quieto,-lean*.5-pit*.4+q*(largo?.10:.02)*vivo+kr*.20-ac*.42,ladeo*.6));
+  K[0]=giraEn(h[0],giroC*.8+cad+.15*s*rep,lean*.22+leF*.5,Math.sin(w)*.045*mv*(1-rb*.4)*vivo+.15*s*rep);K[0][12]+=quieto*(.004*Math.sin(t*.6));
+  const y1=-giroC*.8+giroP-cad;const cb=(c.cab||0)*vivo*(1-q);K[1]=mm4(K[0],giraEn(h[1],y1*.45+cb*.10-.12*s*rep+(fa&&fa.giro||0)*tf*.5,lean*.42+leF*.3+(zl?.16:0),-Math.sin(w)*.03*mv*vivo-.13*s*rep+(zl?.07*Math.sin(t*1.3+(c.off||0)):0)));K[2]=mm4(K[1],giraEn(h[2],y1*.55+cb*.14-.10*s*rep,lean*.36+leF*.2+idle*.006*quieto,-Math.sin(w)*.02*mv*vivo-.10*s*rep));
+  const ladeo=q*(largo?.16:.03)*vivo+(zl?.28*Math.sin((c.off||0)*7):0);K[3]=mm4(K[2],giraEn(h[3],-giroP*.45+cb*.34,-lean*.40-pit*.3+q*.06*vivo+kr*.16-ac*.42,ladeo*.4));K[4]=mm4(K[3],giraEn(h[4],-giroP*.55+cb*.42+idle*.015*quieto,-lean*.5-pit*.4+(fa?(fa.mira||0)*tf-leF*.25:0)+q*(largo?.10:.02)*vivo+kr*.20-ac*.42,ladeo*.6));
   const eg=q*(largo?.10:.07)+kr*.05;for(const[i,g]of[[5,1],[12,-1]])K[i]=mm4(K[2],giraEn(h[i],g*-eg,0,g*(idle*.008*quieto+.04*q+ac*.16)));
   // --- arma y manos ---
   const T2=K[2],AT=mm4(RT,T2),iAT=rigInv(AT),mano={},hr=h[13],hl=h[6],E=ar?AGARRE[ar].E:1;let AW=null;
@@ -159,7 +160,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     if(sube>0){const l={p:H(.15,.32*esc,.24+lz),d:v3.n(H(-.6,-.1,.75)),n:v3.n(H(-.75,-.1,-.6)),e:H(1,-.7,-.3)},o=sst(0,.5,sube);m={p:mezV(m.p,l.p,o),d:v3.n(mezV(m.d,l.d,o)),n:v3.n(mezV(m.n,l.n,o)),e:mezV(m.e,l.e,o)}}
     {const o=1-(c.uno||0)*(1-(largo?firme:q)),l=suelta(1);mano.L=o>.99?m:{p:mezV(l.p,m.p,o),d:v3.n(mezV(l.d,m.d,o)),n:v3.n(mezV(l.n,m.n,o)),e:mezV(l.e,m.e,o)}}c.mc=Mc?mm4(T2,Mc):null;
     AW=mm4(T2,W)}
-  else{mano.L=suelta(1);mano.R=suelta(-1);
+  else{mano.L=suelta(1);mano.R=suelta(-1);if(fa){mano.L=mezP(mano.L,fa.L,tf);mano.R=mezP(mano.R,fa.R,tf)}
     if(c.zombi&&!c.saq&&c.muerto==null){const gz=c.golpe>0?Math.sin((1-c.golpe/.4)*PI):0,o=c.off||0;for(const g of[1,-1]){const u=g>0?hl:hr,b=Math.sin(t*1.9+o+g)*.05;mano[g>0?'L':'R']={p:H(u[0]*.72+Math.sin(t*1.1+o*2)*.03,u[1]-(g>0?.02:.13)+b+gz*.10,u[2]+.40+gz*.10),d:v3.n(H(-g*.12,-.18+b*2+gz*.5,1)),n:v3.n(H(-g*.25,-1,-.1)),e:H(g*.9,-.7,-.3)}}}
     else if(mt){for(const g of[1,-1])mano[g>0?'L':'R']={p:mP(iAT,H(g*.075,.255+mt.man,.335+mt.ade)),d:v3.n(mD(iAT,v3.n(H(-g*.42,-.10,1)))),n:v3.n(mD(iAT,v3.n(H(-g*.75,-.65,-.05)))),e:H(g*.75,-1,-.55)}}
     else if(c.sent){for(const g of[1,-1])mano[g>0?'L':'R']={p:H(g*.155,.075+(g>0?0:.01),.285),d:v3.n(H(-g*.18,-.12,1)),n:v3.n(H(-g*.1,-1,-.1)),e:H(g*.8,.1,-1)}}
@@ -181,7 +182,7 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     const u0=v3.s(h[i+1],h[i]),f0=v3.s(h[i+2],h[i+1]),l1=hyp(...u0),l2=hyp(...f0),D0=v3.s(Tm,Hp),d=clamp(hyp(...D0),.12,(l1+l2)*.9985),D=v3.n(D0),kd=mD(iRT,mt?v3.n([g*.62,.30,1]):c.sent?v3.n([g*.12,1,.45]):v3.n([g*.10+Math.sin(p.yf)*.6,ag*quieto*(g<0?-.55:.2),1])),a=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-a*a));if(tum){const yc=hpA[1]+mD(RT,D)[1]*a,py=clamp((yc-.085)/Math.max(hh,.01),.12,.97),kp=mD(iRT,[g*Math.sqrt(1-py*py),-py,0]);for(let n=0;n<3;n++)kd[n]=lerp(kd[n],kp[n],kA)}
     const pr=v3.n(v3.a(kd,D,-v3.d(kd,D))),uT=v3.a(v3.m(D,a),pr,hh),fT=v3.s(v3.m(D,d),uT),ej=v3.n(v3.x(pr,D));
     const Kn=v3.a(Hp,uT),An=v3.a(Kn,fT);K[i]=pone(giro3(uT,ej,u0,[1,0,0]),Hp,h[i]);K[i+1]=pone(giro3(fT,ej,f0,[1,0,0]),Kn,h[i+1]);const RF=mm4(iRT,M4.trs(F16(),0,0,0,p.yf-g*.10,p.pf,0));RF[12]=RF[13]=RF[14]=0;let R2=RF;if(tum){const z=v3.n([g*lerp(.45,.62,rA),-.75,-.42]),x=v3.n(v3.x([0,.42,.9],z)),y=v3.x(z,x),m=mm4(iRT,new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,0,0,0,1]));m[12]=m[13]=m[14]=0;R2=mezcla(RF,m,kA);R2[12]=R2[13]=R2[14]=0}K[i+2]=pone(R2,An,h[i+2])}
-  const o=c.kb||(c.kb=new Float32Array(19*16)),AR=mm4(A,RT);for(let i=0;i<19;i++)M4.mul(TK,AR,K[i]),o.set(TK,i*16);c.wm=AW?mm4(AR,AW):null;c.wc=AW&&c.mc?mm4(AR,c.mc):null;
+  const o=c.kb||(c.kb=new Float32Array(19*16)),AR=mm4(A,RT);for(let i=0;i<19;i++)M4.mul(TK,AR,K[i]),o.set(TK,i*16);c.wm=AW?mm4(AR,AW):null;c.hw=fa&&tf>.35?fa.h.filter(q=>q[0]).map(q=>[q[0],mm4(AR,mm4(T2,arma3(mezV(q[1],[q[1][0],q[1][1]-.12,q[1][2]-.08],1-tf),q[2],q[3],1)))]):null;c.wc=AW&&c.mc?mm4(AR,c.mc):null;
   // las armas largas que no tiene en las manos van cruzadas en la espalda
   c.wb=[];if(c.lleva&&!fall){if(ar!=='pistola'&&c.lleva.includes('pistola')){const m=h[16];c.wb.push({k:'pistola',M:mm4(AR,mm4(K[16],arma3([m[0]-(mu?.088:.098)-(tj?.02:0),m[1]-.095,m[2]+.030],[.03,-1,.03],[0,.03,1],.60)))})}let n=0;for(const k of c.lleva){if(k===ar||!AGARRE[k].cul)continue;const x=n++?-1:1,z=-(mu?.085:.125+(tj?.055:0))-n*.035,fb=v3.n([-.40*x,-.915,-.04]),B=arma3([.045*x,.40+n*.01,z],fb,v3.n([.915*x,-.40,.0]),.74);c.wb.push({k,M:mm4(AR,mm4(K[2],B))})}}}
 const TK=F16();
