@@ -32,6 +32,9 @@
 ## Pruebas (`fuente/pruebas/`)
 - `alturas.py`: camina por los 18 lugares y busca dónde se hunde o se traba.
 - `parpadeo.py`: busca superficies encimadas.
+- `encimadas.py`: cuenta las caras encimadas de TODO el lugar, también entre mallas distintas, de cerca y de lejos. `separa()` en `1-motor.js` las aparta sola al armar cada lugar; los vehículos se limpian con `fuente/vehiculos/encimadas.py`. Antes: 40.309 pares; ahora quedan restos sueltos de centímetros.
+- `camara_malla.py`: tira rayos del personaje al lente contra lo que de verdad se dibuja. La cámara usa el mapa de cubos de 25 cm (`cubos`, `rayoCubo`).
+- Las ventanas de las casas se corren solas para no dar contra una pared o un mueble alto (`planoCasa`). El agua no echa sombra. La orilla de la hombrera se corta en la malla (`FILO` en `ropa.py`).
 - `casas.py`: entra a todas las casas, sube las escaleras, salta por una ventana y revisa que nadie aparezca dentro de un muro.
 - `historia.py`: juega las 158 misiones de verdad. También acepta un tramo: `historia.py 0 80`. Si empieza después de 0 pueden faltar edificios de la base.
 - `planos.py carpeta`: saca los planos con cuadrícula.

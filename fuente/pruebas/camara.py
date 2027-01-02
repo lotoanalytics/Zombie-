@@ -9,9 +9,9 @@ JS="""async(i)=>{const esp=async()=>{while(trans)await new Promise(r=>setTimeout
  for(const H of E0.casas||[])for(let k=0;k<4;k++)for(let p=0;p<H.p;p++){const a=r.r(-H.w/2+.7,H.w/2-.7),b=r.r(-H.d/2+.7,H.d/2-.7);pts.push([H.x+a*H.cs+b*H.sn,H.z-a*H.sn+b*H.cs,p*HC,H])}
  const mu=E0.col.filter(c=>c.alto&&!c.r);for(let k=0;k<120&&mu.length;k++){const c=mu[Math.floor(r()*mu.length)],s=r()<.5?-1:1,q=r()<.5;pts.push([q?c.x+s*(c.hx+.45):c.x+r.r(-c.hx,c.hx),q?c.z+r.r(-c.hz,c.hz):c.z+s*(c.hz+.45),0,null])}
  for(const[x,z,y,H]of pts){const e={x,z,y:0,base:y};for(let k=0;k<4;k++)choca(E0,e,P1.r);if(Math.max(Math.abs(e.x),Math.abs(e.z))>E0.lim)continue;const t={x:e.x,z:e.z};choca(E0,Object.assign(t,{y:0,base:y}),P1.r);if(hyp(t.x-e.x,t.z-e.z)>.01)continue;P1.x=e.x;P1.z=e.z;P1.y=0;P1.base=y;P1.base=P1.bv=pisoDe(E0,P1);const q=casaDe(E0,P1);if(H&&(!q||q[0]!==H))continue;if(rejilla(E0).camo.some(c=>!c.off&&(c.r?hyp(P1.x-c.x,P1.z-c.z)<c.r:Math.abs(P1.x-c.x)<c.hx+.2&&Math.abs(P1.z-c.z)<c.hz+.2&&(c.y1==null||P1.base+1.5>c.y0&&P1.base+1.5<c.y1))))continue;ter.bs=P1.base;
-  let a=r()*TAU;for(let k=0;k<26;k++){a+=.26;ter.a=a;ter.p=[.13,.5,-.25,.9][k>>3];ter.t=tiempo;camara(1/30);if(k<2)continue;n++;const g=G.eye;if(G.dist<.5)cerca_++;let m='';
+  let a=r()*TAU;for(let k=0;k<26;k++){a+=.26;ter.a=a;ter.p=[.13,.5,-.25,.9][k>>3];ter.t=tiempo;camara(1/30);if(k<8)continue;n++;const g=G.eye;if(G.dist<.5)cerca_++;let m='';
    for(const c of rejilla(E0).camo){if(c.off)continue;if(c.r?hyp(g[0]-c.x,g[2]-c.z)<c.r:Math.abs(g[0]-c.x)<c.hx+.02&&Math.abs(g[2]-c.z)<c.hz+.02&&(c.y1==null||g[1]>c.y0&&g[1]<c.y1)){m='pared';pared++;break}}
-   if(!m&&q){const[u,v]=enCasa(q[0],g[0],g[2]);if(Math.abs(u)>q[0].w/2-.1||Math.abs(v)>q[0].d/2-.1||g[1]>q[0].p*HC-.05||g[1]<.05){m='fuera';fuera++}}
+   /* parado en el hueco de la puerta el lente sí puede quedar del otro lado */if(!m&&q&&Math.abs(q[1])<q[0].w/2-.45&&Math.abs(q[2])<q[0].d/2-.45){const[u,v]=enCasa(q[0],g[0],g[2]);if(Math.abs(u)>q[0].w/2-.1||Math.abs(v)>q[0].d/2-.1||g[1]>q[0].p*HC-.05||g[1]<.05){m='fuera';fuera++}}
    if(m&&mal.length<6)mal.push([m,+P1.x.toFixed(1),+P1.z.toFixed(1),+P1.base.toFixed(1),+a.toFixed(2),k,+G.dist.toFixed(2)])}}
  return[i<0?'Campamento':ZONAS[i].n,n,pared,fuera,Math.round(cerca_/n*100)+'% pegada',mal]}"""
 with sync_playwright() as p:

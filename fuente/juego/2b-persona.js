@@ -61,7 +61,7 @@ function pePasa(scn,sh){const l=scn.chars.filter(c=>c.per&&c.kb&&vis(c.x,1+(c.ba
   /* quien queda entre la cámara y el personaje se ve transparente, con su mismo cuerpo */
   if(tr.length)G.tapan=tr}
 function peTapan(scn){const l=G.tapan;if(!l)return;G.tapan=null;const u=PE.A.u;gl.useProgram(PE.A.p);commonU(u,scn);for(const c of l){gl.uniform1f(u.uZo,c.per.zo||0);gl.uniform1f(u.uMu,c.per.s==='m'?1:0);const n=c._n||0;gl.colorMask(false,false,false,false);peDibuja(c,1.5,n,PE.A);gl.colorMask(true,true,true,true);gl.uniform1f(u.uAl,1-.66*(c._ta??1));gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);peDibuja(c,0,n>1?n:0,PE.A);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.uniform1f(u.uAl,1)}
-  const w=PE1.u;let ya=0;for(const c of l)if(c.acc&&(c._d||0)<20){if(!ya){ya=1;gl.useProgram(PE1.p);commonU(w,scn);gl.uniform1i(w.uSk,0);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthFunc(gl.LEQUAL)}gl.uniform1f(w.uAl,1-.66*(c._ta??1));ponAcc(c,w,0)}if(ya){gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);gl.uniform1f(w.uAl,1)}}
+  const w=PE1.u;let ya=0;for(const c of l)if((c._d||0)<20){if(!ya){ya=1;gl.useProgram(PE1.p);commonU(w,scn);gl.uniform1i(w.uSk,0);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.depthFunc(gl.LEQUAL)}gl.uniform1f(w.uAl,1-.66*(c._ta??1));gl.uniform4fv(w.uTint,NT);armasDe(c,w);if(c.acc)ponAcc(c,w,0)}if(ya){gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);gl.uniform1f(w.uAl,1)}}
 
 /* --- postura --- */
 const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],a:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],m:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=hyp(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
@@ -80,6 +80,7 @@ const SALTO={1:{y:[[0,.06],[.22,.29],[.40,.12],[.55,-.01],[1,-.02]],z:[[0,-.16],
 const curva=(K,u)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],h=c[0]-b[0],t=clamp((u-b[0])/h,0,1),m0=(c[1]-a[1])/((c[0]-a[0])||1)*h,m1=(d[1]-b[1])/((d[0]-b[0])||1)*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*b[1]+(t3-2*t2+t)*m0+(3*t2-2*t3)*c[1]+(t3-t2)*m1};
 const rigInv=m=>{const o=new Float32Array(16);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*4+j]=m[j*4+i];o[15]=1;for(let i=0;i<3;i++)o[12+i]=-(o[i]*m[12]+o[4+i]*m[13]+o[8+i]*m[14]);return o};
 const mezV=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
+const enLoma=(x,z)=>{const M=E0.mundo;return!!M&&(Math.abs(x)>M.pl||Math.abs(z)>M.pl)&&M.piso(x,z)>-1.2};
 function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='m',tj=c.per.tj,anc=tj?tj.ancho:0,lej=tj?tj.lejos:0,suelo=tj?c.per.extra.m.suelo:J.suelo,alto=-suelo,H=(x,y,z)=>[x,y,z];
   const vh=(c.vel||0)/S,G1=paso(vh),rb=G1.r,mv=sst(.05,.5,vh)*(1-.85*(c.aire||0)),w=(c.fase||0)%TAU,co=Math.cos(w),s=Math.sin(w),idle=Math.sin(t*1.7);
   const ag=c.ag||0,ac=c.ac||0,aire=c.aire||0; // agachado, acostado, en el aire (de 0 a 1)
@@ -105,11 +106,12 @@ function posePer(c,t){const J=c.per.d,h=J.h,K=[],S=1.2*(c.esc||1),mu=c.per.s==='
     pies.push({g,T,pf,yf})}
   /* sentado en el filo: rodillas dobladas y los pies colgando */if(c.sent)for(const p of pies){p.T=[p.g*.13,-.31+.018*Math.sin(t*1.5+p.g),.47+.02*Math.sin(t*1.1+p.g*2)];p.pf=.30+.08*Math.sin(t*1.5+p.g);p.yf=p.g*.10}
   /* a caballo: las botas en los estribos, con el talón un poco abajo */if(mt)for(const p of pies){p.T=[p.g*.318,-.585,.085];p.pf=-.10;p.yf=p.g*.26}
+  /* en la playa y en las lomas cada pie busca su altura de piso y se inclina con él */let hun=0;if(!c.sent&&!mt&&c.muerto==null&&aire<.5&&ac<.5&&(c===P1||(c._d||0)<22)&&enLoma(c.x,c.z)){const W=E0.mundo,b=W.piso(c.x,c.z);if(Math.abs(b-(c.base||0))<.4){const cr=Math.cos(c.ry),sr=Math.sin(c.ry),k1=1-aire*2;for(const p of pies){const wx=c.x+(p.T[0]*cr+p.T[2]*sr)*S,wz=c.z+(p.T[2]*cr-p.T[0]*sr)*S,y=clamp((W.piso(wx,wz)-b)/S,-.20,.20)*k1,a=c.ry+p.yf,e=.16,sl=(W.piso(wx+Math.sin(a)*e,wz+Math.cos(a)*e)-W.piso(wx-Math.sin(a)*e,wz-Math.cos(a)*e))/(2*e);p.T=[p.T[0],p.T[1]+y,p.T[2]];p.pf-=clamp(Math.atan(sl),-.5,.5)*k1*(p.T[1]-y>.06?.3:1);hun=Math.min(hun,y)}}}
   // --- cadera ---
   const bob=lerp(-.018-.016*Math.cos(2*w),-.066-.030*Math.cos(2*w-G1.d*TAU),rb)*mv,baja=lerp(bob-.012*mv,-.006+idle*.003-.085*firme*(1-ag)*(1-aire),quieto)-toma*.30-ag*lerp(.285,lerp(.50,.43,q),quieto)-Math.sin(PI*clamp(ac,0,1))*.26-enc*.34-aire*.02-(c.amort||0)*.22;
   const acR=ac*(PI/2-.06);let RT;
   if(rue)RT=mm4(M4.trs(F16(),0,alto*lerp(1,.5,enc),0,0,rue),M4.trs(F16(),0,0,0));
-  else RT=mm4(M4.trs(F16(),Math.sin(w+.3)*.018*mv*(1-rb),lerp(alto+baja,.17,ac),-.25*ac+(.03*rb+.02*esp)*mv*cl*sg+empu*.16,0,acR+empu*.16,0),M4.trs(F16(),0,-.10*ac,0));
+  else RT=mm4(M4.trs(F16(),Math.sin(w+.3)*.018*mv*(1-rb),lerp(alto+baja+hun,.17,ac),-.25*ac+(.03*rb+.02*esp)*mv*cl*sg+empu*.16,0,acR+empu*.16,0),M4.trs(F16(),0,-.10*ac,0));
   if(c.sent)RT=mm4(M4.trs(F16(),0,.115,-.02,0,-.07+.012*idle,0),M4.trs(F16(),0,0,0));
   if(mt)RT=mm4(M4.trs(F16(),0,.050+mt.sube,-.135,0,mt.cad,0),M4.trs(F16(),0,0,0));
   if(!rue&&incl)RT=mm4(M4.trs(F16(),0,0,0,0,0,incl),RT);

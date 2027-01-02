@@ -141,6 +141,37 @@ def nor(P,T):
 e=np.concatenate([TT[:,[0,1]],TT[:,[1,2]],TT[:,[2,0]]]);A=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(G),)*2).tocsr();A=diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
 for i in range(6):G=G+.5*(A@G-G);G=G-.53*(A@G-G)
 NN=nor(G,TT);T1=red(G,NN,TT,FI.get('cerca',16000));T2=red(G,NN,T1,FI.get('lejos',4200));us=np.unique(np.r_[T1.ravel(),T2.ravel()]);re_=np.full(len(G),-1);re_[us]=np.arange(len(us));P1,N1,eqv=G[us],NN[us],eqv[us];T1,T2=re_[T1],re_[T2];usG=us
+HO=FI.get('hombro_lado')
+def eje_br(q,s_,x):a,e_=(pt('upperarm01.'+s_),jo['lowerarm01.'+s_]) if q['eje']=='brazo' else (jo['lowerarm01.'+s_],jo['wrist.'+s_]);u=(e_-a)/np.linalg.norm(e_-a);return a,u,np.array([x*abs(u[1]),abs(u[0]),0.])
+FILO=[]  # donde termina una pieza pintada la malla se corta derechito: si no, el cambio cae a mitad de los triángulos y la orilla sale comida
+for q in HO or[]:
+    if q['eje']!='brazo' or not q.get('abre'):continue
+    for s_,x in(('L',1),('R',-1)):
+        a,u,af=eje_br(q,s_,x);tc_=q['t'][-1];FILO.append((a,u,tc_,x));nv=[]
+        def parte(T,mem):
+            global P1,N1,eqv
+            d=(P1-a)@u-tc_;ok=(P1[:,0]*x>.14)&(np.linalg.norm(P1-a-np.outer((P1-a)@u,u),axis=1)<.16);d=np.where(np.abs(d)<1.2e-3,0,d);P1[(d==0)&ok]-=np.outer(((P1-a)@u-tc_)[(d==0)&ok],u);R=[];sale=[]
+            def med(i,j):
+                global P1,N1,eqv
+                k_=(min(i,j),max(i,j))
+                if k_ not in mem:
+                    f=d[i]/(d[i]-d[j]);n_=N1[i]*(1-f)+N1[j]*f;mem[k_]=len(P1);P1=np.vstack([P1,P1[i]*(1-f)+P1[j]*f]);N1=np.vstack([N1,n_/np.linalg.norm(n_)]);eqv=np.append(eqv,eqv[i]|eqv[j])
+                return mem[k_]
+            cr=ok[T].all(1)&(d[T].min(1)<0)&(d[T].max(1)>0)
+            for t in T[cr]:
+                e=d[t]
+                if (e==0).any():
+                    k=int(np.where(e==0)[0][0]);a0,b0,c0=t[k],t[(k+1)%3],t[(k+2)%3];m=med(b0,c0);R+=[[a0,b0,m],[a0,m,c0]]
+                else:
+                    k=int(np.where(np.sign(e)==-np.sign(e.sum()-0*e) )[0][0]) if False else int([i for i in range(3) if np.sign(e[i])!=np.sign(e[(i+1)%3]) and np.sign(e[i])!=np.sign(e[(i+2)%3])][0])
+                    a0,b0,c0=t[k],t[(k+1)%3],t[(k+2)%3];m1,m2=med(a0,b0),med(c0,a0);R+=[[a0,m1,m2],[m1,b0,c0],[m1,c0,m2]]
+            return np.vstack([T[~cr],np.array(R,T.dtype).reshape(-1,3)])
+        mem={};T1=parte(T1,mem);T2=parte(T2,mem)
+def arriba_filo(Q):  # 1 = del lado de la pieza
+    o=np.zeros(len(Q),int)
+    for a,u,tc_,x in FILO:
+        t=(Q-a)@u;o|=((Q[:,0]*x>.14)&(t<tc_)&(t>tc_-.12)).astype(int)
+    return o
 # los zapatos
 import zapato
 ZA=[zapato.hace(hay,FI,s_) for s_ in 'LR'];zi0=len(P1);ZP={k:np.concatenate([q[k] for q in ZA]) for k in('lado','frente','atras','m')}
@@ -163,6 +194,8 @@ for q in FI.get('cosas',[]):
         for s_,x in(('L',1),('R',-1)):
             k=eqv&(P1[:,0]*x>.12)&(P1[:,1]<ypx(y0_-2))&(P1[:,1]>ypx(y1_+3))&(brz<.5);W1[k]=0;W1[k,GR.index('muslo.'+s_)]=q.get('muslo',.55);W1[k,GR.index('root')]=1-q.get('muslo',.55)
 if FI.get('capucha'):k=P1[:,1]>ypx(138);W1[k]=0;W1[k,GR.index('cabeza')]=1;k=(P1[:,1]>ypx(154))&(P1[:,1]<=ypx(138))&(P1[:,2]>zl(1122));W1[k]=0;W1[k,GR.index('cabeza')]=1
+for (a,u,tc_,x),s_ in zip(FILO,'LR'):  # la hombrera es dura: va con el brazo entero y no se dobla con el codo
+    t=(P1-a)@u;k=(P1[:,0]*x>.14)&(t<tc_+.05)&(brz>.3);f=1-son(tc_-.01,tc_+.05,t[k]);i,j=GR.index('brazo.'+s_),GR.index('ante.'+s_);m=W1[k,j]*f;W1[k,i]+=m;W1[k,j]-=m
 # 5. pintura
 nx,nz=N1[:,0],N1[:,2];hx=np.hypot(nx,nz)+1e-6;der=P1[:,0]<0;ms=son(.60,.86,np.abs(nx)/hx)*(np.abs(N1[:,1])<.9)*((nx*P1[:,0]>0)|za)*(brz<.35)
 LI=FI.get('limpia_lado');LY=(345,sue+10);DX,DY=-628,55  # la vista de lado solo enseña el izquierdo: el derecho usa una copia limpia, sin lo que cuelga ni los parches
@@ -173,22 +206,22 @@ cb=son(.15,.55,brz);cl=son(0,.5,-nx*np.sign(P1[:,0]))*(~eqv)*(P1[:,1]<ypx(455))*
 def uv_de(V,k):
     q=(fr,es)[k](P1[V]);sg=1 if k==0 else -1;n2=np.stack([N1[V,0]*sg,-N1[V,1]],1);a=1-np.abs(N1[V,2]);sf=np.linalg.norm(n2,axis=1);fi=np.arcsin(np.clip(sf,0,1))/(np.pi/2);c=abre[V];m=(1-c)*a**2*5.5+c*rad[V]*(sf-.93*fi)/np.maximum(sf,1e-6);return q-n2*m[:,None]
 def reparte(T,mp,L):
-    k=np.where(esz[T[:,0]],N1[T][:,:,2].mean(1)<-.30,N1[T][:,:,2].sum(1)<0).astype(int);k[pkk[T].all(1)&(k==0)]=2;O=np.zeros_like(T)
+    k=np.where(esz[T[:,0]],N1[T][:,:,2].mean(1)<-.30,N1[T][:,:,2].sum(1)<0).astype(int);k[pkk[T].all(1)&(k==0)]=2;k=k+10*arriba_filo(P1[T].mean(1));O=np.zeros_like(T)
     for c in range(3):
         for i,(v,q) in enumerate(zip(T[:,c],k)):
             key=(int(v),int(q))
             if key not in mp:mp[key]=len(L);L.append(key)
             O[i,c]=mp[key]
     return O
-mp,L={},[];H1=reparte(T1,mp,L);H2=reparte(T2,mp,L);L=np.array(L);v,k=L.T;uv=np.where((k==0)[:,None],uv_de(v,0),uv_de(v,1));u2=la(P1[v]);u2=u2-np.stack([-N1[v,2],-N1[v,1]],1)*((1-np.abs(N1[v,0]))**2*4)[:,None]
+mp,L={},[];H1=reparte(T1,mp,L);H2=reparte(T2,mp,L);L=np.array(L);v,k=L.T;rg=k//10;k=k%10;uv=np.where((k==0)[:,None],uv_de(v,0),uv_de(v,1));u2=la(P1[v]);u2=u2-np.stack([-N1[v,2],-N1[v,1]],1)*((1-np.abs(N1[v,0]))**2*4)[:,None]
 if LI:cp=der[v]&(yp[v]>LY[0])&(yp[v]<LY[1]);u2[cp]+=[DX,DY]
-HO=FI.get('hombro_lado');MV_=ms[v].copy();zz=esz[v];iz=v[zz]-zi0;uv[zz]=np.where((k[zz]==0)[:,None],ZP['frente'][iz],ZP['atras'][iz]);u2[zz]=ZP['lado'][iz];
+MV_=ms[v].copy();zz=esz[v];iz=v[zz]-zi0;uv[zz]=np.where((k[zz]==0)[:,None],ZP['frente'][iz],ZP['atras'][iz]);u2[zz]=ZP['lado'][iz];
 if pkk.any():
     PS=np.concatenate([q['par']['s'] for q in ZA]);PB=np.concatenate([q['par']['b'] for q in ZA]);lad=np.concatenate([np.full(len(q['P']),i) for i,q in enumerate(ZA)]);kp=np.where(zz&(k==2))[0];ip=v[kp]-zi0;PO_=np.array(PX[0],float)[lad[ip]];uv[kp]=PO_+np.stack([np.clip(PB[ip]*.5+.5,.01,.99)*PX[1],np.clip(PS[ip],.005,.995)*PX[2]],1)
 MV_[zz]=ZP['m'][iz]
 for q in HO or[]:  # el lado de afuera del brazo no sale en ninguna vista: se pinta con una pieza igual que sí sale de lado (láminas de la cadera, pantalón, espinillera), contada a lo largo del brazo
     for s_,x in(('L',1),('R',-1)):
-        a,e_=(pt('upperarm01.'+s_),jo['lowerarm01.'+s_]) if q['eje']=='brazo' else (jo['lowerarm01.'+s_],jo['wrist.'+s_]);u=(e_-a)/np.linalg.norm(e_-a);af=np.array([x*abs(u[1]),abs(u[0]),0.]);p_=P1[v]-a;t=p_@u;p_=p_-t[:,None]*u;z_=p_[:,2]-q.get('zc',0);o_=p_@af
+        a,e_=(pt('upperarm01.'+s_),jo['lowerarm01.'+s_]) if q['eje']=='brazo' else (jo['lowerarm01.'+s_],jo['wrist.'+s_]);u=(e_-a)/np.linalg.norm(e_-a);af=np.array([x*abs(u[1]),abs(u[0]),0.]);p_=P1[v]-a;t=p_@u;t=np.where((np.abs(t-q['t'][-1])<2e-3)&bool(q.get('abre')),q['t'][-1]-np.where(rg>0,1e-5,-1e-5),t);t=np.where((np.abs(t-q['t'][0])<2e-3)&(not q.get('abre')),q['t'][0]-np.where(rg>0,1e-5,-1e-5),t);p_=p_-t[:,None]*u;z_=p_[:,2]-q.get('zc',0);o_=p_@af
         m_=son(q['m'][0],q['m'][1],o_/np.hypot(o_,z_))*(P1[v][:,0]*x>.12)*(brz[v]>.2)*son(q['o'],q['o']+.015,o_)*(t>=q['t'][0]-.02 if q.get('abre') else t>=q['t'][0])*(t<q['t'][-1]);k=m_>0;u2[k]=np.stack([q['cx']-np.clip(z_/q['z'],-1.05,1.05)*q['ancho'],np.interp(t,q['t'],q['y'])],1)[k];MV_[k]=m_[k]
 # los brazos vuelven a la postura del cuerpo
 Pf,Nf=gira(P1,brz,-te,N1);TA=np.array([1248,832.]);partes=[dict(n='traje',P=Pf[v],N=Nf[v],U=uv/TA,V=u2/TA,M=MV_,W=W1[v],T1=H1,T2=H2)]

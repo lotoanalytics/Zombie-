@@ -45,7 +45,7 @@ void main(){float L=floor(vA.z+.5),e=vA.w;vec4 a=texture(uA,vec3(vA.xy,L));
 #ifdef ALFA
  r*=1.12;
 #endif
- if(e>.5&&e<1.5)r=vB.rgb*1.7;
+ if(e>.2&&e<.45)r+=c*vec3(1.25,.90,.52)*uNight*(e>.35?1.25:1.); if(e>.5&&e<1.5)r=vB.rgb*1.7;
  else if(e>1.5&&e<2.5)r=la>.5?r+c*vec3(2.6,1.7,.8)*uNight*(1.-a.a):mix(r*vec3(.5,.6,.68),vB.rgb*2.,uNight);
 #ifdef ESP
  else if(e>4.5&&e<5.5){vec3 l=uSunC*.55+uSky;
@@ -65,7 +65,7 @@ void main(){vec2 p=vA.xz,q=(p-uOf)/uWs+.5,u=p*.21,ax=dFdx(p),ay=dFdy(p);vec4 d=t
  float ca=fk>.5?10.:fh>.5?19.:8.,es=fk>.5?.12:fh>.5?.27:.21;vec4 x=textureGrad(uA,vec3(p*es,ca),ax*es,ay*es);vec3 c=x.rgb*x.rgb,dd=d.rgb*d.rgb;
  if(ca>18.)c*=vec3(.43,.41,.38);else if(ca>9.)c*=.80+.3*b2;
  else{c*=mix(vec3(1.06,.98,.78),vec3(.82,.93,.80),smoothstep(.3,.7,big))*(.62+.3*b2);c=mix(vec3(dot(c,vec3(.35,.5,.15))),c,.74)*vec3(1.05,.98,.96);c=mix(c,mix(vec3(dot(dd,vec3(.4,.4,.2))),dd,.82)*(.54+.26*b2),fd);}
- if(uAr>.5){float ar=smoothstep(.95,.30,vA.y)*smoothstep(.30,.62,m.g+(big-.5)*.5);vec3 sa=mix(vec3(.50,.42,.29),vec3(.60,.52,.38),big)*(.92+.16*d.a);sa=mix(sa,sa*vec3(.52,.50,.48),smoothstep(.34,.10,vA.y));c=mix(c,sa,ar);}
+ if(uAr>.5){float ar=smoothstep(.95,.30,vA.y)*smoothstep(.30,.62,m.g+(big-.5)*.5);vec3 sa=mix(vec3(.36,.285,.175),vec3(.43,.35,.225),big)*(.92+.16*d.a);sa=mix(sa,sa*vec3(.52,.50,.48),smoothstep(.34,.10,vA.y));c=mix(c,sa,ar);}
  vec4 dc=texture(uDc,q);c=mix(c,dc.rgb*dc.rgb,dc.a*mix(1.,.9,step(.35,dc.r)));
  c*=vD.rgb+pun(uPL[0],uPC[0])+pun(uPL[1],uPC[1])+pun(uPL[2],uPC[2]);O=vec4(finS(c,smoothstep(uFd.x,uFd.y,distance(p,uFoc.xz))*.92),1.);}`;
 /* la gente */

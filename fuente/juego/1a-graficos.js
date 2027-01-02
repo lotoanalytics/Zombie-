@@ -43,7 +43,7 @@ const faltaCargar=()=>{const q=opcDe(GF);return clase(nivelDe(GF.nivel))!==COMP.
 /* pone lo guardado sin volver a cargar; lo que no se puede, queda para la próxima carga */
 function poneGraficos(){const n=nivelDe(GF.nivel);if(clase(n)===COMP.c)NIV=n;aplicaGraficos();gk=GKN();if(typeof medida==='function')medida();G.clave=''}
 /* cuánto se ve a lo lejos */
-const LEJOS=()=>[.50,.74,1][GQ.dis],DET=()=>[1.9,1.3,1][GQ.dis];
+const LEJOS=()=>[.50,.74,1][GQ.dis],DET=()=>[1.45,1.15,1][GQ.dis];
 /* sin textura HD las pinturas grandes entran a la mitad: gastan cuatro veces menos memoria */
 const achica=async i=>{if(GQ.tex||i.width<900||!self.createImageBitmap)return i;try{return await createImageBitmap(i,{resizeWidth:i.width>>1,resizeHeight:i.height>>1,resizeQuality:'medium',premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return i}};
 /* filtros de color: [viveza, claridad, contraste, calor] */
