@@ -1,0 +1,12 @@
+"""Las dos manos llegan al arma en todas las posturas: parado, apuntando, corriendo, agachado, acostado y saltando, con los dos cuerpos, los trajes y las seis armas."""
+import http.server,threading,functools,os
+from playwright.sync_api import sync_playwright
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../publico');sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=D));threading.Thread(target=sv.serve_forever,daemon=True).start()
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':300,'height':200});err=[];g.on('pageerror',lambda e:err.append(str(e)[:300]));g.route('**/*googleapis*',lambda r:r.abort());g.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}");g.goto(f'http://127.0.0.1:{sv.server_port}/');g.wait_for_function('!!window.__f',timeout=90000,polling=200)
+    r=g.evaluate("""async()=>{const o=[],P={parado:{},apunta:{ap:1},corre:{vel:6.3},camina:{vel:2},'corre apuntando':{vel:3.5,ap:1},agachado:{ag:1},'agachado apunta':{ag:1,ap:1},acostado:{ac:1},'acostado apunta':{ac:1,ap:1},salta:{aire:1}};
+      for(const[s,t]of[[0,0],[0,1],[0,2],[1,0],[1,2]]){S.look.cuerpo=s;S.look.traje=t;await nuevoHumano();const J=P1.per.d;for(const a in W)for(const n in P){const q=P[n];let m=[0,0];for(let f=0;f<(q.vel?8:1);f++){const c={per:P1.per,x:0,y:0,z:0,ry:0,vel:q.vel||0,fase:f/8*TAU,apunta:q.ap||0,ap:q.ap||0,arma:a,esc:1,ag:q.ag||0,ac:q.ac||0,aire:q.aire||0,cam:0};for(let i=0;i<3;i++){c.ap=q.ap||0;posePer(c,1+f*.05)}
+        const G=AGM[s?'m':'h'][a];['R','L'].forEach((L,i)=>{const k=L==='L'?8:15,w=mP(c.kb.subarray(k*16,k*16+16),J.h[k]),t2=mP(c.wm,G[L].p);let d=hyp(w[0]-t2[0],w[1]-t2[1],w[2]-t2[2]);if(L==='L'&&AGARRE[a].cul){/* se puede correr por el guardamano hasta 5 cm */const z=[c.wm[8],c.wm[9],c.wm[10]],e=hyp(...z),v=[w[0]-t2[0],w[1]-t2[1],w[2]-t2[2]],b=clamp(v3.d(v,z)/e,-.065,0);d=hyp(...v.map((x,i)=>x-z[i]/e*b))}m[i]=Math.max(m[i],d)});if(c.kb.some(v=>!Number.isFinite(v)))m[0]=99}o.push([(s?'mujer':'hombre')+' traje '+t,a,n,...m.map(v=>+(v*100).toFixed(1))])}}return o}""")
+    mal=[x for x in r if max(x[3:])>1.5];[print('FALLA',x) for x in mal];print('posturas',len(r),'FALLAS:',len(mal),'errores',err[:2]);b.close()

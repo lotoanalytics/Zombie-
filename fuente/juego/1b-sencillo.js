@@ -70,7 +70,7 @@ void main(){vec2 p=vA.xz,q=(p-uOf)/uWs+.5,u=p*.21,ax=dFdx(p),ay=dFdy(p);vec4 d=t
  c*=vD.rgb+pun(uPL[0],uPC[0])+pun(uPL[1],uPC[1])+pun(uPL[2],uPC[2]);O=vec4(finS(c,smoothstep(uFd.x,uFd.y,distance(p,uFoc.xz))*.92),1.);}`;
 /* la gente */
 const PVXs=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in uvec4 aI;layout(location=4)in vec4 aW;layout(location=5)in vec2 aV;layout(location=6)in float aM;
-uniform mat4 uVP;uniform mat4 uH[19];`+LUZV+`out vec4 vA,vD,vE;
+uniform mat4 uVP;uniform mat4 uH[49];`+LUZV+`out vec4 vA,vD,vE;
 void main(){mat4 m=uH[aI.x]*aW.x+uH[aI.y]*aW.y+uH[aI.z]*aW.z+uH[aI.w]*aW.w;vec4 p=m*vec4(aP/20000.,1.);vec3 n=normalize(mat3(m)*aN);vA=vec4(aU,aV)/16384.;vD=vec4(luzV(p.xyz,n,mix(.62,1.,smoothstep(0.,1.2,p.y))),nie(p.xyz));vE=vec4(aP/20000.,aM);gl_Position=uVP*p;}`;
 const PFXs=`in vec4 vA,vD,vE;uniform vec4 uCa,uEs;uniform float uMu;uniform sampler2D uX;uniform vec3 uCol;uniform float uAt,uTi,uZo;`+LUZF+`
 void main(){vec4 a=mix(texture(uX,vA.xy),texture(uX,vA.zw),vE.w);if(uAt>0.&&a.a<uAt)discard;vec3 t=a.rgb*a.rgb,c=t*uCol;if(uTi>1.5)c=uCol*mix(.35,1.9,smoothstep(.1,1.,a.r));
@@ -115,7 +115,7 @@ void main(){${cuatro}c*=uCol;
 let PRUEBA='';
 function pruebaColor(){const N=8,q=new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),va=gl.createVertexArray(),vb=gl.createBuffer(),tx=gl.createTexture(),ft=gl.createTexture(),fb=gl.createFramebuffer(),t2=gl.createTexture(),px=new Uint8Array(N*N*4),I=M4.id();
   const mide=(P,gente)=>{const u=P.u;gl.useProgram(P.p);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);const f=gente?20000:1;gl.bufferData(gl.ARRAY_BUFFER,q.map(v=>v*f),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.vertexAttrib3f(1,0,1,0);
-    if(gente){gl.vertexAttrib2f(2,8192,8192);gl.vertexAttribI4ui(3,0,0,0,0);gl.vertexAttrib4f(4,1,0,0,0);gl.vertexAttrib2f(5,8192,8192);gl.vertexAttrib1f(6,0);const h=new Float32Array(19*16);for(let i=0;i<19;i++)h.set(I,i*16);gl.uniformMatrix4fv(u.uH,false,h);gl.uniform3f(u.uCol,.62,.36,.16);gl.uniform1f(u.uAt,0);gl.uniform1f(u.uTi,0);gl.uniform1f(u.uZo,0)}
+    if(gente){gl.vertexAttrib2f(2,8192,8192);gl.vertexAttribI4ui(3,0,0,0,0);gl.vertexAttrib4f(4,1,0,0,0);gl.vertexAttrib2f(5,8192,8192);gl.vertexAttrib1f(6,0);const h=new Float32Array(49*16);for(let i=0;i<49;i++)h.set(I,i*16);gl.uniformMatrix4fv(u.uH,false,h);gl.uniform3f(u.uCol,.62,.36,.16);gl.uniform1f(u.uAt,0);gl.uniform1f(u.uTi,0);gl.uniform1f(u.uZo,0)}
     else{gl.vertexAttrib3f(2,.62,.36,.16);gl.vertexAttrib2f(3,.5,.5);gl.vertexAttrib2f(4,0,0);gl.uniformMatrix4fv(u.uM,false,I);gl.uniform1i(u.uSk,0);gl.uniform1f(u.uT,0)}
     gl.uniformMatrix4fv(u.uVP,false,I);gl.uniformMatrix4fv(u.uSM,false,I);for(const[k,v]of[['uSun',[0,1,0]],['uSunC',[1.2,1.2,1.2]],['uSky',[.5,.5,.5]],['uGnd',[.5,.5,.5]],['uFog',[.4,.4,.4]],['uEye',[0,3,3]],['uFoc',[0,0,0]]])gl.uniform3fv(u[k],v);gl.uniform2f(u.uFd,900,1000);gl.uniform1i(u.uNL,0);gl.uniform1f(u.uNight,0);gl.uniform4f(u.uTint,0,0,0,0);gl.uniform1f(u.uAl,1);gl.uniform4f(u.uD,1,0,0,0);
     gl.uniform1i(u.uA,0);gl.uniform1i(u.uN,1);gl.uniform1i(u.uS,2);gl.uniform1i(u.uS2,7);gl.uniform1i(u.uX,5);gl.drawArrays(gl.TRIANGLE_FAN,0,4);gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,px);let r=0,g=0,b=0,mx=0;for(let i=0;i<N*N*4;i+=4){r+=px[i];g+=px[i+1];b+=px[i+2]}const n=N*N;r/=n;g/=n;b/=n;for(let i=0;i<n*4;i+=4)mx=Math.max(mx,Math.abs(px[i]-r),Math.abs(px[i+1]-g),Math.abs(px[i+2]-b));

@@ -28,7 +28,7 @@ function hex(c){if(Array.isArray(c))return c;let r=_hc.get(c);if(!r){const n=par
 /* capas de textura */
 const L={liso:0,hormigon:1,zinc:2,madera:3,ladrillo:4,tela:5,solar:6,estuco:7,pasto:8,tierra:9,asfalto:10,chapa:11,hoja:12,vidrio:13,letra:14,teja:15,piedra:16,roca:17,tablas:18,baldosa:19,vent:20,puerta:21,estucoV:22,tablasV:23,ventV:24,puertaV:25,hojas:26,fronda:27,calca:28,zincV:29,hojas2:30};
 /* VEJ=1 mientras se construye un lugar arruinado: cambia cada material por su versión vieja */
-let VEJ=0;const MV={7:22,18:23,20:24,21:25,2:29};let nCaja=0,FINO=0,FINA=0;const fina=(a,b,c)=>(a<.085)+(b<.085)+(c<.085)>1?1:0;/* FINO=1: piezas finas exactas (vehículos y accesorios) */
+let VEJ=0;const MV={7:22,18:23,20:24,21:25,2:29};let nCaja=0,FINO=0,FINA=0;const fina=(a,b,c)=>(a<.085)+(b<.085)+(c<.085)>1?1:0;/* FINO=1: piezas finas exactas (vehículos y accesorios); 2: armas y herramientas de mano */
 const TS=[.25,.25,.25,.25,.25,.9,.5,.25,.25,.25,.25,.3,.3,.35,.25,.25,.25,.07,.4,.25,1,1,.25,.4,1,1,1,1,1,.25,1];
 
 class MB{ // constructor de mallas
@@ -49,7 +49,7 @@ class MB{ // constructor de mallas
     for(const p of[a,b,d])this.vt(p[0],p[1],p[2],nx/q,ny/q,nz/q,c,(p[0]+p[2])*s,p[1]*s,l,o.ex??this.ex);return this}
   box(x,y,z,w,h,d,c,l=0,o={}){return this.tbox(x,y,z,w,h,d,w,d,c,l,o)}
   tbox(x,y,z,w,h,d,tw,td,c,l=0,o={}){ // caja con techo de otro tamaño; base en y. Cada caja sale unos milímetros distinta para que dos caras nunca queden en el mismo plano (parpadean)
-    const e=(nCaja=(nCaja+1)%17)*(FINO?.0002:.0024);w+=e;d+=e;tw+=e;td+=e;y-=e/2;h+=e;    const ff=FINA,nn=this.no;if(this.leve===2&&(w<.11)+(h<.11)+(d<.11)>1)this.no=1;FINA=fina(w,h,d);c=hex(c);const j=1+(this.rnd()-.5)*(o.j??.12);c=[c[0]*j,c[1]*j,c[2]*j];
+    const e=(nCaja=(nCaja+1)%17)*(FINO>1?.00004:FINO?.0002:.0024);w+=e;d+=e;tw+=e;td+=e;y-=e/2;h+=e;    const ff=FINA,nn=this.no;if(this.leve===2&&(w<.11)+(h<.11)+(d<.11)>1)this.no=1;FINA=fina(w,h,d);c=hex(c);const j=1+(this.rnd()-.5)*(o.j??.12);c=[c[0]*j,c[1]*j,c[2]*j];
     this.push(x,y+h/2,z,o.ry||0,o.rx||0,o.rz||0);const a=w/2,b=d/2,p=tw/2,q=td/2,k=h/2,ox=o.ox||0,oz=o.oz||0;
     const A=[-a,-k,b],B=[a,-k,b],C=[a,-k,-b],D=[-a,-k,-b],E=[-p+ox,k,q+oz],F=[p+ox,k,q+oz],G=[p+ox,k,-q+oz],H=[-p+ox,k,-q+oz],u=null;
     this.quad([A,B,F,E],c,l,u,o).quad([C,D,H,G],c,l,u,o).quad([B,C,G,F],c,l,u,o).quad([D,A,E,H],c,l,u,o).quad([E,F,G,H],o.top||c,o.tl??l,u,o);

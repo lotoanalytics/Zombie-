@@ -19,7 +19,7 @@ const KIT={ // f: dónde estorba el kit [z, radio]
   matas:{f:[1,.35],m(B){for(let i=0;i<4;i++){const x=-.6+i*.4;B.cyl(x,0,1,.15,.26,9,'#a8623f',L.hormigon,{rt:.19});V.mata(B,x,1,.5,i%2?'#5f8439':'#78a044')}}},
   viveres:{f:[.9,.55],m(B){B.box(0,.92,.9,1.5,.06,.65,C.mad,L.madera);for(const a of[-.65,.65])for(const b of[.66,1.14])B.box(a,0,b,.07,.92,.07,C.madO,L.madera);for(let i=0;i<4;i++)B.sph(-.5+i*.12,1.04,1.02,.08,i%2?'#8f6a3c':'#a57a48',0,{sy:.8,n:7,m:5});B.cyl(.45,.98,.95,.2,.14,11,'#8d9294',L.chapa,{rt:.25});for(let i=0;i<3;i++)B.sph(.38+i*.08,1.13,.95,.06,'#e7d9a8');B.box(0,.98,.72,.4,.02,.22,'#c49a63',L.madera)}}
 };
-const kitM={},kitDe=k=>{if(!kitM[k]){const B=new MB();B.rnd=RNG(k.length*17+3);KIT[k].m(B);kitM[k]=mesh(B)}return kitM[k]};
+const kitM={},kitDe=k=>{if(!kitM[k]){const B=new MB();B.rnd=RNG(k.length*17+3);const f=FINO;FINO=1;KIT[k].m(B);FINO=f;kitM[k]=mesh(B)}return kitM[k]};
 /* herramientas: la mano agarra en el origen y la pieza sigue hacia +z */
 const HER={
   azada(B){B.beam([0,0,-.35],[0,0,.78],.035,C.mad,L.madera);B.box(0,-.2,.76,.17,.22,.025,'#7d837f',L.chapa)},
@@ -36,7 +36,7 @@ const HER={
   regadera(B){B.cyl(0,-.30,.06,.11,.22,10,'#4f7f8c',L.chapa);B.beam([0,-.24,.16],[0,-.06,.42],.035,'#4f7f8c',L.chapa);B.beam([0,0,-.05],[0,0,.16],.022,'#4f7f8c',L.chapa);B.beam([0,0,.13],[0,-.1,.14],.022,'#4f7f8c',L.chapa)},
   cuchillo(B){B.beam([0,0,-.05],[0,0,.05],.025,C.madO,L.madera);B.box(0,-.012,.13,.006,.03,.16,'#c5c8c6',L.chapa)}
 };
-const herM={},herDe=k=>{if(!herM[k]){const B=new MB();HER[k](B);herM[k]=mesh(B)}return herM[k]};
+const herM={},herDe=k=>{if(!herM[k]){const B=new MB(),f=FINO;FINO=2;HER[k](B);FINO=f;herM[k]=mesh(B)}return herM[k]};
 /* quién trabaja dónde */
 const FAENA={
   chelo:{b:'huerto',p:[-1.2,3.75,PI/2],fa:'cava',kit:'siembra',her:['azada']},
@@ -102,5 +102,5 @@ function faena(c,t,hl,hr){const f=c.pu.fa,T=t+(c.off||0)*3,H=c.pu.her||[],o={lea
   else if(f==='riega'){const u=Math.sin(T*.8);o.lean=.14;o.giro=.35*u;o.R=der([-.08,.20,.40],[.2,-.1,1]);o.L=cad;o.h=[[H[0],[-.07,.17,.46],[0,-.42,.9],[0,.9,.42]]]}
   else if(f==='pela'){const u=Math.sin(T*3.6);o.lean=.20;o.L=izq([.09,.12,.36],[-.7,-.1,.7],[-.4,-.3,-.6]);o.R=der([-.07,.14+.02*u,.36+.03*u],[.6,-.1,.7],[.4,-.5,-.4]);o.h=[[H[0],[-.03,.14+.02*u,.41+.03*u],[.7,-.1,.5],[0,1,0]]]}
   else if(f==='mapa'){const u=Math.sin(T*.6);o.lean=.42;o.L=izq([.24,.0,.36],[-.1,-.5,1],[0,-1,-.2]);o.R=der([-.10+.10*u,.04,.42+.04*Math.sin(T*.9)],[.1,-.5,1],[0,-1,-.1])}
-  return o}
+  o.gL=/cava|hacha|forja|apunta|pela/.test(f)||f==='vigila'&&o.h[0][1][1]>.5?'puno':'suelta';o.gR=/moja|mapa|oye/.test(f)?'suelta':'puno';return o}
 const mezP=(a,b,o)=>({p:mezV(a.p,b.p,o),d:v3.n(mezV(a.d,b.d,o)),n:v3.n(mezV(a.n,b.n,o)),e:mezV(a.e,b.e,o)});

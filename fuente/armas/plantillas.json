@@ -1,0 +1,176 @@
+{
+ "pistola": {
+  "nombre": "Pistola",
+  "px_por_unidad": 1775.08,
+  "centro": [
+   0.0,
+   -0.08028,
+   0.08752
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    268.0
+   ],
+   "arriba": [
+    630.5,
+    772.0
+   ],
+   "frente": [
+    1014.7,
+    772.0
+   ],
+   "atras": [
+    1152.2,
+    772.0
+   ]
+  },
+  "largo": 0.316,
+  "alto": 0.2479
+ },
+ "sub": {
+  "nombre": "Subfusil",
+  "px_por_unidad": 1215.2,
+  "centro": [
+   0.00646,
+   -0.08696,
+   0.10975
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    268.0
+   ],
+   "arriba": [
+    618.9,
+    772.0
+   ],
+   "frente": [
+    1228.8,
+    772.0
+   ],
+   "atras": [
+    1377.9,
+    772.0
+   ]
+  },
+  "largo": 0.8235,
+  "alto": 0.3621
+ },
+ "rifle": {
+  "nombre": "Fusil",
+  "px_por_unidad": 933.31,
+  "centro": [
+   0.0,
+   -0.09756,
+   0.18053
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    268.0
+   ],
+   "arriba": [
+    638.6,
+    772.0
+   ],
+   "frente": [
+    1228.3,
+    772.0
+   ],
+   "atras": [
+    1357.7,
+    772.0
+   ]
+  },
+  "largo": 1.05,
+  "alto": 0.4714
+ },
+ "mira": {
+  "nombre": "Fusil con mira",
+  "px_por_unidad": 916.8,
+  "centro": [
+   0.0,
+   -0.07902,
+   0.26284
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    268.0
+   ],
+   "arriba": [
+    628.7,
+    772.0
+   ],
+   "frente": [
+    1253.4,
+    772.0
+   ],
+   "atras": [
+    1392.8,
+    772.0
+   ]
+  },
+  "largo": 1.1346,
+  "alto": 0.4799
+ },
+ "fran": {
+  "nombre": "Francotirador",
+  "px_por_unidad": 793.69,
+  "centro": [
+   -0.01773,
+   -0.0275,
+   0.30875
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    177.0
+   ],
+   "arriba": [
+    615.9,
+    498.9
+   ],
+   "frente": [
+    1268.8,
+    498.9
+   ],
+   "atras": [
+    1420.9,
+    498.9
+   ]
+  },
+  "largo": 1.3655,
+  "alto": 0.325
+ },
+ "escopeta": {
+  "nombre": "Escopeta",
+  "px_por_unidad": 980.68,
+  "centro": [
+   -0.00725,
+   -0.07384,
+   0.21275
+  ],
+  "vistas": {
+   "izquierda": [
+    768.0,
+    183.5
+   ],
+   "arriba": [
+    631.8,
+    518.5
+   ],
+   "frente": [
+    1292.6,
+    518.5
+   ],
+   "atras": [
+    1428.9,
+    518.5
+   ]
+  },
+  "largo": 1.1375,
+  "alto": 0.2763
+ }
+}
